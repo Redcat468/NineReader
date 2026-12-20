@@ -2,7 +2,7 @@
 config.json
 
 # données générées (index, miniatures, journaux, verrou)
-data/
+/data/
 
 # Python
 .venv/
