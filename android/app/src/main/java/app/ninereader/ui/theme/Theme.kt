@@ -20,7 +20,7 @@ import app.ninereader.R
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamicColorScheme
 
-val Gold = Color(0xFFF5B84B)
+val Gold = Color(0xFFFEC733)
 val Ink = Color(0xFF0A0A0D)
 val Panel = Color(0xFF15151B)
 val Line = Color(0x1AFFFFFF)

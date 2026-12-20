@@ -47,7 +47,7 @@ class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         val nm = applicationContext.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CANAL, "Téléchargements", NotificationManager.IMPORTANCE_LOW))
         val n = NotificationCompat.Builder(applicationContext, CANAL)
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Téléchargement des albums")
             .setContentText(texte)
             .setOngoing(true)

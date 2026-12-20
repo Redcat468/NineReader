@@ -1,5 +1,8 @@
 package app.ninereader.ui
 
+import app.ninereader.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
@@ -130,7 +133,7 @@ fun NineApp() {
             Row(Modifier.fillMaxSize().background(Ink)) {
                 AnimatedVisibility(wide && topLevel, enter = fadeIn(), exit = fadeOut()) {
                     NavigationRail(containerColor = Ink, modifier = Modifier.fillMaxHeight().padding(top = 12.dp), header = {
-                        Text("9", style = MaterialTheme.typography.headlineLarge, color = Gold, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 18.dp))
+                        Image(painterResource(R.drawable.logo_mark), contentDescription = "NineReader", modifier = Modifier.padding(vertical = 8.dp).size(56.dp))
                     }) {
                         Spacer(Modifier.weight(1f))
                         tabs.forEach { t ->

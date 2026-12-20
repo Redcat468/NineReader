@@ -1,5 +1,8 @@
 package app.ninereader.ui.screens
 
+import app.ninereader.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -141,9 +144,8 @@ fun ConnectScreen() {
         contentAlignment = Alignment.Center,
     ) {
         Column(Modifier.widthIn(max = 460.dp).padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("9", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 88.sp, color = Gold, lineHeight = 88.sp)
-            Text("NineReader", style = MaterialTheme.typography.displaySmall)
-            Spacer(Modifier.height(6.dp))
+            Image(painterResource(R.drawable.logo_full), contentDescription = "NineReader", modifier = Modifier.width(300.dp))
+            Spacer(Modifier.height(4.dp))
             Text("Ta bibliothèque de BD, partout dans la maison — et hors ligne.", color = Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(40.dp))
 
