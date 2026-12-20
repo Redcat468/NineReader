@@ -14,7 +14,7 @@ import traceback
 from collections import deque
 from typing import Callable
 
-log = logging.getLogger("comicbase")
+log = logging.getLogger("ninereader")
 _ids = itertools.count(1)
 
 

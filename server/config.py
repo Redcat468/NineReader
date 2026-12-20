@@ -9,7 +9,6 @@ BASE = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("NINEREADER_DATA", BASE / "data"))   # surchargeable pour les tests
 LOGS = DATA / "logs"
 COVERS = DATA / "covers"
-DB = DATA / "comicbase.db"
 WEB_BUILD = BASE / "web" / "build"
 TRI_SCRIPT = BASE / "tri" / "tri_bd.py"
 VERROU_TRI = DATA / "tri.lock"

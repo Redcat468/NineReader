@@ -35,7 +35,7 @@ from xml.sax.saxutils import escape
 
 # --------------------------------------------------------------------------- configuration
 ICI = Path(__file__).resolve().parent
-BASE = ICI.parent                                   # C:\DEV\ComicBase
+BASE = ICI.parent                                   # dossier du projet (C:\DEV\NineReader)
 DATA = Path(os.environ.get("NINEREADER_DATA", BASE / "data"))
 _CFG_FICHIER = Path(os.environ.get("NINEREADER_CONFIG", BASE / "config.json"))
 _CFG = json.loads(_CFG_FICHIER.read_text(encoding="utf-8")) if _CFG_FICHIER.exists() else {}

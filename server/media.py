@@ -31,7 +31,7 @@ from . import db
 from .config import BIBLIO, COVERS
 from .naming import nom_fichier, nom_propre
 
-log = logging.getLogger("comicbase")
+log = logging.getLogger("ninereader")
 
 DISQUE = threading.RLock()
 CORBEILLE = BIBLIO / "_CORBEILLE"

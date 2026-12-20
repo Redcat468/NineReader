@@ -24,7 +24,7 @@ from .tri import (chevauchements, contenu_a_verifier, contenu_inbox, effacer_che
                   ingest_manuel, originaux, purger_originaux, ranger_revue, remettre_dans_inbox, retirer_de_inbox,
                   supprimer_revue, tri)
 
-log = logging.getLogger("comicbase")
+log = logging.getLogger("ninereader")
 VERSION = "1.0.0"
 APK_DIR = DATA / "apk"
 
@@ -32,7 +32,7 @@ APK_DIR = DATA / "apk"
 # =========================================================================== démarrage
 def _migrer_ancienne_base() -> None:
     """Reprend la progression de lecture de l'ancienne base (clé = chemin) vers les UUID."""
-    ancienne = DATA / "comicbase.db"
+    ancienne = DATA / "comicbase.db"   # base de l'ancienne version (avant les UUID), déjà migrée ici
     if not ancienne.exists():
         return
     try:

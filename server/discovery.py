@@ -6,7 +6,7 @@ import socket
 
 from .config import CFG
 
-log = logging.getLogger("comicbase")
+log = logging.getLogger("ninereader")
 TYPE = "_ninereader._tcp.local."
 _zc = None
 _info = None

@@ -1,4 +1,4 @@
-# ComicBase
+# NineReader
 
 Bibliothèque de BD personnelle : tri automatique par IA, interface web façon Plex/Jellyfin, FTP pour la tablette.
 
@@ -48,15 +48,15 @@ py -3.12 -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 copy config.example.json config.json   # puis renseigner le mot de passe FTP
 cd web; npm install; npm run build; cd ..
-scripts\"Démarrer ComicBase.cmd"
+scripts\"Démarrer NineReader.cmd"
 ```
 
-Le démarrage automatique passe par le raccourci `ComicBase.lnk` du dossier Démarrage de Windows, qui lance `pythonw -m server`.
+Le démarrage automatique passe par le raccourci `NineReader.lnk` du dossier Démarrage de Windows, qui lance `pythonw -m server`.
 
 Pare-feu, pour un accès depuis la tablette (PowerShell administrateur) :
 
 ```powershell
-New-NetFirewallRule -DisplayName "ComicBase" -Direction Inbound -Protocol TCP -LocalPort 8420,2121,60000-60050 -Action Allow -Profile Private
+New-NetFirewallRule -DisplayName "NineReader" -Direction Inbound -Protocol TCP -LocalPort 8420,2121,60000-60050 -Action Allow -Profile Private
 ```
 
 ## Développement
