@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/bricolage-grotesque';
+
+@theme {
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+	--font-mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+
+	--color-ink: #0a0a0d;
+	--color-ink-2: #111116;
+	--color-panel: #16161d;
+	--color-panel-2: #1d1d26;
+	--color-line: rgb(255 255 255 / 0.08);
+	--color-fg: #ededf2;
+	--color-muted: #9b9bab;
+	--color-dim: #6b6b7b;
+	--color-gold: #f5b84b;
+	--color-gold-2: #ffd27f;
+	--color-ok: #5fd4a0;
+	--color-warn: #f5b84b;
+	--color-bad: #ff6b6b;
+
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+	--animate-fade-up: fade-up 0.6s var(--ease-out-expo) both;
+	--animate-fade: fade 0.5s ease both;
+	--animate-shimmer: shimmer 1.6s linear infinite;
+
+	@keyframes fade-up {
+		from {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	@keyframes fade {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+	@keyframes shimmer {
+		from {
+			background-position: -400px 0;
+		}
+		to {
+			background-position: 400px 0;
+		}
+	}
+}
+
+@layer base {
+	html {
+		background: var(--color-ink);
+		color: var(--color-fg);
+		color-scheme: dark;
+		-webkit-tap-highlight-color: transparent;
+		scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+	}
+	body {
+		@apply font-sans antialiased;
+		font-feature-settings: 'cv11', 'ss01';
+		min-height: 100dvh;
+	}
+	::selection {
+		background: color-mix(in oklab, var(--color-gold) 40%, transparent);
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-gold);
+		outline-offset: 3px;
+		border-radius: 6px;
+	}
+	h1,
+	h2,
+	h3 {
+		@apply font-display;
+		letter-spacing: -0.02em;
+	}
+}
+
+@utility btn {
+	@apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition duration-200 select-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40;
+}
+@utility btn-primary {
+	@apply btn bg-gold text-ink shadow-[0_8px_30px_-8px] shadow-gold/50 hover:bg-gold-2;
+}
+@utility btn-ghost {
+	@apply btn bg-white/8 text-fg backdrop-blur-md hover:bg-white/14;
+}
+@utility btn-icon {
+	@apply inline-flex size-10 items-center justify-center rounded-full bg-white/8 text-fg backdrop-blur-md transition hover:bg-white/15 active:scale-95;
+}
+@utility chip {
+	@apply inline-flex items-center rounded-full border border-line bg-white/5 px-3 py-1 text-xs font-medium text-muted;
+}
+@utility eyebrow {
+	@apply text-[11px] font-semibold tracking-[0.14em] text-muted uppercase;
+}
+@utility skeleton {
+	background: linear-gradient(90deg, #16161d 0%, #20202a 50%, #16161d 100%);
+	background-size: 800px 100%;
+	@apply animate-shimmer;
+}
+@utility no-scrollbar {
+	scrollbar-width: none;
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}

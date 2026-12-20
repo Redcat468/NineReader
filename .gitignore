@@ -1,0 +1,15 @@
+# secrets / réglages locaux
+config.json
+
+# données générées (index, miniatures, journaux, verrou)
+data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Front
+web/node_modules/
+web/.svelte-kit/
+web/build/
