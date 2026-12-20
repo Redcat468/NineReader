@@ -48,7 +48,7 @@ def demarrer() -> FTPServer | None:
     Handler.abstracted_fs = FSMasque
     Handler.encoding = "utf-8"
     Handler.passive_ports = range(c["ports_passifs"][0], c["ports_passifs"][1] + 1)
-    Handler.banner = "ComicBase"
+    Handler.banner = "NineReader"
     serveur = FTPServer(("0.0.0.0", c["port"]), Handler)
     serveur.max_cons = 20
     threading.Thread(target=serveur.serve_forever, kwargs={"handle_exit": False}, daemon=True,

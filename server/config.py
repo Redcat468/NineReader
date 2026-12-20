@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
-DATA = BASE / "data"
+DATA = Path(os.environ.get("NINEREADER_DATA", BASE / "data"))   # surchargeable pour les tests
 LOGS = DATA / "logs"
 COVERS = DATA / "covers"
 DB = DATA / "comicbase.db"
@@ -13,7 +14,7 @@ WEB_BUILD = BASE / "web" / "build"
 TRI_SCRIPT = BASE / "tri" / "tri_bd.py"
 VERROU_TRI = DATA / "tri.lock"
 
-_fichier = BASE / "config.json"
+_fichier = Path(os.environ.get("NINEREADER_CONFIG", BASE / "config.json"))
 if not _fichier.exists():
     _fichier = BASE / "config.example.json"
 CFG: dict = json.loads(_fichier.read_text(encoding="utf-8"))

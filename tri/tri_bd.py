@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid as uuidlib
 import time
 import unicodedata
 import zipfile
@@ -35,8 +36,8 @@ from xml.sax.saxutils import escape
 # --------------------------------------------------------------------------- configuration
 ICI = Path(__file__).resolve().parent
 BASE = ICI.parent                                   # C:\DEV\ComicBase
-DATA = BASE / "data"
-_CFG_FICHIER = BASE / "config.json"
+DATA = Path(os.environ.get("NINEREADER_DATA", BASE / "data"))
+_CFG_FICHIER = Path(os.environ.get("NINEREADER_CONFIG", BASE / "config.json"))
 _CFG = json.loads(_CFG_FICHIER.read_text(encoding="utf-8")) if _CFG_FICHIER.exists() else {}
 RACINE = Path(_CFG.get("bibliotheque", r"D:\COMICS"))
 INBOX = RACINE / "_INBOX"
@@ -268,7 +269,11 @@ def identifier(src: Path, images: list[Path], dossier_ext: Path, comicinfo: Path
         "series_deja_dans_la_bibliotheque": series,
         "image_de_couverture": str(couverture) if couverture else "",
     }
-    message = ("Identifie cette BD et renvoie ses métadonnées.\n\n"
+    if INDICE:
+        infos["indice_de_l_utilisateur"] = INDICE
+    message = ("Identifie cette BD et renvoie ses métadonnées."
+               + ("\nL'utilisateur a donné une indication (prioritaire sur le nom du fichier) : " + INDICE if INDICE else "")
+               + "\n\n"
                + json.dumps(infos, ensure_ascii=False, indent=2))
     cmd = [CLAUDE, "-p", "--model", MODELE,
            "--system-prompt-file", str(PROMPT),
@@ -332,6 +337,7 @@ def construire_cbz(images: list[Path], m: dict, dest: Path) -> None:
             ext = img.suffix.lower().replace(".jpeg", ".jpg")
             z.write(img, f"{i:0{largeur}d}{ext}")
         z.writestr("ComicInfo.xml", comicinfo_xml(m, len(images)), compress_type=zipfile.ZIP_DEFLATED)
+        z.comment = b"ninereader:uuid=" + str(uuidlib.uuid4()).encode("ascii")   # identité permanente
     with zipfile.ZipFile(dest) as z:  # vérification
         if z.testzip() is not None or len(z.namelist()) != len(images) + 1:
             raise RuntimeError("Le CBZ produit est invalide")
@@ -370,6 +376,9 @@ def signaler_chevauchements(cible: Path, serie: str) -> None:
 
 # --------------------------------------------------------------------------- traitement d'un élément
 SIMULATION = False
+META_IMPOSEE: dict | None = None
+PROPOSER = False
+INDICE = ""
 
 
 def mettre_de_cote(src: Path, raison: str, m: dict | None = None, sous_dossier: str = "") -> None:
@@ -385,6 +394,9 @@ def mettre_de_cote(src: Path, raison: str, m: dict | None = None, sous_dossier: 
     texte += ("\n\nQue faire : renomme le fichier plus clairement (ex. « Série - T01 - Titre.cbz ») "
               "puis remets-le dans _INBOX, ou range-le à la main.\n")
     rapport.write_text(texte, encoding="utf-8")
+    cible.with_name(cible.name + ".A_LIRE.json").write_text(json.dumps(
+        {"raison": raison, "proposition": {k: v for k, v in (m or {}).items() if not k.startswith("_")} or None},
+        ensure_ascii=False, indent=2), encoding="utf-8")
     log(f"  -> À VÉRIFIER : {raison}")
 
 
@@ -419,12 +431,17 @@ def traiter(src: Path, simulation: bool, stats: dict) -> None:
 
         couverture = faire_couverture(images[0], travail / "couverture.jpg")
         try:
-            m = identifier(src, images, ext_dir, comicinfo, couverture)
+            m = dict(META_IMPOSEE, confiance=1.0) if META_IMPOSEE else identifier(src, images, ext_dir, comicinfo, couverture)
         except Exception as e:
             stats["a_verifier"] += 1
             mettre_de_cote(src, f"identification impossible ({e})")
             return
         stats["cout"] += m.get("_cout_usd", 0)
+        if PROPOSER:
+            print("PROPOSITION " + json.dumps({k: v for k, v in m.items() if not k.startswith("_")}, ensure_ascii=False), flush=True)
+            log(f"  -> proposition : {nom_fichier(m)}  (confiance {m['confiance']:.2f})")
+            stats["ok"] += 1
+            return
         nom = nom_fichier(m)
         # CBR : gardé tel quel (pas de conversion), seulement renommé et rangé
         garder_cbr = src.is_file() and src.suffix.lower() in EXT_GARDEES
@@ -546,9 +563,18 @@ def main():
     ap.add_argument("--bibliotheque", action="store_true", help="retraite la collection déjà rangée")
     ap.add_argument("--limite", type=int, default=0, help="nombre max de fichiers à traiter")
     ap.add_argument("--fichier", action="append", default=[], help="traite seulement ce(s) fichier(s)")
+    ap.add_argument("--meta-json", help="métadonnées imposées (JSON au format du schéma) : pas d'appel à Claude")
+    ap.add_argument("--proposer", action="store_true", help="identifie et affiche la proposition (JSON) sans rien déplacer")
+    ap.add_argument("--indice", default="", help="indication donnée à Claude pour l'identification")
     args = ap.parse_args()
-    global SIMULATION
-    SIMULATION = args.simulation
+    global SIMULATION, META_IMPOSEE, INDICE, PROPOSER
+    PROPOSER = args.proposer
+    SIMULATION = args.simulation or args.proposer
+    INDICE = args.indice.strip()
+    if args.meta_json:
+        META_IMPOSEE = json.loads(Path(args.meta_json).read_text(encoding="utf-8"))
+        META_IMPOSEE.setdefault("remarque", "")
+        META_IMPOSEE["serie"] = nom_propre(META_IMPOSEE["serie"])
 
     for d in (INBOX, A_VERIFIER, ORIGINAUX, TRAVAIL):
         d.mkdir(parents=True, exist_ok=True)

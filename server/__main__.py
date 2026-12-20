@@ -1,4 +1,5 @@
 """Démarrage : python -m server   (ou pythonw -m server, sans fenêtre)."""
+import logging
 import sys
 
 from .config import CFG, LOGS
@@ -8,6 +9,9 @@ if sys.stdout is None or sys.stderr is None:
     journal = open(LOGS / "serveur.log", "a", encoding="utf-8", buffering=1)
     sys.stdout = sys.stdout or journal
     sys.stderr = sys.stderr or journal
+
+logging.basicConfig(filename=LOGS / "serveur.log", level=logging.INFO, encoding="utf-8",
+                    format="%(asctime)s %(levelname)s %(name)s : %(message)s")
 
 import uvicorn  # noqa: E402
 

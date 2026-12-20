@@ -1,0 +1,117 @@
+"""Base SQLite : source de vérité de la bibliothèque.
+
+Chaque modification incrémente un compteur global « rev » ; chaque ligne garde la rev de sa dernière
+modification. Les clients (app Android) se synchronisent avec « tout ce qui a changé depuis la rev N ».
+Les suppressions laissent une « pierre tombale » (tombstones) pour être propagées.
+"""
+from __future__ import annotations
+
+import sqlite3
+import threading
+import time
+from contextlib import contextmanager
+
+from .config import DATA
+
+DB = DATA / "library.db"
+SCHEMA_VERSION = 1
+_verrou = threading.RLock()
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS series (
+    uuid TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    summary TEXT,                 -- résumé personnalisé (sinon celui du 1er album)
+    rev INTEGER NOT NULL DEFAULT 0,
+    created REAL, updated REAL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS series_name ON series(name COLLATE NOCASE);
+CREATE TABLE IF NOT EXISTS books (
+    uuid TEXT PRIMARY KEY,
+    series_uuid TEXT NOT NULL,
+    path TEXT,                    -- relatif à la bibliothèque (ou à _CORBEILLE si status = trash)
+    status TEXT NOT NULL DEFAULT 'active',   -- active | missing | trash
+    kind TEXT NOT NULL DEFAULT 'tome', number REAL, number_end REAL, title TEXT,
+    year INTEGER, publisher TEXT, writer TEXT, penciller TEXT, colorist TEXT, genre TEXT,
+    summary TEXT, notes TEXT, web TEXT, lang TEXT, manga INTEGER DEFAULT 0,
+    pages INTEGER DEFAULT 0, size INTEGER DEFAULT 0, mtime REAL, fingerprint TEXT,
+    added REAL, updated REAL, rev INTEGER NOT NULL DEFAULT 0,
+    color TEXT, cover_page INTEGER DEFAULT 0, cover_rev INTEGER DEFAULT 0,
+    meta_dirty INTEGER DEFAULT 0, trashed_at REAL
+);
+CREATE INDEX IF NOT EXISTS books_series ON books(series_uuid);
+CREATE INDEX IF NOT EXISTS books_rev ON books(rev);
+CREATE UNIQUE INDEX IF NOT EXISTS books_path ON books(path) WHERE path IS NOT NULL;
+CREATE TABLE IF NOT EXISTS progress (
+    book_uuid TEXT PRIMARY KEY,
+    page INTEGER NOT NULL DEFAULT 0, pages INTEGER, finished INTEGER DEFAULT 0,
+    updated REAL NOT NULL,        -- horodatage de la lecture (côté client) : le plus récent gagne
+    device TEXT, rev INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS progress_rev ON progress(rev);
+CREATE TABLE IF NOT EXISTS tombstones (uuid TEXT PRIMARY KEY, kind TEXT, rev INTEGER);
+CREATE TABLE IF NOT EXISTS devices (
+    token TEXT PRIMARY KEY, name TEXT, created REAL, last_seen REAL
+);
+CREATE TABLE IF NOT EXISTS history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, action TEXT, detail TEXT
+);
+"""
+
+
+def connexion() -> sqlite3.Connection:
+    c = sqlite3.connect(DB, timeout=30, isolation_level=None, check_same_thread=False)
+    c.row_factory = sqlite3.Row
+    c.execute("PRAGMA foreign_keys=ON")
+    return c
+
+
+@contextmanager
+def transaction():
+    """Transaction en écriture, sérialisée (un seul écrivain à la fois)."""
+    with _verrou:
+        c = connexion()
+        try:
+            c.execute("BEGIN IMMEDIATE")
+            yield c
+            c.execute("COMMIT")
+        except BaseException:
+            c.execute("ROLLBACK")
+            raise
+        finally:
+            c.close()
+
+
+def lire():
+    return connexion()
+
+
+def initialiser() -> None:
+    c = connexion()
+    c.execute("PRAGMA journal_mode=WAL")
+    c.executescript(SCHEMA)
+    c.execute("INSERT OR IGNORE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
+    c.execute("INSERT OR IGNORE INTO meta VALUES ('rev', '0')")
+    c.close()
+
+
+def nouvelle_rev(c: sqlite3.Connection) -> int:
+    c.execute("UPDATE meta SET value = CAST(value AS INTEGER) + 1 WHERE key = 'rev'")
+    return int(c.execute("SELECT value FROM meta WHERE key = 'rev'").fetchone()[0])
+
+
+def rev_actuelle() -> int:
+    c = connexion()
+    try:
+        return int(c.execute("SELECT value FROM meta WHERE key = 'rev'").fetchone()[0])
+    finally:
+        c.close()
+
+
+def historique(c: sqlite3.Connection, action: str, detail: str) -> None:
+    c.execute("INSERT INTO history (ts, action, detail) VALUES (?, ?, ?)", (time.time(), action, detail))
+
+
+def pierre_tombale(c: sqlite3.Connection, uuid: str, kind: str, rev: int) -> None:
+    c.execute("INSERT OR REPLACE INTO tombstones VALUES (?, ?, ?)", (uuid, kind, rev))
