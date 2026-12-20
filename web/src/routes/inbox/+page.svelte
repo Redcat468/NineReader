@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { Sparkles, Square, Upload, FileArchive, Folder, FileText, AlertTriangle, RotateCcw, ChevronDown, FlaskConical, Inbox as InboxIcon, CheckCircle2, Terminal } from '@lucide/svelte';
+	import { Sparkles, Square, Upload, FileArchive, Folder, FileText, AlertTriangle, ChevronDown, FlaskConical, Inbox as InboxIcon, CheckCircle2, Terminal, Check, Pencil, Trash2, Replace, X } from '@lucide/svelte';
+	import EditForm from '$lib/EditForm.svelte';
+	import Modal from '$lib/Modal.svelte';
+	import { toasts } from '$lib/toast.svelte';
 	import { slide, fade } from 'svelte/transition';
-	import { depuis, send, taille } from '$lib/api';
+	import { depuis, depuisProposition, req, send, taille, versProposition, type Champs, type ReviewItem } from '$lib/api';
 	import { tri } from '$lib/tri.svelte';
 
 	let { data } = $props();
@@ -82,8 +85,33 @@
 		}
 	}
 
-	async function remettre(folder: string, name: string) {
-		await send('/api/inbox/review/requeue', 'POST', { folder, name });
+	// ---------------------------------------------------------------- à vérifier
+	let cible = $state<ReviewItem | null>(null);
+	let editionOuverte = $state(false);
+	let identOuverte = $state(false);
+	let indice = $state('');
+	const vide = (nom: string): Champs => ({ series: nom.replace(/\.[^.]+$/, ''), kind: 'tome', number: null, number_end: null, title: '', year: null, publisher: '', writer: '', penciller: '', colorist: '', genre: '', summary: '', lang: 'fr', manga: false, web: '' });
+	let champs = $state<Champs>(vide(''));
+
+	function corriger(r: ReviewItem) {
+		cible = r;
+		champs = r.proposal ? depuisProposition(r.proposal) : vide(r.name);
+		editionOuverte = true;
+	}
+	async function ranger(r: ReviewItem, meta: unknown, hint = '', replace: string | null = null) {
+		tri.nouveauTri();
+		const res = await req('/api/review/file', 'POST', { id: r.id, meta, hint, replace });
+		if (!res.ok) return toasts.push(res.data.error ?? 'Impossible de lancer le rangement', 'error');
+		toasts.push(meta ? 'Rangement en cours…' : 'Claude réexamine le fichier…', 'info');
+		invalidateAll();
+	}
+	async function ecarter(r: ReviewItem) {
+		await req('/api/review/discard', 'POST', { id: r.id });
+		toasts.push('Fichier écarté (conservé dans les originaux jusqu\'à purge)');
+		invalidateAll();
+	}
+	async function retirer(nom: string) {
+		await req(`/api/inbox/${encodeURIComponent(nom)}`, 'DELETE');
 		invalidateAll();
 	}
 
@@ -103,7 +131,7 @@
 	const fichiersTraites = $derived(tri.lignes.filter((l) => texte(l.text).startsWith('•')).length);
 </script>
 
-<svelte:head><title>Inbox · ComicBase</title></svelte:head>
+<svelte:head><title>Inbox · NineReader</title></svelte:head>
 
 <svelte:window
 	ondragover={(e) => {
@@ -208,6 +236,7 @@
 								{#if f.dir}<Folder size={17} class="shrink-0 text-muted" />{:else}<FileArchive size={17} class="shrink-0 text-muted" />{/if}
 								<span class="min-w-0 flex-1 truncate text-sm" title={f.name}>{f.name}</span>
 								<span class="shrink-0 text-xs text-dim tabular-nums">{taille(f.size)}</span>
+								<button class="shrink-0 text-dim transition hover:text-bad" title="Retirer de l'inbox" aria-label="Retirer" onclick={() => retirer(f.name)} disabled={enCours}><X size={15} /></button>
 							</li>
 						{/each}
 					</ul>
@@ -259,38 +288,70 @@
 	{#if data.review.length || data.overlaps}
 		<section class="mt-12">
 			<h2 class="flex items-center gap-2.5 text-xl font-bold"><AlertTriangle size={20} class="text-warn" /> À vérifier <span class="text-sm font-medium text-dim">{data.review.length}</span></h2>
-			<p class="mt-1 text-sm text-muted">Ces fichiers n'ont pas été rangés automatiquement. Renomme-les clairement dans <code class="text-fg/80">D:\COMICS\_A_VERIFIER</code> puis remets-les dans l'inbox, ou range-les à la main.</p>
-			<div class="mt-5 grid gap-3 md:grid-cols-2">
-				{#each data.review as r (r.folder + r.name)}
+			<p class="mt-1 text-sm text-muted">Ces fichiers n'ont pas pu être rangés automatiquement. Valide la proposition de Claude, corrige-la, ou relance l'identification avec un indice.</p>
+			<div class="mt-5 grid gap-3 xl:grid-cols-2">
+				{#each data.review as r (r.id)}
 					<div class="rounded-2xl border border-line bg-panel/60 p-4" transition:slide>
 						<div class="flex items-start gap-3">
 							<FileText size={18} class="mt-0.5 shrink-0 text-warn" />
 							<div class="min-w-0 flex-1">
 								<p class="truncate text-sm font-semibold" title={r.name}>{r.name}</p>
 								<p class="mt-1 text-xs leading-relaxed text-muted">{r.reason || 'Raison inconnue'}</p>
-								<p class="mt-1 text-[11px] text-dim">{r.folder ? `${r.folder} · ` : ''}{taille(r.size)} · {depuis(r.mtime)}</p>
+								{#if r.proposal}
+									<p class="mt-2 text-xs"><span class="text-dim">Proposition :</span> <span class="font-semibold text-fg/90">{r.proposal.serie}{r.proposal.tome != null ? ` — T${r.proposal.tome}` : ''}{r.proposal.titre ? ` — ${r.proposal.titre}` : ''}</span> <span class="text-dim">({Math.round((r.proposal.confiance ?? 0) * 100)} %)</span></p>
+								{/if}
+								<p class="mt-1 text-[11px] text-dim">{taille(r.size)} · {depuis(r.mtime)}</p>
 							</div>
 						</div>
-						<div class="mt-3 flex items-center gap-2">
-							<button class="btn-ghost !px-3.5 !py-1.5 !text-xs" onclick={() => remettre(r.folder, r.name)}><RotateCcw size={13} /> Remettre dans l'inbox</button>
+						<div class="mt-3 flex flex-wrap items-center gap-2">
+							{#if r.duplicate && r.existing && r.proposal}
+								<button class="btn-primary !px-3.5 !py-1.5 !text-xs" disabled={enCours} onclick={() => ranger(r, r.proposal, '', r.existing)}><Replace size={13} /> Remplacer l'existant</button>
+								<a class="btn-ghost !px-3.5 !py-1.5 !text-xs" href="/book/{r.existing}">Voir l'existant</a>
+							{:else if r.proposal}
+								<button class="btn-primary !px-3.5 !py-1.5 !text-xs" disabled={enCours} onclick={() => ranger(r, r.proposal)}><Check size={13} /> Ranger tel que proposé</button>
+							{/if}
+							<button class="btn-ghost !px-3.5 !py-1.5 !text-xs" disabled={enCours} onclick={() => corriger(r)}><Pencil size={13} /> Corriger et ranger</button>
+							<button class="btn-ghost !px-3.5 !py-1.5 !text-xs" disabled={enCours} onclick={() => { cible = r; indice = ''; identOuverte = true; }}><Sparkles size={13} /> Réidentifier</button>
+							<button class="btn !px-3 !py-1.5 !text-xs text-muted hover:text-bad" onclick={() => ecarter(r)}><Trash2 size={13} /> Écarter</button>
 							{#if r.report}
-								<button class="btn !px-3 !py-1.5 !text-xs text-muted hover:text-fg" onclick={() => (ouvert = ouvert === r.name ? null : r.name)}>
-									Détails <ChevronDown size={13} class="transition {ouvert === r.name ? 'rotate-180' : ''}" />
+								<button class="btn ml-auto !px-3 !py-1.5 !text-xs text-muted hover:text-fg" onclick={() => (ouvert = ouvert === r.id ? null : r.id)}>
+									Détails <ChevronDown size={13} class="transition {ouvert === r.id ? 'rotate-180' : ''}" />
 								</button>
 							{/if}
 						</div>
-						{#if ouvert === r.name}
+						{#if ouvert === r.id}
 							<pre class="mt-3 max-h-72 overflow-auto rounded-xl bg-black/40 p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-white/60" transition:slide>{r.report}</pre>
 						{/if}
 					</div>
 				{/each}
 			</div>
 			{#if data.overlaps}
-				<details class="mt-4 rounded-2xl border border-line bg-panel/60 p-4">
-					<summary class="cursor-pointer text-sm font-semibold">Intégrales et tomes en double</summary>
+				<div class="mt-4 rounded-2xl border border-line bg-panel/60 p-4">
+					<div class="flex items-center justify-between gap-3">
+						<p class="text-sm font-semibold">Intégrales et tomes en double</p>
+						<button class="btn !px-3 !py-1.5 !text-xs text-muted hover:text-fg" onclick={async () => { await req('/api/overlaps', 'DELETE'); invalidateAll(); }}>Marquer comme vu</button>
+					</div>
 					<pre class="mt-3 max-h-72 overflow-auto font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-white/60">{data.overlaps}</pre>
-				</details>
+				</div>
 			{/if}
 		</section>
 	{/if}
+
+<Modal bind:open={editionOuverte} title="Corriger et ranger" wide>
+	<p class="mb-5 truncate text-xs text-muted">{cible?.name}</p>
+	<EditForm bind:champs />
+	{#snippet actions()}
+		<button class="btn-ghost" onclick={() => (editionOuverte = false)}>Annuler</button>
+		<button class="btn-primary" disabled={!champs.series.trim()} onclick={() => { editionOuverte = false; ranger(cible!, versProposition(champs)); }}><Check size={16} /> Ranger</button>
+	{/snippet}
+</Modal>
+
+<Modal bind:open={identOuverte} title="Réidentifier avec Claude">
+	<p class="mb-4 truncate text-xs text-muted">{cible?.name}</p>
+	<input class="w-full rounded-xl border border-line bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-gold/60" bind:value={indice} placeholder="Indice : « Long John Silver tome 2, Dargaud »" />
+	{#snippet actions()}
+		<button class="btn-ghost" onclick={() => (identOuverte = false)}>Annuler</button>
+		<button class="btn-primary" onclick={() => { identOuverte = false; ranger(cible!, null, indice); }}><Sparkles size={16} /> Relancer</button>
+	{/snippet}
+</Modal>
 </div>

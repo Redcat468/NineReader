@@ -1,9 +1,15 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
-	import { BookOpen, Play, Download, ChevronLeft, ChevronRight, ExternalLink, Undo2, Check, ArrowLeft } from '@lucide/svelte';
+	import { goto, invalidateAll } from '$app/navigation';
+	import { BookOpen, Play, Download, ChevronLeft, ChevronRight, ExternalLink, Undo2, Check, ArrowLeft, Pencil, Sparkles, Trash2, RotateCcw, LoaderCircle } from '@lucide/svelte';
 	import Backdrop from '$lib/Backdrop.svelte';
 	import Cover from '$lib/Cover.svelte';
-	import { depuis, lu, nombre, pourcent, send, taille } from '$lib/api';
+	import EditForm from '$lib/EditForm.svelte';
+	import Menu from '$lib/Menu.svelte';
+	import MenuItem from '$lib/MenuItem.svelte';
+	import Modal from '$lib/Modal.svelte';
+	import { depuis, depuisLivre, depuisProposition, get, lu, nombre, pourcent, req, send, taille, type Champs, type Proposition } from '$lib/api';
+	import { toasts } from '$lib/toast.svelte';
+	import { tri } from '$lib/tri.svelte';
 
 	let { data } = $props();
 	const b = $derived(data.book);
@@ -26,6 +32,67 @@
 		].filter(([, v]) => v)
 	);
 
+	// ------------------------------------------------------------ gestion
+	let edition = $state(false);
+	let champs = $state<Champs>(depuisLivre(data.book));
+	let enregistrement = $state(false);
+	function ouvrirEdition() {
+		champs = depuisLivre(b);
+		edition = true;
+	}
+	async function enregistrer(c: Champs) {
+		enregistrement = true;
+		const r = await req(`/api/books/${b.id}`, 'PATCH', c);
+		enregistrement = false;
+		if (!r.ok) return toasts.push(r.data.error ?? 'Échec de la modification', 'error');
+		edition = false;
+		propOuverte = false;
+		toasts.push('Modifications enregistrées — le fichier est mis à jour en arrière-plan');
+		invalidateAll();
+	}
+	$effect(() => {
+		if (tri.termine) invalidateAll();
+	});
+
+	// réidentification par Claude
+	let identOuverte = $state(false);
+	let propOuverte = $state(false);
+	let indice = $state('');
+	let enAnalyse = $state(false);
+	let proposition = $state<Proposition | null>(null);
+	async function reidentifier() {
+		const r = await req(`/api/books/${b.id}/identify`, 'POST', { hint: indice });
+		if (!r.ok) return toasts.push(r.data.error ?? 'Impossible de lancer l\'analyse', 'error');
+		identOuverte = false;
+		enAnalyse = true;
+		tri.nouveauTri();
+		const attente = setInterval(async () => {
+			const p = await get<{ proposal: Proposition | null; running: boolean }>('/api/proposal');
+			if (!p.running) {
+				clearInterval(attente);
+				enAnalyse = false;
+				if (p.proposal) {
+					proposition = p.proposal;
+					champs = depuisProposition(p.proposal);
+					propOuverte = true;
+				} else toasts.push("Claude n'a pas pu identifier cet album", 'error');
+			}
+		}, 1500);
+	}
+
+	let corbeilleOuverte = $state(false);
+	async function corbeille() {
+		await req(`/api/books/${b.id}/trash`, 'POST');
+		corbeilleOuverte = false;
+		toasts.push('Album mis à la corbeille (restaurable pendant 30 jours)');
+		goto(`/series/${b.series_id}`);
+	}
+	async function restaurer() {
+		await req(`/api/books/${b.id}/restore`, 'POST');
+		toasts.push('Album restauré');
+		setTimeout(() => invalidateAll(), 800);
+	}
+
 	async function marquer(lire: boolean) {
 		if (lire) await send(`/api/books/${b.id}/progress`, 'PUT', { page: b.pages - 1 });
 		else await send(`/api/books/${b.id}/progress`, 'DELETE');
@@ -33,10 +100,16 @@
 	}
 </script>
 
-<svelte:head><title>{b.series} {b.label} · ComicBase</title></svelte:head>
+<svelte:head><title>{b.series} {b.label} · NineReader</title></svelte:head>
 
 <section class="relative isolate min-h-[70vh] overflow-hidden pt-24 pb-12">
 	<Backdrop id={b.id} color={b.color} />
+	{#if b.status && b.status !== 'active'}
+		<div class="mx-5 mb-6 flex items-center justify-between gap-4 rounded-2xl border border-bad/30 bg-bad/10 px-5 py-3 text-sm sm:mx-10">
+			<span>{b.status === 'trash' ? 'Cet album est dans la corbeille.' : 'Le fichier de cet album est introuvable.'}</span>
+			{#if b.status === 'trash'}<button class="btn-ghost !py-1.5" onclick={restaurer}><RotateCcw size={15} /> Restaurer</button>{/if}
+		</div>
+	{/if}
 	<div class="px-5 sm:px-10">
 		<a href="/series/{b.series_id}" class="inline-flex items-center gap-2 text-sm font-semibold text-muted transition hover:text-fg">
 			<ArrowLeft size={16} /> {b.series}
@@ -70,7 +143,15 @@
 				{:else}
 					<button class="btn-ghost" onclick={() => marquer(true)}><Check size={17} /> Marquer lu</button>
 				{/if}
+				<Menu>
+					<MenuItem icon={Pencil} label="Modifier les informations" onclick={ouvrirEdition} />
+					<MenuItem icon={Sparkles} label="Réidentifier avec Claude" onclick={() => (identOuverte = true)} />
+					<MenuItem icon={Trash2} label="Mettre à la corbeille" danger onclick={() => (corbeilleOuverte = true)} />
+				</Menu>
 			</div>
+			{#if enAnalyse}
+				<p class="mt-4 flex items-center gap-2 text-sm text-gold"><LoaderCircle size={16} class="animate-spin" /> Claude analyse l'album… {tri.lignes.at(-1)?.text.replace(/^\S+ \S+\s+/, '') ?? ''}</p>
+			{/if}
 
 			{#if b.summary}
 				<p class="mt-7 max-w-2xl text-[15px] leading-relaxed text-fg/80">{b.summary}</p>
@@ -121,3 +202,44 @@
 		text-transform: uppercase;
 	}
 </style>
+
+<Modal bind:open={edition} title="Modifier l'album" wide>
+	<EditForm bind:champs />
+	{#snippet actions()}
+		<button class="btn-ghost" onclick={() => (edition = false)}>Annuler</button>
+		<button class="btn-primary" disabled={enregistrement || !champs.series.trim()} onclick={() => enregistrer(champs)}>Enregistrer</button>
+	{/snippet}
+</Modal>
+
+<Modal bind:open={identOuverte} title="Réidentifier avec Claude">
+	<p class="text-sm leading-relaxed text-muted">Claude va réexaminer la couverture et chercher les informations en ligne. Rien n'est modifié tant que tu n'as pas validé sa proposition.</p>
+	<label class="mt-5 block text-sm">
+		<span class="mb-1.5 block text-xs font-semibold tracking-wide text-muted uppercase">Indice (facultatif)</span>
+		<input class="w-full rounded-xl border border-line bg-white/5 px-3 py-2.5 outline-none focus:border-gold/60" bind:value={indice} placeholder="ex. « c'est le tome 3 de la série Bouncer, édition Glénat »" />
+	</label>
+	{#snippet actions()}
+		<button class="btn-ghost" onclick={() => (identOuverte = false)}>Annuler</button>
+		<button class="btn-primary" onclick={reidentifier} disabled={tri.actif}><Sparkles size={16} /> Lancer l'analyse</button>
+	{/snippet}
+</Modal>
+
+<Modal bind:open={propOuverte} title="Proposition de Claude" wide>
+	{#if proposition}
+		<p class="mb-5 rounded-xl border border-line bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-muted">
+			Confiance {Math.round(proposition.confiance * 100)} %{proposition.remarque ? ` — ${proposition.remarque}` : ''}
+		</p>
+	{/if}
+	<EditForm bind:champs />
+	{#snippet actions()}
+		<button class="btn-ghost" onclick={() => (propOuverte = false)}>Ignorer</button>
+		<button class="btn-primary" disabled={enregistrement} onclick={() => enregistrer(champs)}><Check size={16} /> Appliquer</button>
+	{/snippet}
+</Modal>
+
+<Modal bind:open={corbeilleOuverte} title="Mettre à la corbeille ?">
+	<p class="text-sm leading-relaxed text-muted">« {b.title || b.series} » sera retiré de la bibliothèque et des appareils. Il reste restaurable depuis <b class="text-fg">Gestion → Corbeille</b> pendant 30 jours.</p>
+	{#snippet actions()}
+		<button class="btn-ghost" onclick={() => (corbeilleOuverte = false)}>Annuler</button>
+		<button class="btn bg-bad text-white hover:bg-bad/80" onclick={corbeille}><Trash2 size={16} /> Mettre à la corbeille</button>
+	{/snippet}
+</Modal>

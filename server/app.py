@@ -146,7 +146,7 @@ def _couverture(bid: str):
     f = media.generer_couverture(bid)
     if not f:
         raise HTTPException(404)
-    return FileResponse(f, media_type="image/webp", headers={"Cache-Control": "public, max-age=604800"})
+    return FileResponse(f, media_type="image/webp", headers={"Cache-Control": "no-cache"})  # revalidé (ETag) : la couverture peut changer
 
 
 def _page(bid: str, n: int):

@@ -1,4 +1,6 @@
-import type { TriState } from './api';
+import type { Job, TriState } from './api';
+
+type Etat = TriState & { jobs_busy?: boolean; job?: Job | null; waiting?: boolean };
 
 export interface Ligne {
 	n: number;
@@ -7,7 +9,7 @@ export interface Ligne {
 
 /** État du tri partagé par toute l'interface, alimenté en direct par /api/tri/stream (SSE). */
 class TriLive {
-	state = $state<TriState | null>(null);
+	state = $state<Etat | null>(null);
 	lignes = $state<Ligne[]>([]);
 	/** incrémenté quand un tri se termine : les pages rechargent leurs données */
 	termine = $state(0);
@@ -16,6 +18,13 @@ class TriLive {
 
 	get actif() {
 		return !!this.state && (this.state.running || this.state.external);
+	}
+	/** une opération de gestion (renommage, corbeille…) est en cours */
+	get occupe() {
+		return !!this.state?.jobs_busy;
+	}
+	get job() {
+		return this.state?.job ?? null;
 	}
 
 	connecter() {
@@ -29,10 +38,10 @@ class TriLive {
 			if (this.lignes.length > 2000) this.lignes.splice(0, this.lignes.length - 2000);
 		});
 		this.es.addEventListener('state', (e) => {
-			const s: TriState = JSON.parse((e as MessageEvent).data);
-			const etaitActif = this.actif;
+			const s: Etat = JSON.parse((e as MessageEvent).data);
+			const avant = this.actif || this.occupe;
 			this.state = s;
-			if (etaitActif && !this.actif) this.termine++;
+			if (avant && !this.actif && !this.occupe) this.termine++;
 		});
 		this.es.onerror = () => {
 			// reconnexion automatique gérée par EventSource ; on repart du dernier curseur

@@ -42,7 +42,7 @@
 	const total = $derived(data.series.reduce((n, s) => n + s.count, 0));
 </script>
 
-<svelte:head><title>Bibliothèque · ComicBase</title></svelte:head>
+<svelte:head><title>Bibliothèque · NineReader</title></svelte:head>
 
 <div class="px-5 pt-28 sm:px-10">
 	<div class="flex flex-wrap items-end justify-between gap-6">

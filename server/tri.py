@@ -238,7 +238,16 @@ def contenu_a_verifier() -> list[dict]:
         if not raison:
             m = RE_RAISON.search(texte)
             raison = m.group(1) if m else ""
-        items.append({"id": _id_revue(f), "name": f.name, "folder": str(f.parent.relative_to(A_VERIFIER)).strip("."),
+        existant = None
+        m_dbl = re.search(r"« (.+?) » existe déjà", raison)
+        if m_dbl:
+            from . import db
+            c = db.lire()
+            r = c.execute("SELECT uuid FROM books WHERE status = 'active' AND lower(path) = lower(?)",
+                          (m_dbl.group(1).replace("/", "\\"),)).fetchone()
+            c.close()
+            existant = r["uuid"] if r else None
+        items.append({"existing": existant, "id": _id_revue(f), "name": f.name, "folder": str(f.parent.relative_to(A_VERIFIER)).strip("."),
                       "size": _taille(f), "mtime": f.stat().st_mtime, "reason": raison,
                       "duplicate": "doublon" in raison.lower(), "proposal": prop, "report": texte})
     return items

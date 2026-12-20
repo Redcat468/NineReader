@@ -14,6 +14,10 @@ export interface Book {
 	filename: string;
 	kind: Kind;
 	number: number | null;
+	number_end?: number | null;
+	status?: string;
+	trashed_at?: number | null;
+	cover_page?: number;
 	label: string;
 	title: string;
 	year: number | null;
@@ -51,6 +55,7 @@ export interface Series {
 	artists: string[];
 	genres: string[];
 	summary: string;
+	custom_summary?: boolean;
 	added: number;
 	read: number;
 	pages: number;
@@ -71,6 +76,10 @@ export interface InboxItem {
 }
 
 export interface ReviewItem extends InboxItem {
+	id: string;
+	duplicate: boolean;
+	existing: string | null;
+	proposal: Proposition | null;
 	folder: string;
 	reason: string;
 	report: string;
@@ -154,3 +163,97 @@ export const KIND_TITRES: Record<Kind, string> = {
 	oneshot: 'One-shots',
 	hs: 'Hors-série'
 };
+
+// ------------------------------------------------------------------ gestion
+export interface Job {
+	id: number;
+	type: string;
+	label: string;
+	status: 'pending' | 'running' | 'done' | 'error';
+	progress: number;
+	detail: string;
+	error: string;
+	created: number;
+	started: number | null;
+	finished: number | null;
+	result: unknown;
+}
+
+/** Proposition de Claude (format du script de tri). */
+export interface Proposition {
+	serie: string;
+	type: string;
+	tome: number | null;
+	tome_fin: number | null;
+	titre: string;
+	annee: number | null;
+	editeur: string;
+	scenaristes: string[];
+	dessinateurs: string[];
+	coloristes: string[];
+	genres: string[];
+	resume: string;
+	langue: string;
+	sens_lecture: string;
+	source_url: string;
+	confiance: number;
+	remarque: string;
+}
+
+/** Champs éditables d'un album (format serveur). */
+export interface Champs {
+	series: string;
+	kind: Kind;
+	number: number | null;
+	number_end: number | null;
+	title: string;
+	year: number | null;
+	publisher: string;
+	writer: string;
+	penciller: string;
+	colorist: string;
+	genre: string;
+	summary: string;
+	lang: string;
+	manga: boolean;
+	web: string;
+}
+
+const TYPE_VERS_KIND: Record<string, Kind> = { album: 'tome', numero: 'tome', recueil: 'oneshot', 'one-shot': 'oneshot', integrale: 'integrale', 'hors-serie': 'hs' };
+const KIND_VERS_TYPE: Record<Kind, string> = { tome: 'album', oneshot: 'one-shot', integrale: 'integrale', hs: 'hors-serie' };
+
+export function depuisProposition(p: Proposition): Champs {
+	return {
+		series: p.serie, kind: TYPE_VERS_KIND[p.type] ?? 'tome', number: p.tome, number_end: p.tome_fin, title: p.titre ?? '',
+		year: p.annee, publisher: p.editeur ?? '', writer: (p.scenaristes ?? []).join(', '), penciller: (p.dessinateurs ?? []).join(', '),
+		colorist: (p.coloristes ?? []).join(', '), genre: (p.genres ?? []).join(', '), summary: p.resume ?? '', lang: p.langue ?? 'fr',
+		manga: p.sens_lecture === 'droite_gauche', web: p.source_url ?? ''
+	};
+}
+
+export function versProposition(c: Champs) {
+	const l = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
+	return {
+		serie: c.series, type: KIND_VERS_TYPE[c.kind], tome: c.number, tome_fin: c.number_end, titre: c.title, annee: c.year,
+		editeur: c.publisher, scenaristes: l(c.writer), dessinateurs: l(c.penciller), coloristes: l(c.colorist), genres: l(c.genre),
+		resume: c.summary, langue: c.lang, sens_lecture: c.manga ? 'droite_gauche' : 'gauche_droite', source_url: c.web
+	};
+}
+
+export function depuisLivre(b: Book): Champs {
+	return {
+		series: b.series, kind: b.kind, number: b.number, number_end: b.number_end ?? null, title: b.title ?? '', year: b.year,
+		publisher: b.publisher ?? '', writer: b.writer ?? '', penciller: b.penciller ?? '', colorist: b.colorist ?? '',
+		genre: b.genre ?? '', summary: b.summary ?? '', lang: b.lang ?? '', manga: !!b.manga, web: b.web ?? ''
+	};
+}
+
+export async function req<T = any>(url: string, method = 'GET', body?: unknown): Promise<{ ok: boolean; status: number; data: T }> {
+	const r = await fetch(url, {
+		method,
+		headers: body !== undefined ? { 'content-type': 'application/json' } : undefined,
+		body: body !== undefined ? JSON.stringify(body) : undefined
+	});
+	const data = await r.json().catch(() => ({}));
+	return { ok: r.ok, status: r.status, data };
+}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { X, Maximize, Minimize, ChevronLeft, ChevronRight, MoveHorizontal, MoveVertical, ArrowLeftRight } from '@lucide/svelte';
+	import { X, Maximize, Minimize, ChevronLeft, ChevronRight, MoveHorizontal, MoveVertical, ArrowLeftRight, ImageUp } from '@lucide/svelte';
+	import { toasts } from '$lib/toast.svelte';
 	import { fade } from 'svelte/transition';
 	import Cover from '$lib/Cover.svelte';
 	import { get, nomCourt, pageUrl, send, type Book } from '$lib/api';
@@ -189,6 +190,8 @@
 					<p class="truncate font-display font-bold">{b.series}</p>
 					<p class="truncate text-xs text-white/60">{[b.kind === 'oneshot' ? '' : b.label, b.title].filter(Boolean).join(' · ')}</p>
 				</div>
+				<button class="btn-icon" title="Utiliser cette page comme couverture" aria-label="Définir comme couverture"
+					onclick={async () => { await send(`/api/books/${b.id}/cover`, 'POST', { page: n }); toasts.push('Couverture mise à jour'); }}><ImageUp size={17} /></button>
 				<button class="btn-icon {rtl ? '!bg-gold !text-ink' : ''}" onclick={() => (rtl = !rtl)} title="Sens de lecture (manga)" aria-label="Inverser le sens de lecture"><ArrowLeftRight size={17} /></button>
 				<button class="btn-icon" onclick={changerAjustement} title={ajustement === 'ecran' ? 'Ajuster à la largeur' : "Ajuster à l'écran"} aria-label="Changer l'ajustement">
 					{#if ajustement === 'ecran'}<MoveHorizontal size={17} />{:else}<MoveVertical size={17} />{/if}

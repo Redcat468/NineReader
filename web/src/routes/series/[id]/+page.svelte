@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { BookOpen, Play, RotateCcw } from '@lucide/svelte';
+	import { goto, invalidateAll } from '$app/navigation';
+	import { BookOpen, Play, RotateCcw, Pencil, FileText, Trash2, Merge } from '@lucide/svelte';
+	import Menu from '$lib/Menu.svelte';
+	import MenuItem from '$lib/MenuItem.svelte';
+	import Modal from '$lib/Modal.svelte';
+	import { req } from '$lib/api';
+	import { toasts } from '$lib/toast.svelte';
+	import { tri } from '$lib/tri.svelte';
 	import Backdrop from '$lib/Backdrop.svelte';
 	import BookCard from '$lib/BookCard.svelte';
 	import Cover from '$lib/Cover.svelte';
@@ -22,9 +29,43 @@
 	);
 	const enCours = $derived(!!suivant?.progress && !lu(suivant));
 	let resumeOuvert = $state(false);
+
+	$effect(() => {
+		if (tri.termine) invalidateAll();
+	});
+
+	// renommage / fusion
+	let renommer = $state(false);
+	let nouveauNom = $state('');
+	let conflit = $state(false);
+	async function validerNom(fusion = false) {
+		const r = await req(`/api/series/${s.id}`, 'PATCH', { name: nouveauNom, merge: fusion });
+		if (r.status === 409) return (conflit = true);
+		if (!r.ok) return toasts.push(r.data.error ?? 'Échec', 'error');
+		renommer = false;
+		conflit = false;
+		toasts.push(fusion ? 'Séries fusionnées — fichiers déplacés en arrière-plan' : 'Série renommée — fichiers mis à jour en arrière-plan');
+		if (r.data.id !== s.id) goto(`/series/${r.data.id}`);
+		else invalidateAll();
+	}
+
+	let resumeEdition = $state(false);
+	let resumeTexte = $state('');
+	async function validerResume(vide = false) {
+		await req(`/api/series/${s.id}`, 'PATCH', { summary: vide ? null : resumeTexte });
+		resumeEdition = false;
+		invalidateAll();
+	}
+
+	let corbeille = $state(false);
+	async function toutALaCorbeille() {
+		await req(`/api/series/${s.id}/trash`, 'POST');
+		toasts.push(`« ${s.name} » mise à la corbeille`);
+		goto('/series');
+	}
 </script>
 
-<svelte:head><title>{s.name} · ComicBase</title></svelte:head>
+<svelte:head><title>{s.name} · NineReader</title></svelte:head>
 
 <section class="relative isolate overflow-hidden pt-28 pb-10">
 	<Backdrop id={s.cover} color={s.color} />
@@ -60,6 +101,12 @@
 					<a href="/read/{suivant.id}" class="btn-primary">
 						{#if enCours}<Play size={18} fill="currentColor" /> Reprendre {nomCourt(suivant)}{:else}<BookOpen size={18} /> Lire {nomCourt(suivant)}{/if}
 					</a>
+					<Menu>
+						<MenuItem icon={Pencil} label="Renommer la série" onclick={() => { nouveauNom = s.name; conflit = false; renommer = true; }} />
+						<MenuItem icon={Merge} label="Fusionner avec une autre série" onclick={() => { nouveauNom = ''; conflit = false; renommer = true; }} />
+						<MenuItem icon={FileText} label="Modifier le résumé" onclick={() => { resumeTexte = s.summary; resumeEdition = true; }} />
+						<MenuItem icon={Trash2} label="Mettre toute la série à la corbeille" danger onclick={() => (corbeille = true)} />
+					</Menu>
 					{#if s.read}
 						<span class="flex items-center gap-1.5 text-xs text-muted"><RotateCcw size={13} /> {s.read}/{s.count} lu{s.read > 1 ? 's' : ''}</span>
 					{/if}
@@ -85,3 +132,37 @@
 		</section>
 	{/each}
 </div>
+
+<Modal bind:open={renommer} title="Renommer ou fusionner">
+	<p class="text-sm text-muted">Le dossier, les noms de fichiers et les métadonnées de chaque album sont mis à jour automatiquement. Indique le nom d'une série existante pour fusionner les deux.</p>
+	<input class="mt-4 w-full rounded-xl border border-line bg-white/5 px-3 py-2.5 outline-none focus:border-gold/60" bind:value={nouveauNom} list="nr-noms" placeholder="Nom de la série" />
+	<datalist id="nr-noms">{#await fetch('/api/series-names').then((r) => r.json()) then noms}{#each noms as n (n)}<option value={n}></option>{/each}{/await}</datalist>
+	{#if conflit}
+		<p class="mt-4 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">La série « {nouveauNom} » existe déjà. Fusionner y déplacera les {s.count} album(s) de « {s.name} ».</p>
+	{/if}
+	{#snippet actions()}
+		<button class="btn-ghost" onclick={() => (renommer = false)}>Annuler</button>
+		{#if conflit}
+			<button class="btn-primary" onclick={() => validerNom(true)}><Merge size={16} /> Fusionner</button>
+		{:else}
+			<button class="btn-primary" disabled={!nouveauNom.trim() || nouveauNom.trim() === s.name} onclick={() => validerNom()}>Valider</button>
+		{/if}
+	{/snippet}
+</Modal>
+
+<Modal bind:open={resumeEdition} title="Résumé de la série" wide>
+	<textarea class="min-h-48 w-full resize-y rounded-xl border border-line bg-white/5 px-4 py-3 text-sm leading-relaxed outline-none focus:border-gold/60" bind:value={resumeTexte}></textarea>
+	{#snippet actions()}
+		{#if s.custom_summary}<button class="btn-ghost mr-auto" onclick={() => validerResume(true)}>Revenir au résumé du tome 1</button>{/if}
+		<button class="btn-ghost" onclick={() => (resumeEdition = false)}>Annuler</button>
+		<button class="btn-primary" onclick={() => validerResume()}>Enregistrer</button>
+	{/snippet}
+</Modal>
+
+<Modal bind:open={corbeille} title="Mettre la série à la corbeille ?">
+	<p class="text-sm leading-relaxed text-muted">Les {s.count} album(s) de « {s.name} » seront retirés de la bibliothèque et des appareils, restaurables pendant 30 jours depuis Gestion → Corbeille.</p>
+	{#snippet actions()}
+		<button class="btn-ghost" onclick={() => (corbeille = false)}>Annuler</button>
+		<button class="btn bg-bad text-white hover:bg-bad/80" onclick={toutALaCorbeille}><Trash2 size={16} /> Tout mettre à la corbeille</button>
+	{/snippet}
+</Modal>

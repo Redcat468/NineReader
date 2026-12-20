@@ -2,7 +2,8 @@
 	import '../app.css';
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';
-	import { Search as Loupe, Inbox, Sparkles } from '@lucide/svelte';
+	import { Search as Loupe, Inbox, Sparkles, Settings2, LoaderCircle } from '@lucide/svelte';
+	import Toasts from '$lib/Toasts.svelte';
 	import Search from '$lib/Search.svelte';
 	import { tri } from '$lib/tri.svelte';
 
@@ -36,7 +37,8 @@
 
 	const liens = [
 		{ href: '/', label: 'Accueil' },
-		{ href: '/series', label: 'Bibliothèque' }
+		{ href: '/series', label: 'Bibliothèque' },
+		{ href: '/manage', label: 'Gestion' }
 	];
 	const actif = (href: string) =>
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href) || (href === '/series' && page.url.pathname.startsWith('/book'));
@@ -51,9 +53,9 @@
 			: 'border-b border-transparent bg-gradient-to-b from-black/60 to-transparent'}"
 	>
 		<nav class="flex h-16 items-center gap-2 px-5 sm:gap-6 sm:px-10">
-			<a href="/" class="mr-2 flex items-center gap-2.5" aria-label="ComicBase — accueil">
+			<a href="/" class="mr-2 flex items-center gap-2.5" aria-label="NineReader — accueil">
 				<img src="/favicon.svg" alt="" class="size-8" />
-				<span class="hidden font-display text-lg font-extrabold tracking-tight sm:inline">Comic<span class="text-gold">Base</span></span>
+				<span class="hidden font-display text-lg font-extrabold tracking-tight sm:inline">Nine<span class="text-gold">Reader</span></span>
 			</a>
 			{#each liens as l (l.href)}
 				<a
@@ -65,6 +67,13 @@
 				</a>
 			{/each}
 			<div class="flex-1"></div>
+			{#if tri.occupe && tri.job}
+				<a href="/manage" class="hidden max-w-64 items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs text-muted md:flex" title={tri.job.detail}>
+					<LoaderCircle size={14} class="shrink-0 animate-spin text-gold" />
+					<span class="truncate">{tri.job.label}</span>
+					<span class="text-gold tabular-nums">{Math.round(tri.job.progress * 100)} %</span>
+				</a>
+			{/if}
 			<button
 				onclick={() => (recherche = true)}
 				class="flex h-10 items-center gap-2.5 rounded-full border border-line bg-white/5 px-3.5 text-sm text-muted transition hover:border-white/20 hover:text-fg sm:w-64"
@@ -99,3 +108,4 @@
 </main>
 
 <Search bind:open={recherche} />
+<Toasts />

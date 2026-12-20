@@ -31,7 +31,7 @@
 	const recentsSeries = $derived([...data.series].sort((a, b) => b.added - a.added));
 </script>
 
-<svelte:head><title>ComicBase</title></svelte:head>
+<svelte:head><title>NineReader</title></svelte:head>
 
 {#if !data.series.length}
 	<div class="grid min-h-dvh place-items-center px-6 text-center">
