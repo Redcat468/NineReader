@@ -5,21 +5,43 @@
 
 	let { children, label = 'Actions' }: { children: Snippet; label?: string } = $props();
 	let open = $state(false);
+	let bouton: HTMLButtonElement;
+	let pos = $state({ top: 0, right: 0, haut: false });
+
+	/** Le menu est rendu à la racine du document : il n'est jamais coupé ni recouvert
+	 *  par un parent en overflow-hidden / isolate / transform. */
+	function portail(node: HTMLElement) {
+		document.body.appendChild(node);
+		return { destroy: () => node.remove() };
+	}
+
+	function placer() {
+		const r = bouton.getBoundingClientRect();
+		const haut = window.innerHeight - r.bottom < 320 && r.top > window.innerHeight - r.bottom;
+		pos = { top: haut ? r.top - 8 : r.bottom + 8, right: Math.max(8, window.innerWidth - r.right), haut };
+	}
+
+	function basculer(e: MouseEvent) {
+		e.stopPropagation();
+		if (!open) placer();
+		open = !open;
+	}
 </script>
 
-<svelte:window onclick={() => (open = false)} />
+<svelte:window onclick={() => (open = false)} onkeydown={(e) => e.key === 'Escape' && (open = false)} onresize={() => (open = false)} onscroll={() => open && placer()} />
 
-<div class="relative">
-	<button class="btn-ghost !px-3" aria-label={label} onclick={(e) => { e.stopPropagation(); open = !open; }}>
-		<EllipsisVertical size={18} />
-	</button>
-	{#if open}
-		<div
-			class="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-line bg-panel-2/95 p-1.5 shadow-2xl backdrop-blur-xl"
-			transition:scale={{ start: 0.95, duration: 140 }}
-			role="menu"
-		>
-			{@render children()}
-		</div>
-	{/if}
-</div>
+<button bind:this={bouton} class="btn-ghost !px-3" aria-label={label} aria-haspopup="menu" aria-expanded={open} onclick={basculer}>
+	<EllipsisVertical size={18} />
+</button>
+{#if open}
+	<div
+		use:portail
+		class="fixed z-[70] w-64 overflow-hidden rounded-2xl border border-line bg-panel-2/95 p-1.5 shadow-2xl backdrop-blur-xl"
+		style="right: {pos.right}px; {pos.haut ? `bottom: ${window.innerHeight - pos.top}px` : `top: ${pos.top}px`}; transform-origin: {pos.haut ? 'bottom right' : 'top right'}"
+		transition:scale={{ start: 0.95, duration: 140 }}
+		role="menu"
+		tabindex="-1"
+	>
+		{@render children()}
+	</div>
+{/if}
