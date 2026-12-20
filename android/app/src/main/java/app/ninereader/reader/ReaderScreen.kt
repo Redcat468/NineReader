@@ -212,7 +212,10 @@ fun ReaderScreen(uuid: String) {
             Ouverture.Pret(loader)
         }.getOrElse { Ouverture.Erreur(it.message ?: "Lecture impossible") }
     }
-    DisposableEffect(ouverture) { onDispose { (ouverture as? Ouverture.Pret)?.loader?.close() } }
+    // ferme l'album quand on le quitte ou qu'il est rouvert. On capture la valeur : relire `ouverture`
+    // dans onDispose donnerait déjà le NOUVEL état (et fermerait l'album qu'on vient d'ouvrir).
+    val ouvertureCourante = ouverture
+    DisposableEffect(ouvertureCourante) { onDispose { (ouvertureCourante as? Ouverture.Pret)?.loader?.close() } }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         val b = livre
@@ -451,18 +454,52 @@ private fun Lecteur(
     }
 }
 
+/** État de chargement d'une page : jamais bloqué — erreurs journalisées, nouvelles tentatives, puis bouton « Réessayer ». */
+private class EtatPage(val image: PageImage?, val erreur: String?, val reessayer: () -> Unit)
+
+@Composable
+private fun rememberPage(loader: PageLoader, i: Int, crop: Boolean): EtatPage {
+    var essai by remember(i, crop) { mutableIntStateOf(0) }
+    var erreur by remember(i, crop) { mutableStateOf<String?>(null) }
+    val image by produceState(loader.cached(i, crop), loader, i, crop, essai) {
+        if (value != null) return@produceState
+        erreur = null
+        for (tentative in 0..2) {
+            try {
+                value = loader.load(i, crop); return@produceState
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                android.util.Log.w("NineReader", "page ${i + 1} : échec du chargement (tentative ${tentative + 1})", e)
+                if (tentative < 2) kotlinx.coroutines.delay(400L * (tentative + 1) * (tentative + 1))
+                else erreur = e.message ?: e.javaClass.simpleName
+            }
+        }
+    }
+    return EtatPage(image, erreur) { essai++ }
+}
+
+@Composable
+private fun PageEnErreur(i: Int, message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("Page ${i + 1} illisible", color = Color.White, style = MaterialTheme.typography.titleSmall)
+        Text(message, color = Muted, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 3)
+        Spacer(Modifier.height(10.dp))
+        Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Text("Réessayer") }
+    }
+}
+
 /** Affichage d'une vue paginée avec zoom (pincement, double-toucher). */
 @Composable
 private fun SlotView(slot: Slot, loader: PageLoader, s: ReaderSettings, rtl: Boolean, filtre: ColorFilter?, onTap: (Float, Float, Float, Float) -> Unit) {
-    val images = slot.pages.map { p ->
-        produceState(loader.cached(p, s.cropBorders), p, s.cropBorders) {
-            if (value == null) value = runCatching { loader.load(p, s.cropBorders) }.getOrNull()
-        }.value
-    }
+    val etats = slot.pages.map { p -> rememberPage(loader, p, s.cropBorders) }
+    val images = etats.map { it.image }
     // précharge les voisines
-    LaunchedEffect(slot, s.cropBorders) {
+    LaunchedEffect(loader, slot, s.cropBorders) {
         val last = slot.pages.last(); val first = slot.pages.first()
-        listOf(last + 1, last + 2, first - 1).filter { it in 0 until loader.count }.forEach { runCatching { loader.load(it, s.cropBorders) } }
+        listOf(last + 1, last + 2, first - 1).filter { it in 0 until loader.count }.forEach {
+            try { loader.load(it, s.cropBorders) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { android.util.Log.w("NineReader", "préchargement page ${it + 1}", e) }
+        }
     }
     var taille by remember { mutableStateOf(IntSize.Zero) }
     val zoom = rememberZoomableState(zoomSpec = ZoomSpec(maxZoomFactor = 6f))
@@ -475,7 +512,9 @@ private fun SlotView(slot: Slot, loader: PageLoader, s: ReaderSettings, rtl: Boo
             ),
     ) {
         if (images.any { it == null }) {
-            CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), color = Gold.copy(alpha = 0.6f), strokeWidth = 2.dp)
+            val ko = etats.indexOfFirst { it.erreur != null }
+            if (ko >= 0) PageEnErreur(slot.pages[ko], etats[ko].erreur!!, etats[ko].reessayer, Modifier.align(Alignment.Center))
+            else CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), color = Gold.copy(alpha = 0.6f), strokeWidth = 2.dp)
             return@Box
         }
         val imgs = images.filterNotNull()
@@ -594,9 +633,8 @@ private fun VerticalReader(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         items(loader.count) { i ->
-            val img by produceState(loader.cached(i, s.cropBorders), i, s.cropBorders) {
-                if (value == null) value = runCatching { loader.load(i, s.cropBorders) }.getOrNull()
-            }
+            val etat = rememberPage(loader, i, s.cropBorders)
+            val img = etat.image
             val ratio = img?.aspect ?: dims?.getOrNull(i)?.let { it.first.toFloat() / it.second } ?: 0.68f
             val mod = when {
                 s.fit == FitMode.HEIGHT -> Modifier.height(with(density) { taille.height.toDp() }).aspectRatio(ratio, matchHeightConstraintsFirst = true)
@@ -605,7 +643,8 @@ private fun VerticalReader(
             }
             Box(mod, contentAlignment = Alignment.Center) {
                 val im = img
-                if (im == null) CircularProgressIndicator(Modifier.size(24.dp), color = Gold.copy(alpha = 0.5f), strokeWidth = 2.dp)
+                if (im == null && etat.erreur != null) PageEnErreur(i, etat.erreur, etat.reessayer)
+                else if (im == null) CircularProgressIndicator(Modifier.size(24.dp), color = Gold.copy(alpha = 0.5f), strokeWidth = 2.dp)
                 else Canvas(Modifier.fillMaxSize()) {
                     drawImage(
                         im.bitmap.asImageBitmap(),
@@ -615,7 +654,11 @@ private fun VerticalReader(
                     )
                 }
             }
-            LaunchedEffect(i, s.cropBorders) { (i + 1..i + 3).filter { it < loader.count }.forEach { runCatching { loader.load(it, s.cropBorders) } } }
+            LaunchedEffect(loader, i, s.cropBorders) {
+                (i + 1..i + 3).filter { it < loader.count }.forEach {
+                    try { loader.load(it, s.cropBorders) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { android.util.Log.w("NineReader", "préchargement page ${it + 1}", e) }
+                }
+            }
         }
         item { Box(Modifier.fillMaxWidth().height(with(density) { taille.height.toDp() })) { footer() } }
     }
@@ -633,7 +676,7 @@ private fun BarreBas(loader: PageLoader, page: Int, count: Int, rtl: Boolean, al
         if (cible != null) {
             BoxWithConstraints(Modifier.fillMaxWidth().height(190.dp)) {
                 val frac = if (count > 1) (glisse!! / (count - 1)) else 0f
-                val thumb by produceState<android.graphics.Bitmap?>(null, cible) { value = runCatching { loader.thumb(cible) }.getOrNull() }
+                val thumb by produceState<android.graphics.Bitmap?>(null, loader, cible) { value = runCatching { loader.thumb(cible) }.getOrNull() }
                 val course = maxWidth - 130.dp
                 Column(Modifier.offset(x = course * frac).width(130.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(Modifier.width(120.dp).height(160.dp).clip(RoundedCornerShape(10.dp)).background(Panel), contentAlignment = Alignment.Center) {
