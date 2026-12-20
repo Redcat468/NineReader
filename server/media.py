@@ -308,6 +308,12 @@ def appliquer(u: str) -> str | None:
         with db.transaction() as c:
             c.execute("UPDATE books SET path = ?, size = ?, mtime = ?, fingerprint = ?, meta_dirty = 0, rev = ? "
                       "WHERE uuid = ?", (rel, st.st_size, st.st_mtime, empreinte(dest), db.nouvelle_rev(c), u))
+            if _meme_fichier(src, dest):
+                db.historique(c, "métadonnées écrites", rel)
+            elif src.parent == dest.parent:
+                db.historique(c, "renommage", f"{b['path']} → {dest.name}")
+            else:
+                db.historique(c, "déplacement", f"{b['path']} → {rel}")
         return rel
 
 
@@ -368,7 +374,7 @@ class Scan:
                     u = None
                 serie_dossier = f.relative_to(BIBLIO).parts[0]
                 if u and u in par_uuid:     # fichier connu, déplacé ou modifié
-                    self._reactiver(u, rel, st)
+                    self._reactiver(u, rel, st, ancien=par_uuid[u]["path"])
                     stats["deplaces" if par_uuid[u]["path"] != rel else "retrouves"] += 1
                     vus.add(u)
                     continue
@@ -398,6 +404,7 @@ class Scan:
                     c.execute(f"INSERT OR REPLACE INTO books ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})",
                               list(cols.values()))
                     c.execute("DELETE FROM tombstones WHERE uuid = ?", (u,))
+                    db.historique(c, "ajout", rel)
                 vus.add(u)
                 stats["ajoutes"] += 1
             except Exception as e:  # un fichier illisible ne bloque pas le scan
@@ -425,11 +432,16 @@ class Scan:
         self.dernier = time.time()
         return stats
 
-    def _reactiver(self, u: str, rel: str, st) -> None:
+    def _reactiver(self, u: str, rel: str, st, ancien: str | None = None) -> None:
         with db.transaction() as c:
+            avant = c.execute("SELECT status, path FROM books WHERE uuid = ?", (u,)).fetchone()
             c.execute("UPDATE books SET path = ?, status = 'active', size = ?, mtime = ?, rev = ? WHERE uuid = ?",
                       (rel, st.st_size, st.st_mtime, db.nouvelle_rev(c), u))
             c.execute("DELETE FROM tombstones WHERE uuid = ?", (u,))
+            if avant and avant["status"] == "missing":
+                db.historique(c, "retrouvé", rel)
+            elif ancien and ancien != rel:
+                db.historique(c, "déplacement détecté", f"{ancien} → {rel}")
 
     @staticmethod
     def _nettoyer_series() -> None:
@@ -452,6 +464,12 @@ CHAMPS_EDITABLES = {"kind", "number", "number_end", "title", "year", "publisher"
                     "colorist", "genre", "summary", "notes", "web", "lang", "manga"}
 
 
+CHAMPS_LIBELLES = {"series": "série", "kind": "type", "number": "numéro", "number_end": "numéro de fin",
+                   "title": "titre", "year": "année", "publisher": "éditeur", "writer": "scénario",
+                   "penciller": "dessin", "colorist": "couleurs", "genre": "genres", "summary": "résumé",
+                   "notes": "notes", "web": "lien", "lang": "langue", "manga": "sens de lecture"}
+
+
 def modifier_livre(u: str, champs: dict) -> None:
     """Met à jour les métadonnées d'un album (et sa série si « series » est fourni)."""
     with db.transaction() as c:
@@ -470,11 +488,14 @@ def modifier_livre(u: str, champs: dict) -> None:
             maj["manga"] = 1 if maj["manga"] else 0
         if champs.get("series"):
             maj["series_uuid"] = serie_par_nom(c, champs["series"])
+        # ne garde que ce qui change vraiment ("" et NULL sont équivalents)
+        maj = {k: v for k, v in maj.items() if (v if v != "" else None) != (b[k] if b[k] != "" else None)}
         if not maj:
             return
+        changes = ["series" if k == "series_uuid" else k for k in maj]
         maj.update(meta_dirty=1, updated=time.time(), rev=db.nouvelle_rev(c))
         c.execute(f"UPDATE books SET {', '.join(f'{k} = ?' for k in maj)} WHERE uuid = ?", [*maj.values(), u])
-        db.historique(c, "modification", f"{b['path']} : {', '.join(k for k in champs)}")
+        db.historique(c, "modification", f"{b['path']} : {', '.join(CHAMPS_LIBELLES.get(k, k) for k in changes)}")
     Scan._nettoyer_series()
 
 
@@ -505,6 +526,7 @@ def renommer_serie(su: str, nom: str, fusion: bool = False) -> str:
 def modifier_resume_serie(su: str, resume: str | None) -> None:
     with db.transaction() as c:
         c.execute("UPDATE series SET summary = ?, rev = ? WHERE uuid = ?", (resume or None, db.nouvelle_rev(c), su))
+        db.historique(c, "résumé de série", _nom_serie(c, su))
 
 
 def livres_a_appliquer(su: str | None = None) -> list[str]:

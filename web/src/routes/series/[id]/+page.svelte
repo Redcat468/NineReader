@@ -101,7 +101,9 @@
 					<a href="/read/{suivant.id}" class="btn-primary">
 						{#if enCours}<Play size={18} fill="currentColor" /> Reprendre {nomCourt(suivant)}{:else}<BookOpen size={18} /> Lire {nomCourt(suivant)}{/if}
 					</a>
+					<a href="/series/{s.id}/edit" class="btn-ghost"><Pencil size={17} /> Modifier</a>
 					<Menu>
+						<MenuItem icon={Pencil} label="Modifier la série et ses albums" onclick={() => goto(`/series/${s.id}/edit`)} />
 						<MenuItem icon={Pencil} label="Renommer la série" onclick={() => { nouveauNom = s.name; conflit = false; renommer = true; }} />
 						<MenuItem icon={Merge} label="Fusionner avec une autre série" onclick={() => { nouveauNom = ''; conflit = false; renommer = true; }} />
 						<MenuItem icon={FileText} label="Modifier le résumé" onclick={() => { resumeTexte = s.summary; resumeEdition = true; }} />

@@ -29,7 +29,7 @@
 				<button class="btn-icon !size-8" onclick={() => (open = false)} aria-label="Fermer"><X size={16} /></button>
 			</div>
 			<div class="overflow-y-auto px-6 py-5">{@render children()}</div>
-			{#if actions}<div class="flex justify-end gap-2 border-t border-line bg-ink-2/60 px-6 py-4">{@render actions()}</div>{/if}
+			{#if actions}<div class="flex items-center justify-end gap-2 border-t border-line bg-ink-2/60 px-6 py-4">{@render actions()}</div>{/if}
 		</div>
 	</div>
 {/if}

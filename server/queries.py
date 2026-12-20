@@ -311,4 +311,6 @@ def appareils() -> list[dict]:
 
 def revoquer(prefixe: str) -> None:
     with db.transaction() as c:
+        for r in c.execute("SELECT name FROM devices WHERE substr(token, 1, 8) = ?", (prefixe,)).fetchall():
+            db.historique(c, "appareil révoqué", r["name"] or prefixe)
         c.execute("DELETE FROM devices WHERE substr(token, 1, 8) = ?", (prefixe,))

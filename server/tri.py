@@ -14,7 +14,7 @@ import time
 from collections import deque
 from pathlib import Path
 
-from . import media
+from . import db, media
 from .config import A_VERIFIER, BIBLIO, INBOX, TRI_SCRIPT, VERROU_TRI
 
 SANS_FENETRE = 0x08000000 if os.name == "nt" else 0
@@ -43,13 +43,14 @@ class Tri:
         self.apres: list = []   # rappels en fin de tri
         self.proposition: dict | None = None   # résultat du mode --proposer
         self.cible_proposition: str | None = None
+        self.file_manuelle: deque[tuple[Path, dict]] = deque()   # ingests manuels en attente
 
     @property
     def en_cours(self) -> bool:
         return self.attente or (self.proc is not None and self.proc.poll() is None)
 
     def etat(self) -> dict:
-        return {"running": self.en_cours, "external": False, "started": self.debut, "finished": self.fin,
+        return {"queued": [p.name for p, _ in self.file_manuelle], "running": self.en_cours, "external": False, "started": self.debut, "finished": self.fin,
                 "code": self.code, "mode": self.mode, "summary": self.resume, "cursor": self.compteur,
                 "waiting": self.attente}
 
@@ -65,6 +66,8 @@ class Tri:
         with self._verrou:
             if self.en_cours:
                 return {"ok": False, "error": "Un tri est déjà en cours."}
+            if not fichiers and self.file_manuelle:
+                return {"ok": False, "error": "Des ingests manuels sont en attente : attends qu'ils soient terminés."}
             self.lignes.clear()
             self.debut, self.fin, self.code, self.resume = time.time(), None, None, ""
             self.mode = mode or ("simulation" if simulation else "inbox")
@@ -95,6 +98,15 @@ class Tri:
         finally:
             self.attente = False
             self.fin = self.fin or time.time()
+            self._suivant_manuel()
+
+    def _suivant_manuel(self) -> None:
+        """Enchaîne l'ingest manuel suivant s'il y en a en attente."""
+        while self.file_manuelle:
+            src, meta = self.file_manuelle.popleft()
+            if src.exists():
+                self.lancer(fichiers=[src], meta=meta, mode="manuel")
+                return
 
     def _executer_(self, args: list[str]) -> None:
         # jamais de tri pendant une opération de gestion (et inversement)
@@ -112,6 +124,7 @@ class Tri:
                                          cwd=str(TRI_SCRIPT.parent), creationflags=SANS_FENETRE,
                                          encoding="utf-8", errors="replace", bufsize=1)
             self.attente = False
+            courant = ""
             for ligne in self.proc.stdout:
                 ligne = ligne.rstrip()
                 if ligne.startswith("PROPOSITION "):
@@ -123,7 +136,13 @@ class Tri:
                 if ligne:
                     self._ajouter(ligne)
                     corps = ligne.split("  ", 1)[-1]
-                    if corps.startswith(("Terminé", "Rien à trier")):
+                    if corps.startswith("• "):
+                        courant = corps[2:]
+                    elif "-> À VÉRIFIER : " in corps and "--simulation" not in args:
+                        _journal("mis de côté (à vérifier)", f"{courant} : {corps.split('-> À VÉRIFIER : ', 1)[1]}")
+                    elif "Claude indisponible" in corps:
+                        _journal("tri suspendu", corps.strip())
+                    if corps.startswith(("Terminé", "Rien à trier", "Tri suspendu")):
                         self.resume = corps
             self.code = self.proc.wait()
             if "--meta-json" in args:
@@ -153,6 +172,29 @@ class Tri:
 
 
 tri = Tri()
+
+
+def _journal(action: str, detail: str) -> None:
+    try:
+        with db.transaction() as c:
+            db.historique(c, action, detail)
+    except Exception:
+        pass
+
+
+def ingest_manuel(nom: str, meta: dict) -> dict:
+    """Range un élément de l'inbox avec des métadonnées saisies à la main (aucun appel à Claude)."""
+    src = INBOX / Path(nom).name
+    if not src.exists():
+        raise media.ErreurMedia("Ce fichier n'est plus dans l'inbox")
+    if not (meta.get("serie") or "").strip():
+        raise media.ErreurMedia("La série est obligatoire")
+    with tri._verrou:
+        occupe = tri.en_cours or bool(tri.file_manuelle)
+        if occupe:
+            tri.file_manuelle.append((src, meta_tri(meta)))
+            return {"ok": True, "queued": len(tri.file_manuelle)}
+    return tri.lancer(fichiers=[src], meta=meta_tri(meta), mode="manuel")
 
 
 # =========================================================================== inbox
@@ -194,6 +236,7 @@ def retirer_de_inbox(nom: str) -> bool:
         dest = ORIGINAUX / f"{dt.date.today():%Y-%m-%d}-retirés"
         dest.mkdir(parents=True, exist_ok=True)
         shutil.move(str(src), str(cible_sure(dest, src.name)))
+    _journal("retiré de l'inbox", src.name)
     return True
 
 
@@ -241,7 +284,6 @@ def contenu_a_verifier() -> list[dict]:
         existant = None
         m_dbl = re.search(r"« (.+?) » existe déjà", raison)
         if m_dbl:
-            from . import db
             c = db.lire()
             r = c.execute("SELECT uuid FROM books WHERE status = 'active' AND lower(path) = lower(?)",
                           (m_dbl.group(1).replace("/", "\\"),)).fetchone()
@@ -307,6 +349,7 @@ def supprimer_revue(rid: str) -> None:
         dest.mkdir(parents=True, exist_ok=True)
         shutil.move(str(f), str(cible_sure(dest, f.name)))
         _supprimer_rapports(f)
+    _journal("écarté", f.name)
 
 
 def chevauchements() -> str:
@@ -336,6 +379,8 @@ def purger_originaux(nom: str | None) -> int:
         n = 0
         for d in cibles:
             if d.exists() and d.parent == ORIGINAUX:
-                n += sum(1 for f in d.rglob("*") if f.is_file())
+                k = sum(1 for f in d.rglob("*") if f.is_file())
                 shutil.rmtree(d)
+                n += k
+                _journal("originaux supprimés", f"{d.name} ({k} fichier{'s' if k > 1 else ''})")
         return n

@@ -47,6 +47,25 @@
 			taches = (await get<{ jobs: Job[] }>('/api/jobs')).jobs;
 		}
 	}
+	// ---------------------------------------------------------------- historique
+	const CATEGORIES: Record<string, string[]> = {
+		fichiers: ['ajout', 'renommage', 'déplacement', 'déplacement détecté', 'métadonnées écrites', 'identifiant réécrit', 'modification', 'renommage de série', 'fusion de séries', 'résumé de série', 'retrouvé', 'disparu'],
+		tri: ['mis de côté (à vérifier)', "retiré de l'inbox", 'écarté', 'tri suspendu', 'originaux supprimés'],
+		corbeille: ['corbeille', 'restauration', 'suppression définitive'],
+		appareils: ['appareil appairé', 'appareil révoqué']
+	};
+	const FILTRES: [string, string][] = [['tout', 'Tout'], ['fichiers', 'Fichiers & métadonnées'], ['tri', 'Inbox & tri'], ['corbeille', 'Corbeille'], ['appareils', 'Appareils']];
+	let filtre = $state('tout');
+	const histoFiltre = $derived(filtre === 'tout' ? histo : histo.filter((h) => CATEGORIES[filtre]?.includes(h.action)));
+	function couleur(a: string) {
+		if (['suppression définitive', 'disparu', 'tri suspendu'].includes(a)) return 'bg-bad/15 text-bad';
+		if (['corbeille', 'mis de côté (à vérifier)', 'écarté', 'originaux supprimés', "retiré de l'inbox", 'appareil révoqué'].includes(a)) return 'bg-warn/15 text-warn';
+		if (['ajout', 'restauration', 'retrouvé', 'appareil appairé'].includes(a)) return 'bg-ok/15 text-ok';
+		return 'bg-white/8 text-fg/85';
+	}
+	const dateHeure = (ts: number) =>
+		new Date(ts * 1000).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+
 	onMount(() => {
 		charger();
 		const t = setInterval(() => (onglet === 'jobs' || onglet === 'health' || tri.occupe) && charger(), 1500);
@@ -229,16 +248,21 @@
 				</div>
 			</div>
 		{:else if onglet === 'history'}
+			<div class="mb-4 flex flex-wrap gap-2">
+				{#each FILTRES as [k, l] (k)}
+					<button class="chip transition {filtre === k ? '!border-gold/60 !text-gold' : 'hover:text-fg'}" onclick={() => (filtre = k)}>{l}</button>
+				{/each}
+			</div>
 			<ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel/60">
-				{#each histo as h (h.id)}
-					<li class="flex gap-4 px-5 py-3 text-sm">
-						<span class="w-32 shrink-0 text-xs text-dim">{depuis(h.ts)}</span>
-						<span class="w-44 shrink-0 font-semibold capitalize">{h.action}</span>
-						<span class="min-w-0 flex-1 truncate text-muted" title={h.detail}>{h.detail}</span>
+				{#each histoFiltre as h (h.id)}
+					<li class="flex flex-col gap-1 px-5 py-3 text-sm sm:flex-row sm:items-start sm:gap-4">
+						<span class="w-36 shrink-0 text-xs text-dim tabular-nums" title={depuis(h.ts)}>{dateHeure(h.ts)}</span>
+						<span class="w-52 shrink-0"><span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold {couleur(h.action)}">{h.action}</span></span>
+						<span class="min-w-0 flex-1 break-words text-muted">{h.detail}</span>
 					</li>
 				{/each}
 			</ul>
-			{#if !histo.length}<p class="py-16 text-center text-sm text-muted">Aucune opération enregistrée.</p>{/if}
+			{#if !histoFiltre.length}<p class="py-16 text-center text-sm text-muted">Aucune opération enregistrée.</p>{/if}
 		{/if}
 	</div>
 </div>

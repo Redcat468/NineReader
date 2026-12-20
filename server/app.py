@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from . import db, discovery, jobs, media, queries as q
 from .config import BIBLIO, CFG, DATA, WEB_BUILD
 from .tri import (chevauchements, contenu_a_verifier, contenu_inbox, effacer_chevauchements, fichier_upload,
-                  originaux, purger_originaux, ranger_revue, remettre_dans_inbox, retirer_de_inbox,
+                  ingest_manuel, originaux, purger_originaux, ranger_revue, remettre_dans_inbox, retirer_de_inbox,
                   supprimer_revue, tri)
 
 log = logging.getLogger("comicbase")
@@ -259,7 +259,22 @@ async def api_modifier_serie(sid: str, request: Request):
     job = None
     if corps.get("name"):
         cible = await run_in_threadpool(media.renommer_serie, sid, corps["name"], bool(corps.get("merge")))
-        job = _appliquer_en_fond(media.livres_a_appliquer(cible), f"Renommage de la série « {corps['name']} »")
+    # édition en lot : champs communs à tous les albums, puis modifications album par album
+    commun = {k: v for k, v in (corps.get("common") or {}).items() if k in media.CHAMPS_EDITABLES}
+    albums = corps.get("books") or {}
+    if commun or albums:
+        c = db.lire()
+        ids = [r["uuid"] for r in c.execute("SELECT uuid FROM books WHERE series_uuid = ? AND status = 'active'", (cible,))]
+        c.close()
+        for u in ids:
+            champs = {**commun, **{k: v for k, v in (albums.get(u) or {}).items() if k in media.CHAMPS_EDITABLES}}
+            if champs:
+                await run_in_threadpool(media.modifier_livre, u, champs)
+    if corps.get("name") or commun or albums:
+        c = db.lire()
+        nom = (c.execute("SELECT name FROM series WHERE uuid = ?", (cible,)).fetchone() or {"name": "?"})["name"]
+        c.close()
+        job = _appliquer_en_fond(media.livres_a_appliquer(cible), f"Mise à jour de la série « {nom} »")
     return {"ok": True, "id": cible, "job": job}
 
 
@@ -331,6 +346,8 @@ def api_reparer():
             if f.exists() and media.lire_uuid(f) != b["uuid"]:
                 with media.DISQUE:
                     media.ecrire_uuid(f, b["uuid"])
+                with db.transaction() as c:
+                    db.historique(c, "identifiant réécrit", b["path"])
                 corriges += 1
             if media.appliquer(b["uuid"]) != b["path"]:
                 corriges += 1
@@ -382,6 +399,14 @@ async def api_upload(fichiers: list[UploadFile]):
         partiel.replace(cible)
         recus.append(cible.name)
     return {"received": recus, "rejected": refuses}
+
+
+@app.post("/api/inbox/manual")
+async def api_ingest_manuel(request: Request):
+    """Ingest manuel : range un fichier de l'inbox avec les champs saisis (sans IA)."""
+    c = await request.json()
+    r = await run_in_threadpool(ingest_manuel, c["name"], c.get("meta") or {})
+    return JSONResponse(r, status_code=200 if r["ok"] else 409)
 
 
 @app.post("/api/review/file")

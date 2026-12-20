@@ -94,6 +94,7 @@ export interface TriState {
 	mode: string;
 	summary: string;
 	cursor: number;
+	queued?: string[];
 }
 
 type Fetch = typeof fetch;
@@ -200,6 +201,16 @@ export interface Proposition {
 	remarque: string;
 }
 
+/** Champs vides pour une saisie manuelle (série devinée depuis le nom du fichier). */
+export function champsVides(nomFichier = ''): Champs {
+	const base = nomFichier.replace(/\.[^.]+$/, '').replace(/[_.]+/g, ' ').trim();
+	const m = base.match(/^(.*?)(?:\s*[-–]\s*|\s+)(?:t(?:ome)?\.?\s*)?(\d{1,3})(?:\D.*)?$/i);
+	return {
+		series: (m ? m[1] : base).trim(), kind: 'tome', number: m ? Number(m[2]) : null, number_end: null, title: '', year: null,
+		publisher: '', writer: '', penciller: '', colorist: '', genre: '', summary: '', lang: 'fr', manga: false, web: '', notes: ''
+	};
+}
+
 /** Champs éditables d'un album (format serveur). */
 export interface Champs {
 	series: string;
@@ -217,6 +228,7 @@ export interface Champs {
 	lang: string;
 	manga: boolean;
 	web: string;
+	notes: string;
 }
 
 const TYPE_VERS_KIND: Record<string, Kind> = { album: 'tome', numero: 'tome', recueil: 'oneshot', 'one-shot': 'oneshot', integrale: 'integrale', 'hors-serie': 'hs' };
@@ -227,7 +239,7 @@ export function depuisProposition(p: Proposition): Champs {
 		series: p.serie, kind: TYPE_VERS_KIND[p.type] ?? 'tome', number: p.tome, number_end: p.tome_fin, title: p.titre ?? '',
 		year: p.annee, publisher: p.editeur ?? '', writer: (p.scenaristes ?? []).join(', '), penciller: (p.dessinateurs ?? []).join(', '),
 		colorist: (p.coloristes ?? []).join(', '), genre: (p.genres ?? []).join(', '), summary: p.resume ?? '', lang: p.langue ?? 'fr',
-		manga: p.sens_lecture === 'droite_gauche', web: p.source_url ?? ''
+		manga: p.sens_lecture === 'droite_gauche', web: p.source_url ?? '', notes: p.remarque ?? ''
 	};
 }
 
@@ -236,7 +248,7 @@ export function versProposition(c: Champs) {
 	return {
 		serie: c.series, type: KIND_VERS_TYPE[c.kind], tome: c.number, tome_fin: c.number_end, titre: c.title, annee: c.year,
 		editeur: c.publisher, scenaristes: l(c.writer), dessinateurs: l(c.penciller), coloristes: l(c.colorist), genres: l(c.genre),
-		resume: c.summary, langue: c.lang, sens_lecture: c.manga ? 'droite_gauche' : 'gauche_droite', source_url: c.web
+		resume: c.summary, langue: c.lang, sens_lecture: c.manga ? 'droite_gauche' : 'gauche_droite', source_url: c.web, remarque: c.notes
 	};
 }
 
@@ -244,7 +256,7 @@ export function depuisLivre(b: Book): Champs {
 	return {
 		series: b.series, kind: b.kind, number: b.number, number_end: b.number_end ?? null, title: b.title ?? '', year: b.year,
 		publisher: b.publisher ?? '', writer: b.writer ?? '', penciller: b.penciller ?? '', colorist: b.colorist ?? '',
-		genre: b.genre ?? '', summary: b.summary ?? '', lang: b.lang ?? '', manga: !!b.manga, web: b.web ?? ''
+		genre: b.genre ?? '', summary: b.summary ?? '', lang: b.lang ?? '', manga: !!b.manga, web: b.web ?? '', notes: b.notes ?? ''
 	};
 }
 

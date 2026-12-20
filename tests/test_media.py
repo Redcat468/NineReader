@@ -140,3 +140,59 @@ def test_revue_avec_meta_imposee():
         assert b["path"] == "Série Test\\Série Test - T03 - Un titre.cbz", b["path"]
         assert media.lire_uuid(BIBLIO / b["path"]) == b["id"]
         assert not (av / "fichier mal nommé.cbz").exists()
+
+
+def _attendre_tri(c, t=300):
+    fin = time.time() + t
+    while time.time() < fin:
+        if not c.get("/api/inbox").json()["tri"]["running"]:
+            return
+        time.sleep(0.5)
+    raise TimeoutError
+
+
+def test_ingest_manuel_edition_serie_historique():
+    import shutil
+    src = next((BIBLIO / "Blast").glob("*.cbz"))
+    shutil.copy(src, BIBLIO / "_INBOX" / "scan_inconnu_01.cbz")
+    shutil.copy(src, BIBLIO / "_INBOX" / "scan_inconnu_02.cbz")
+    with TestClient(app) as c:
+        # 1. ingest manuel : nouvelle série créée, sans IA ; le 2e est mis en file pendant que le 1er tourne
+        meta = {"serie": "Série Manuelle", "type": "album", "tome": 1, "titre": "Premier", "annee": 1990,
+                "scenaristes": ["Jean Test"], "genres": ["aventure"]}
+        r1 = c.post("/api/inbox/manual", json={"name": "scan_inconnu_01.cbz", "meta": meta})
+        r2 = c.post("/api/inbox/manual", json={"name": "scan_inconnu_02.cbz", "meta": {**meta, "tome": 2, "titre": "Second"}})
+        assert r1.status_code == 200 and r2.status_code == 200, (r1.text, r2.text)
+        assert r2.json().get("queued") == 1
+        assert c.post("/api/tri/start", json={}).status_code in (200, 409)  # refus tant que la file n'est pas vide
+        for _ in range(600):
+            st = c.get("/api/inbox").json()
+            if not st["tri"]["running"] and not st["tri"]["queued"]:
+                break
+            time.sleep(0.5)
+        attendre(c)
+        noms = {s["name"]: s for s in c.get("/api/series").json()}
+        assert "Série Manuelle" in noms, list(noms)
+        livres = c.get(f"/api/series/{noms['Série Manuelle']['id']}").json()["books"]
+        chemins = sorted(b["path"] for b in livres)
+        assert chemins == ["Série Manuelle\\Série Manuelle - T01 - Premier.cbz",
+                           "Série Manuelle\\Série Manuelle - T02 - Second.cbz"], chemins
+        assert not list((BIBLIO / "_INBOX").glob("scan_inconnu_*"))
+
+        # 2. édition en lot de la série : champs communs + un album modifié + renommage
+        sid = noms["Série Manuelle"]["id"]
+        b1 = next(b for b in livres if b["number"] == 1)
+        r = c.patch(f"/api/series/{sid}", json={"name": "Série Éditée", "common": {"publisher": "Éditions Test"},
+                                                "books": {b1["id"]: {"title": "Premier (modifié)"}}})
+        assert r.status_code == 200, r.text
+        attendre(c)
+        livres = c.get(f"/api/series/{sid}").json()["books"]
+        assert all(b["publisher"] == "Éditions Test" for b in livres)
+        assert sorted(b["path"] for b in livres) == ["Série Éditée\\Série Éditée - T01 - Premier (modifié).cbz",
+                                                     "Série Éditée\\Série Éditée - T02 - Second.cbz"]
+        assert "<Publisher>Éditions Test</Publisher>" in comicinfo(BIBLIO / livres[0]["path"])
+
+        # 3. historique : chaque opération sur un fichier est tracée
+        actions = [h["action"] for h in c.get("/api/history").json()]
+        for a in ("ajout", "renommage de série", "modification", "déplacement"):
+            assert a in actions, (a, actions[:30])

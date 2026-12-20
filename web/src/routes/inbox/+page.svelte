@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { Sparkles, Square, Upload, FileArchive, Folder, FileText, AlertTriangle, ChevronDown, FlaskConical, Inbox as InboxIcon, CheckCircle2, Terminal, Check, Pencil, Trash2, Replace, X } from '@lucide/svelte';
+	import { Sparkles, Square, Upload, FileArchive, Folder, FileText, AlertTriangle, ChevronDown, FlaskConical, Inbox as InboxIcon, CheckCircle2, Terminal, Check, Pencil, Trash2, Replace, X, PenLine, LoaderCircle } from '@lucide/svelte';
 	import EditForm from '$lib/EditForm.svelte';
 	import Modal from '$lib/Modal.svelte';
 	import { toasts } from '$lib/toast.svelte';
 	import { slide, fade } from 'svelte/transition';
-	import { depuis, depuisProposition, req, send, taille, versProposition, type Champs, type ReviewItem } from '$lib/api';
+	import { champsVides, depuis, depuisProposition, req, send, taille, versProposition, type Champs, type ReviewItem } from '$lib/api';
 	import { tri } from '$lib/tri.svelte';
 
 	let { data } = $props();
@@ -90,7 +90,7 @@
 	let editionOuverte = $state(false);
 	let identOuverte = $state(false);
 	let indice = $state('');
-	const vide = (nom: string): Champs => ({ series: nom.replace(/\.[^.]+$/, ''), kind: 'tome', number: null, number_end: null, title: '', year: null, publisher: '', writer: '', penciller: '', colorist: '', genre: '', summary: '', lang: 'fr', manga: false, web: '' });
+	const vide = champsVides;
 	let champs = $state<Champs>(vide(''));
 
 	function corriger(r: ReviewItem) {
@@ -110,6 +110,46 @@
 		toasts.push('Fichier écarté (conservé dans les originaux jusqu\'à purge)');
 		invalidateAll();
 	}
+	// ---------------------------------------------------------------- ingest manuel (sans IA)
+	let manuelOuvert = $state(false);
+	let manuelFichier = $state('');
+	let manuelChamps = $state<Champs>(champsVides(''));
+	let enchainer = $state(true);
+	let manuelEnvoi = $state(false);
+	const enFile = $derived(new Set(data.tri?.queued ?? []));
+	// pendant une analyse par Claude, l'inbox est en cours de traitement : pas d'ingest manuel en parallèle
+	const manuelBloque = $derived(enCours && etat?.mode !== 'manuel');
+	const libres = $derived(data.inbox.filter((f) => !enFile.has(f.name)));
+
+	function ingestManuel(nom?: string) {
+		manuelFichier = nom ?? libres[0]?.name ?? '';
+		manuelChamps = champsVides(manuelFichier);
+		manuelOuvert = true;
+	}
+	function changerFichier(nom: string) {
+		manuelFichier = nom;
+		const devine = champsVides(nom);
+		// garde la série et les champs communs déjà saisis, met à jour numéro et titre
+		manuelChamps = { ...manuelChamps, number: devine.number ?? manuelChamps.number, title: '' };
+	}
+	async function validerManuel() {
+		manuelEnvoi = true;
+		const nom = manuelFichier;
+		const r = await req('/api/inbox/manual', 'POST', { name: nom, meta: versProposition(manuelChamps) });
+		manuelEnvoi = false;
+		if (!r.ok) return toasts.push(r.data.error ?? 'Impossible de lancer le rangement', 'error');
+		if (!r.data.queued) tri.nouveauTri();
+		toasts.push(r.data.queued ? `« ${nom} » ajouté à la file (${r.data.queued} en attente)` : `Rangement de « ${nom} »…`, 'info');
+		const suivant = libres.filter((f) => f.name !== nom)[0];
+		if (enchainer && suivant) {
+			const n = manuelChamps.number;
+			manuelFichier = suivant.name;
+			const devine = champsVides(suivant.name);
+			manuelChamps = { ...manuelChamps, number: devine.number ?? (n != null ? n + 1 : null), number_end: null, title: '', summary: '' };
+		} else manuelOuvert = false;
+		invalidateAll();
+	}
+
 	async function retirer(nom: string) {
 		await req(`/api/inbox/${encodeURIComponent(nom)}`, 'DELETE');
 		invalidateAll();
@@ -184,6 +224,9 @@
 					{/if}
 				</div>
 			{:else}
+				<button class="btn-ghost" onclick={() => ingestManuel()} title="Saisir les informations à la main, sans IA" disabled={!libres.length}>
+					<PenLine size={17} /> Ingest manuel
+				</button>
 				<button class="btn-ghost" onclick={() => lancer(true)} title="Identifie sans rien déplacer" disabled={!data.inbox.length}>
 					<FlaskConical size={17} /> Simulation
 				</button>
@@ -236,7 +279,12 @@
 								{#if f.dir}<Folder size={17} class="shrink-0 text-muted" />{:else}<FileArchive size={17} class="shrink-0 text-muted" />{/if}
 								<span class="min-w-0 flex-1 truncate text-sm" title={f.name}>{f.name}</span>
 								<span class="shrink-0 text-xs text-dim tabular-nums">{taille(f.size)}</span>
-								<button class="shrink-0 text-dim transition hover:text-bad" title="Retirer de l'inbox" aria-label="Retirer" onclick={() => retirer(f.name)} disabled={enCours}><X size={15} /></button>
+								{#if enFile.has(f.name)}
+									<span class="flex shrink-0 items-center gap-1 rounded-full bg-gold/10 px-2 py-0.5 text-[11px] font-semibold text-gold"><LoaderCircle size={11} class="animate-spin" /> En file</span>
+								{:else}
+									<button class="flex shrink-0 items-center gap-1 rounded-full border border-line px-2.5 py-0.5 text-[11px] font-semibold text-muted transition hover:border-gold/50 hover:text-fg disabled:opacity-30" title="Ingest manuel : saisir les informations à la main" onclick={() => ingestManuel(f.name)} disabled={manuelBloque}><PenLine size={11} /> Manuel</button>
+									<button class="shrink-0 text-dim transition hover:text-bad" title="Retirer de l'inbox" aria-label="Retirer" onclick={() => retirer(f.name)} disabled={enCours}><X size={15} /></button>
+								{/if}
 							</li>
 						{/each}
 					</ul>
@@ -339,10 +387,30 @@
 
 <Modal bind:open={editionOuverte} title="Corriger et ranger" wide>
 	<p class="mb-5 truncate text-xs text-muted">{cible?.name}</p>
-	<EditForm bind:champs />
+	<EditForm bind:champs complet />
 	{#snippet actions()}
 		<button class="btn-ghost" onclick={() => (editionOuverte = false)}>Annuler</button>
 		<button class="btn-primary" disabled={!champs.series.trim()} onclick={() => { editionOuverte = false; ranger(cible!, versProposition(champs)); }}><Check size={16} /> Ranger</button>
+	{/snippet}
+</Modal>
+
+<Modal bind:open={manuelOuvert} title="Ingest manuel" wide>
+	<p class="mb-4 text-xs leading-relaxed text-muted">Aucune IA : le fichier est converti en CBZ, reçoit ces informations (ComicInfo) et est rangé dans sa série.</p>
+	<label class="mb-6 block text-sm">
+		<span class="mb-1.5 block text-[0.72rem] font-semibold tracking-wide text-muted uppercase">Fichier de l'inbox</span>
+		<select class="w-full rounded-xl border border-line bg-white/5 px-3 py-2.5 outline-none focus:border-gold/60" value={manuelFichier} onchange={(e) => changerFichier(e.currentTarget.value)}>
+			{#each libres as f (f.name)}<option value={f.name} class="bg-panel">{f.name} · {taille(f.size)}</option>{/each}
+		</select>
+	</label>
+	<EditForm bind:champs={manuelChamps} complet />
+	{#snippet actions()}
+		<label class="mr-auto flex cursor-pointer items-center gap-2 text-xs text-muted">
+			<input type="checkbox" class="accent-[var(--color-gold)]" bind:checked={enchainer} /> Enchaîner avec le fichier suivant
+		</label>
+		<button class="btn-ghost" onclick={() => (manuelOuvert = false)}>Fermer</button>
+		<button class="btn-primary" disabled={manuelEnvoi || manuelBloque || !manuelFichier || !manuelChamps.series.trim()} onclick={validerManuel}>
+			{#if manuelEnvoi}<LoaderCircle size={16} class="animate-spin" />{:else}<Check size={16} />{/if} Ranger
+		</button>
 	{/snippet}
 </Modal>
 

@@ -253,6 +253,24 @@ def faire_couverture(image: Path, dest: Path) -> Path | None:
 
 
 # --------------------------------------------------------------------------- identification par Claude
+class ClaudeIndisponible(Exception):
+    """Claude ne répond pas (déconnecté, quota de l'abonnement atteint, réseau coupé…) : on suspend tout le tri
+    au lieu d'envoyer chaque fichier dans « À vérifier ». Les fichiers restent dans l'inbox."""
+
+
+# messages de Claude qui signalent un problème global (et pas un album difficile à identifier)
+SIGNES_INDISPONIBLE = ("login", "log in", "logged", "authenticat", "unauthorized", "oauth", "token",
+                       "usage limit", "limit reached", "rate limit", "rate_limit", "quota", "credit",
+                       "overloaded", "529", "api error: 5", "internal server error", "service unavailable",
+                       "network", "econn", "enotfound", "etimedout", "socket", "fetch failed", "connection")
+_delais_depasses = 0
+
+
+def _indisponible(texte: str) -> bool:
+    t = (texte or "").lower()
+    return any(m in t for m in SIGNES_INDISPONIBLE)
+
+
 def identifier(src: Path, images: list[Path], dossier_ext: Path, comicinfo: Path | None,
                couverture: Path | None) -> dict:
     series = sorted(d.name for d in RACINE.iterdir() if d.is_dir() and d.name not in DOSSIERS_SYSTEME)
@@ -286,12 +304,28 @@ def identifier(src: Path, images: list[Path], dossier_ext: Path, comicinfo: Path
     # Toujours passer par l'abonnement Claude (connexion claude.ai), jamais par une clé API payante
     env = {k: v for k, v in os.environ.items()
            if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX")}
-    r = subprocess.run(cmd, input=message, capture_output=True, text=True, encoding="utf-8", env=env,
-                       creationflags=SANS_FENETRE, errors="replace", timeout=600, cwd=str(couverture.parent if couverture else ICI))
+    global _delais_depasses
+    try:
+        r = subprocess.run(cmd, input=message, capture_output=True, text=True, encoding="utf-8", env=env,
+                           creationflags=SANS_FENETRE, errors="replace", timeout=600,
+                           cwd=str(couverture.parent if couverture else ICI))
+    except FileNotFoundError:
+        raise ClaudeIndisponible(f"Claude Code introuvable ({CLAUDE})")
+    except subprocess.TimeoutExpired:
+        _delais_depasses += 1
+        if _delais_depasses >= 2:   # deux fois de suite sans réponse : problème global
+            raise ClaudeIndisponible("aucune réponse depuis 10 minutes, deux fois de suite")
+        raise RuntimeError("pas de réponse de Claude en 10 minutes")
+    _delais_depasses = 0
     try:
         sortie = json.loads(r.stdout)
     except json.JSONDecodeError:
-        raise RuntimeError(f"Réponse illisible de Claude : {(r.stdout or r.stderr)[:300]}")
+        brut = (r.stdout or r.stderr or "").strip()
+        if r.returncode != 0 or _indisponible(brut) or not brut:
+            raise ClaudeIndisponible(brut[:300] or f"code de sortie {r.returncode}")
+        raise RuntimeError(f"Réponse illisible de Claude : {brut[:300]}")
+    if sortie.get("is_error") and _indisponible(str(sortie.get("result"))):
+        raise ClaudeIndisponible(str(sortie.get("result"))[:300])
     if sortie.get("is_error") or not sortie.get("structured_output"):
         raise RuntimeError(f"Claude n'a pas pu identifier : {str(sortie.get('result'))[:300]}")
     if sortie.get("permission_denials"):
@@ -432,6 +466,8 @@ def traiter(src: Path, simulation: bool, stats: dict) -> None:
         couverture = faire_couverture(images[0], travail / "couverture.jpg")
         try:
             m = dict(META_IMPOSEE, confiance=1.0) if META_IMPOSEE else identifier(src, images, ext_dir, comicinfo, couverture)
+        except ClaudeIndisponible:
+            raise   # le fichier reste dans l'inbox, le tri s'arrête
         except Exception as e:
             stats["a_verifier"] += 1
             mettre_de_cote(src, f"identification impossible ({e})")
@@ -586,31 +622,41 @@ def main():
     VERROU.write_text(str(os.getpid()))
     stats = {"ok": 0, "a_verifier": 0, "packs": 0, "cout": 0.0}
     try:
-        deja_vus: set[Path] = set()
-        while True:
-            if args.fichier:
-                elements = [Path(f) for f in args.fichier]
-            elif args.bibliotheque:
-                elements = [f for f in elements_bibliotheque() if not deja_propre(f)]
-            else:
-                elements = elements_inbox()
-            elements = [e for e in elements if e not in deja_vus]
-            if not elements:
-                break
-            for e in elements:
-                if args.limite and len(deja_vus) >= args.limite:
+        suspendu = None
+        try:
+            deja_vus: set[Path] = set()
+            while True:
+                if args.fichier:
+                    elements = [Path(f) for f in args.fichier]
+                elif args.bibliotheque:
+                    elements = [f for f in elements_bibliotheque() if not deja_propre(f)]
+                else:
+                    elements = elements_inbox()
+                elements = [e for e in elements if e not in deja_vus]
+                if not elements:
                     break
-                deja_vus.add(e)
-                VERROU.touch()
-                try:
-                    traiter(e, args.simulation, stats)
-                except Exception as ex:  # on ne bloque jamais tout le tri pour un fichier
-                    stats["a_verifier"] += 1
-                    log(f"  !! erreur inattendue : {ex}")
-                    if e.exists():
-                        mettre_de_cote(e, f"erreur inattendue ({ex})")
-            if args.simulation or args.fichier or args.bibliotheque or (args.limite and len(deja_vus) >= args.limite):
-                break  # l'inbox est rebouclée seulement pour traiter les packs déballés
+                for e in elements:
+                    if args.limite and len(deja_vus) >= args.limite:
+                        break
+                    deja_vus.add(e)
+                    VERROU.touch()
+                    try:
+                        traiter(e, args.simulation, stats)
+                    except ClaudeIndisponible:
+                        raise
+                    except Exception as ex:  # on ne bloque jamais tout le tri pour un fichier
+                        stats["a_verifier"] += 1
+                        log(f"  !! erreur inattendue : {ex}")
+                        if e.exists():
+                            mettre_de_cote(e, f"erreur inattendue ({ex})")
+                if args.simulation or args.fichier or args.bibliotheque or (args.limite and len(deja_vus) >= args.limite):
+                    break  # l'inbox est rebouclée seulement pour traiter les packs déballés
+        except ClaudeIndisponible as ex:
+            suspendu = str(ex)
+            restants = len(elements_inbox()) if not args.fichier else len([f for f in args.fichier if Path(f).exists()])
+            log(f"!! Claude indisponible : {suspendu}")
+            log(f"Tri suspendu : {restants} fichier(s) laissé(s) dans l'inbox, rien n'a été mis de côté. "
+                "Vérifie la connexion de Claude Code (commande « claude », puis /login) et relance l'analyse.")
         if not args.simulation:
             nettoyer_dossiers_vides(INBOX)
             if args.bibliotheque:
@@ -621,6 +667,9 @@ def main():
                             d.rmdir()
                         except OSError:
                             pass
+        if suspendu:
+            print("Tri suspendu : Claude indisponible.")
+            sys.exit(3)
         if stats["ok"] or stats["a_verifier"] or stats["packs"]:
             log(f"Terminé : {stats['ok']} rangé(s), {stats['a_verifier']} à vérifier, "
                 f"{stats['packs']} pack(s) déballé(s)")

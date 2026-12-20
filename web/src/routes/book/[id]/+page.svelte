@@ -33,19 +33,13 @@
 	);
 
 	// ------------------------------------------------------------ gestion
-	let edition = $state(false);
 	let champs = $state<Champs>(depuisLivre(data.book));
 	let enregistrement = $state(false);
-	function ouvrirEdition() {
-		champs = depuisLivre(b);
-		edition = true;
-	}
 	async function enregistrer(c: Champs) {
 		enregistrement = true;
 		const r = await req(`/api/books/${b.id}`, 'PATCH', c);
 		enregistrement = false;
 		if (!r.ok) return toasts.push(r.data.error ?? 'Échec de la modification', 'error');
-		edition = false;
 		propOuverte = false;
 		toasts.push('Modifications enregistrées — le fichier est mis à jour en arrière-plan');
 		invalidateAll();
@@ -143,8 +137,9 @@
 				{:else}
 					<button class="btn-ghost" onclick={() => marquer(true)}><Check size={17} /> Marquer lu</button>
 				{/if}
+				<a href="/book/{b.id}/edit" class="btn-ghost"><Pencil size={17} /> Modifier</a>
 				<Menu>
-					<MenuItem icon={Pencil} label="Modifier les informations" onclick={ouvrirEdition} />
+					<MenuItem icon={Pencil} label="Modifier les informations" onclick={() => goto(`/book/${b.id}/edit`)} />
 					<MenuItem icon={Sparkles} label="Réidentifier avec Claude" onclick={() => (identOuverte = true)} />
 					<MenuItem icon={Trash2} label="Mettre à la corbeille" danger onclick={() => (corbeilleOuverte = true)} />
 				</Menu>
@@ -203,14 +198,6 @@
 	}
 </style>
 
-<Modal bind:open={edition} title="Modifier l'album" wide>
-	<EditForm bind:champs />
-	{#snippet actions()}
-		<button class="btn-ghost" onclick={() => (edition = false)}>Annuler</button>
-		<button class="btn-primary" disabled={enregistrement || !champs.series.trim()} onclick={() => enregistrer(champs)}>Enregistrer</button>
-	{/snippet}
-</Modal>
-
 <Modal bind:open={identOuverte} title="Réidentifier avec Claude">
 	<p class="text-sm leading-relaxed text-muted">Claude va réexaminer la couverture et chercher les informations en ligne. Rien n'est modifié tant que tu n'as pas validé sa proposition.</p>
 	<label class="mt-5 block text-sm">
@@ -229,7 +216,7 @@
 			Confiance {Math.round(proposition.confiance * 100)} %{proposition.remarque ? ` — ${proposition.remarque}` : ''}
 		</p>
 	{/if}
-	<EditForm bind:champs />
+	<EditForm bind:champs complet />
 	{#snippet actions()}
 		<button class="btn-ghost" onclick={() => (propOuverte = false)}>Ignorer</button>
 		<button class="btn-primary" disabled={enregistrement} onclick={() => enregistrer(champs)}><Check size={16} /> Appliquer</button>
