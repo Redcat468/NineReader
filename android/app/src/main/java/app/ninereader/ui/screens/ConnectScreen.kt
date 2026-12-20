@@ -1,5 +1,6 @@
 package app.ninereader.ui.screens
 
+import androidx.compose.foundation.layout.width
 import app.ninereader.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
@@ -33,7 +34,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -144,8 +144,13 @@ fun ConnectScreen() {
         contentAlignment = Alignment.Center,
     ) {
         Column(Modifier.widthIn(max = 460.dp).padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(painterResource(R.drawable.logo_full), contentDescription = "NineReader", modifier = Modifier.width(300.dp))
-            Spacer(Modifier.height(4.dp))
+            Image(painterResource(R.drawable.logo_mark), contentDescription = null, modifier = Modifier.size(104.dp))
+            Spacer(Modifier.height(18.dp))
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                append("Nine")
+                pushStyle(androidx.compose.ui.text.SpanStyle(color = Gold)); append("Reader"); pop()
+            }, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.height(6.dp))
             Text("Ta bibliothèque de BD, partout dans la maison — et hors ligne.", color = Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(40.dp))
 

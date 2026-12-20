@@ -2,9 +2,7 @@
 
 Relancer après tout changement du logo source :  .venv\\Scripts\\python scripts\\logo_assets.py
 
-- logo « détouré » : l'image source est un logo lumineux sur fond noir ; on la convertit en
-  PNG transparent (alpha = luminosité max), ce qui garde le halo et se pose sur n'importe quel fond sombre ;
-- marque propre (N + fenêtre, sans halo) pour les petites tailles (favicon) ;
+- marque nette (N + porte, sans le halo lumineux de l'image source), sur fond transparent ;
 - silhouette blanche pour les icônes monochromes Android (icône à thème, notification).
 """
 from pathlib import Path
@@ -16,24 +14,6 @@ SRC = ROOT / "assets" / "logo" / "ninereader-logo.png"
 OUT = ROOT / "assets" / "logo"
 WEB = ROOT / "web" / "static"
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
-
-
-def detoure(im: Image.Image) -> Image.Image:
-    """Lumière sur noir → RGBA : alpha = max(R,G,B), couleur dé-prémultipliée."""
-    im = im.convert("RGB")
-    px = im.load()
-    out = Image.new("RGBA", im.size)
-    po = out.load()
-    for y in range(im.height):
-        for x in range(im.width):
-            r, g, b = px[x, y]
-            a = max(r, g, b)
-            a = 0 if a < 6 else a  # bruit du fond
-            if a == 0:
-                po[x, y] = (0, 0, 0, 0)
-            else:
-                po[x, y] = (min(255, r * 255 // a), min(255, g * 255 // a), min(255, b * 255 // a), a)
-    return out
 
 
 def masque_jaune(im: Image.Image) -> Image.Image:
@@ -81,38 +61,21 @@ def main():
     marque = src.convert("RGBA")
     marque.putalpha(plein)
 
-    lum = detoure(src)
-    # version « N seul » : on efface le mot sous le N par un fondu (le halo du N reste)
-    lum_n = lum.copy()
-    a = lum_n.getchannel("A")
-    pa = a.load()
-    y0, y1 = nbox[3] - 5, nbox[3] + 48
-    for y in range(y0, lum_n.height):
-        t = min(1.0, (y - y0) / (y1 - y0))
-        k = 1 - t * t * (3 - 2 * t)  # smoothstep
-        for x in range(lum_n.width):
-            pa[x, y] = int(pa[x, y] * k)
-    lum_n.putalpha(a)
-
-    # --- sources maîtres
-    lum.crop(lum.getbbox()).save(OUT / "logo-full.png")  # logo + texte, transparent
-    glow = recadre(lum_n, carre(nbox, 1.55))
-    glow.save(OUT / "mark-glow.png")
+    # --- sources maîtres (sans halo : le N net, porte comprise)
     m = recadre(marque, carre(nbox, 1.0))
     m.save(OUT / "mark.png")
     sil = Image.new("RGBA", src.size, (255, 255, 255, 0))
     sil.putalpha(jaune)
+    sil_full = sil
     sil = recadre(sil, carre(nbox, 1.25))
     sil.save(OUT / "mark-silhouette.png")
 
     # --- web
-    full = lum.crop(lum.getbbox())
-    full.resize((768, round(768 * full.height / full.width)), Image.LANCZOS).save(WEB / "logo.png")
-    glow.resize((256, 256), Image.LANCZOS).save(WEB / "logo-mark.png")
+    m.resize((256, 256), Image.LANCZOS).save(WEB / "logo-mark.png")
     m.resize((64, 64), Image.LANCZOS).save(WEB / "favicon.png")
     m.save(WEB / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
-    tuile = Image.new("RGBA", glow.size, (10, 10, 13, 255))
-    tuile.alpha_composite(glow)
+    tuile = Image.new("RGBA", (1000, 1000), (10, 10, 13, 255))
+    tuile.alpha_composite(m.resize((620, 620), Image.LANCZOS), (190, 190))
     tuile.convert("RGB").resize((180, 180), Image.LANCZOS).save(WEB / "apple-touch-icon.png")
     tuile.convert("RGB").resize((512, 512), Image.LANCZOS).save(WEB / "icon-512.png")
 
@@ -122,16 +85,12 @@ def main():
     # icône adaptative 108 dp : le N doit tenir dans la zone sûre (cercle de 66 dp) → hauteur ≈ 50 dp
     h = nbox[3] - nbox[1]
     adapt = carre(nbox, 108 / 50 * h / max(nbox[2] - nbox[0], h))
-    recadre(lum_n, adapt).resize((432, 432), Image.LANCZOS).save(nodpi / "ic_launcher_foreground.png")
-    sil_full = Image.new("RGBA", src.size, (255, 255, 255, 0))
-    sil_full.putalpha(jaune)
+    recadre(marque, adapt).resize((432, 432), Image.LANCZOS).save(nodpi / "ic_launcher_foreground.png")
     recadre(sil_full, adapt).resize((432, 432), Image.LANCZOS).save(nodpi / "ic_launcher_monochrome.png")
     # splash : icône 240 dp dont seul le disque central de 160 dp est visible
-    recadre(lum_n, carre(nbox, 240 / 120 * h / max(nbox[2] - nbox[0], h))).resize((480, 480), Image.LANCZOS).save(nodpi / "splash_logo.png")
+    recadre(marque, carre(nbox, 240 / 110 * h / max(nbox[2] - nbox[0], h))).resize((480, 480), Image.LANCZOS).save(nodpi / "splash_logo.png")
     # dans l'app
-    glow.resize((384, 384), Image.LANCZOS).save(nodpi / "logo_mark.png")
-    full = lum.crop(lum.getbbox())
-    full.resize((900, round(900 * full.height / full.width)), Image.LANCZOS).save(nodpi / "logo_full.png")
+    m.resize((256, 256), Image.LANCZOS).save(nodpi / "logo_mark.png")
     # notification (24 dp, silhouette)
     sil.resize((96, 96), Image.LANCZOS).save(nodpi / "ic_notification.png")
     print("ok", nbox)

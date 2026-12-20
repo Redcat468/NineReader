@@ -36,7 +36,7 @@
 {#if !data.series.length}
 	<div class="grid min-h-dvh place-items-center px-6 text-center">
 		<div class="animate-fade-up">
-			<img src="/logo.png" alt="NineReader" class="mx-auto mb-6 w-72" />
+			<img src="/logo-mark.png" alt="" class="mx-auto mb-6 size-20" />
 			<h1 class="text-3xl font-extrabold">Ta bibliothèque est vide… pour l'instant</h1>
 			<p class="mx-auto mt-3 max-w-md text-muted">
 				Dépose des BD dans l'inbox et lance l'analyse : elles seront identifiées, converties et rangées.

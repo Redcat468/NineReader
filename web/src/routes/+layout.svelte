@@ -54,7 +54,7 @@
 	>
 		<nav class="flex h-16 items-center gap-2 px-5 sm:gap-6 sm:px-10">
 			<a href="/" class="mr-2 flex items-center gap-2.5" aria-label="NineReader — accueil">
-				<img src="/logo-mark.png" alt="" class="-my-2 size-12" />
+				<img src="/logo-mark.png" alt="" class="size-8" />
 				<span class="hidden font-display text-lg font-extrabold tracking-tight sm:inline">Nine<span class="text-gold">Reader</span></span>
 			</a>
 			{#each liens as l (l.href)}

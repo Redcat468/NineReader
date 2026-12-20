@@ -133,7 +133,7 @@ fun NineApp() {
             Row(Modifier.fillMaxSize().background(Ink)) {
                 AnimatedVisibility(wide && topLevel, enter = fadeIn(), exit = fadeOut()) {
                     NavigationRail(containerColor = Ink, modifier = Modifier.fillMaxHeight().padding(top = 12.dp), header = {
-                        Image(painterResource(R.drawable.logo_mark), contentDescription = "NineReader", modifier = Modifier.padding(vertical = 8.dp).size(56.dp))
+                        Image(painterResource(R.drawable.logo_mark), contentDescription = "NineReader", modifier = Modifier.padding(vertical = 18.dp).size(40.dp))
                     }) {
                         Spacer(Modifier.weight(1f))
                         tabs.forEach { t ->
