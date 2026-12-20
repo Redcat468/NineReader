@@ -196,3 +196,40 @@ def test_ingest_manuel_edition_serie_historique():
         actions = [h["action"] for h in c.get("/api/history").json()]
         for a in ("ajout", "renommage de série", "modification", "déplacement"):
             assert a in actions, (a, actions[:30])
+
+
+def test_changer_de_bibliotheque(tmp_path, monkeypatch):
+    """Vérification d'un dossier candidat + enregistrement (sans redémarrage réel)."""
+    import json
+    import shutil
+    from server import reglages
+    from server.config import FICHIER_CONFIG
+    relances = []
+    monkeypatch.setattr(reglages, "redemarrer", lambda *a, **k: relances.append(1))
+    avant = FICHIER_CONFIG.read_text(encoding="utf-8")
+    with TestClient(app) as c:
+        attendre(c)
+        assert c.get("/api/settings").json()["library"] == str(BIBLIO)
+        chk = lambda p: c.post("/api/settings/library/check", json={"path": str(p)}).json()
+        assert chk(BIBLIO)["verdict"] == "identique"
+        assert chk(tmp_path / "nexistepas")["verdict"] == "introuvable"
+        assert chk("C:\\")["verdict"] == "interdit"
+        vide = tmp_path / "vide"; vide.mkdir()
+        assert chk(vide)["verdict"] == "vide"
+        autre = tmp_path / "autre"; (autre / "X").mkdir(parents=True)
+        shutil.copy(next(BIBLIO.rglob("*.cbz")), autre / "X" / "X - T01.cbz")
+        assert chk(autre)["verdict"] == "autre"
+        r = c.post("/api/settings/library", json={"path": str(autre)})
+        assert r.status_code == 409 and not relances
+        copie = tmp_path / "copie"
+        shutil.copytree(BIBLIO, copie)
+        v = chk(copie)
+        assert v["verdict"] == "meme" and v["ok"], v
+        assert c.get("/api/settings/dirs", params={"path": str(copie)}).json()["dirs"]
+        try:
+            r = c.post("/api/settings/library", json={"path": str(copie)})
+            assert r.status_code == 200 and relances == [1], r.text
+            assert json.loads(FICHIER_CONFIG.read_text(encoding="utf-8"))["bibliotheque"] == str(copie.resolve())
+            assert c.get("/api/history").json()[0]["action"] == "bibliothèque changée"
+        finally:
+            FICHIER_CONFIG.write_text(avant, encoding="utf-8")

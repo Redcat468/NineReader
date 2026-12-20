@@ -1,13 +1,13 @@
 """
 Tri automatique de BD.
 
-Pour chaque fichier déposé dans D:\\COMICS\\_INBOX (ou, avec --bibliotheque, pour chaque BD déjà rangée) :
+Pour chaque fichier déposé dans <bibliothèque>\\_INBOX (ou, avec --bibliotheque, pour chaque BD déjà rangée) :
   1. extrait les pages (CBZ/ZIP, CBR/RAR, CB7/7Z, PDF, dossier d'images) ;
   2. demande à Claude d'identifier l'album (prompt_identification.md) ;
   3. reconstruit un CBZ propre avec un ComicInfo.xml (pages copiées telles quelles, sans recompression) ;
-  4. le range dans D:\\COMICS\\<Série>\\<Série> - T01 - Titre.cbz ;
-  5. déplace l'original dans D:\\COMICS\\_ORIGINAUX\\<date>\\ (rien n'est supprimé).
-Les cas douteux partent dans D:\\COMICS\\_A_VERIFIER avec un rapport.
+  4. le range dans <bibliothèque>\\<Série>\\<Série> - T01 - Titre.cbz ;
+  5. déplace l'original dans <bibliothèque>\\_ORIGINAUX\\<date>\\ (rien n'est supprimé).
+Les cas douteux partent dans <bibliothèque>\\_A_VERIFIER avec un rapport.
 
 Usage :
   python tri_bd.py                      trie l'inbox
@@ -39,7 +39,7 @@ BASE = ICI.parent                                   # C:\DEV\ComicBase
 DATA = Path(os.environ.get("NINEREADER_DATA", BASE / "data"))
 _CFG_FICHIER = Path(os.environ.get("NINEREADER_CONFIG", BASE / "config.json"))
 _CFG = json.loads(_CFG_FICHIER.read_text(encoding="utf-8")) if _CFG_FICHIER.exists() else {}
-RACINE = Path(_CFG.get("bibliotheque", r"D:\COMICS"))
+RACINE = Path(_CFG.get("bibliotheque") or Path.home() / "Comics")   # même règle que server/config.py
 INBOX = RACINE / "_INBOX"
 A_VERIFIER = RACINE / "_A_VERIFIER"
 ORIGINAUX = RACINE / "_ORIGINAUX"

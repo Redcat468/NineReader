@@ -1,4 +1,4 @@
-"""Gestion des fichiers de la bibliothèque. C'est le SEUL endroit qui touche à D:\\COMICS (hors script de tri).
+"""Gestion des fichiers de la bibliothèque. C'est le SEUL endroit qui touche à la bibliothèque (hors script de tri).
 
 Principes de robustesse :
 - chaque album a un UUID permanent, inscrit dans le commentaire de l'archive CBZ (« ninereader:uuid=… ») :

@@ -19,6 +19,8 @@ from . import ftp  # noqa: E402
 from .app import app  # noqa: E402
 
 if __name__ == "__main__":
+    from .reglages import attendre_ancien_processus
+    attendre_ancien_processus()      # après un changement de bibliothèque : l'ancien serveur libère les ports
     ftp.demarrer()
     web = CFG.get("web", {})
     uvicorn.run(app, host=web.get("hote", "0.0.0.0"), port=web.get("port", 8420),

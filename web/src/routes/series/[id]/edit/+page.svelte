@@ -210,23 +210,4 @@
 		text-transform: uppercase;
 		color: var(--color-muted);
 	}
-	.inp {
-		width: 100%;
-		border-radius: 0.75rem;
-		border: 1px solid var(--color-line);
-		background: rgb(255 255 255 / 0.04);
-		padding: 0.6rem 0.8rem;
-		color: var(--color-fg);
-		outline: none;
-		transition: border-color 0.15s;
-	}
-	.inp:focus {
-		border-color: color-mix(in oklab, var(--color-gold) 70%, transparent);
-	}
-	.inp:disabled {
-		opacity: 0.3;
-	}
-	select.inp option {
-		background: var(--color-panel);
-	}
 </style>

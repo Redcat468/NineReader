@@ -18,7 +18,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import db, discovery, jobs, media, queries as q
+from . import db, discovery, jobs, media, queries as q, reglages
 from .config import BIBLIO, CFG, DATA, WEB_BUILD
 from .tri import (chevauchements, contenu_a_verifier, contenu_inbox, effacer_chevauchements, fichier_upload,
                   ingest_manuel, originaux, purger_originaux, ranger_revue, remettre_dans_inbox, retirer_de_inbox,
@@ -318,6 +318,32 @@ def api_taches():
 def api_etat_biblio():
     return {"scanning": media.scan.en_cours, "last": media.scan.dernier, "errors": media.scan.erreurs,
             "alert": media.scan.alerte, "rev": db.rev_actuelle(), "busy": jobs.file.occupe()}
+
+
+@app.get("/api/settings")
+def api_reglages():
+    return reglages.etat()
+
+
+@app.get("/api/settings/dirs")
+def api_dossiers(path: str = ""):
+    return reglages.dossiers(path)
+
+
+@app.post("/api/settings/library/check")
+def api_verifier_biblio(corps: dict):
+    return reglages.verifier(str(corps.get("path", "")))
+
+
+@app.post("/api/settings/library")
+def api_changer_biblio(corps: dict):
+    if tri.en_cours or jobs.file.occupe() or media.scan.en_cours:
+        raise HTTPException(409, "Un tri, un scan ou une tâche est en cours : réessaie quand ils sont terminés.")
+    res = reglages.enregistrer(str(corps.get("path", "")))
+    if not res["ok"]:
+        raise HTTPException(409, res["message"])
+    reglages.redemarrer()
+    return res
 
 
 @app.post("/api/library/scan")

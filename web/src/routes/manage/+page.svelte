@@ -3,9 +3,10 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { fade, slide } from 'svelte/transition';
-	import { ListChecks, Trash2, Archive, Stethoscope, Smartphone, History, RotateCcw, LoaderCircle, CircleCheck, CircleAlert, Clock, RefreshCw, Wrench, ShieldCheck, Plus, X } from '@lucide/svelte';
+	import { ListChecks, Trash2, Archive, Stethoscope, Smartphone, History, Settings, RotateCcw, LoaderCircle, CircleCheck, CircleAlert, Clock, RefreshCw, Wrench, ShieldCheck, Plus, X } from '@lucide/svelte';
 	import Cover from '$lib/Cover.svelte';
 	import Modal from '$lib/Modal.svelte';
+	import ReglagesBibliotheque from '$lib/ReglagesBibliotheque.svelte';
 	import { depuis, get, req, taille, type Book, type Job } from '$lib/api';
 	import { toasts } from '$lib/toast.svelte';
 	import { tri } from '$lib/tri.svelte';
@@ -16,7 +17,8 @@
 		{ k: 'originals', l: 'Originaux', i: Archive },
 		{ k: 'health', l: 'Maintenance', i: Stethoscope },
 		{ k: 'devices', l: 'Appareils', i: Smartphone },
-		{ k: 'history', l: 'Historique', i: History }
+		{ k: 'history', l: 'Historique', i: History },
+		{ k: 'settings', l: 'Réglages', i: Settings }
 	] as const;
 	type Onglet = (typeof onglets)[number]['k'];
 	let onglet = $state<Onglet>((page.url.searchParams.get('t') as Onglet) || 'jobs');
@@ -49,7 +51,7 @@
 	}
 	// ---------------------------------------------------------------- historique
 	const CATEGORIES: Record<string, string[]> = {
-		fichiers: ['ajout', 'renommage', 'déplacement', 'déplacement détecté', 'métadonnées écrites', 'identifiant réécrit', 'modification', 'renommage de série', 'fusion de séries', 'résumé de série', 'retrouvé', 'disparu'],
+		fichiers: ['bibliothèque changée', 'ajout', 'renommage', 'déplacement', 'déplacement détecté', 'métadonnées écrites', 'identifiant réécrit', 'modification', 'renommage de série', 'fusion de séries', 'résumé de série', 'retrouvé', 'disparu'],
 		tri: ['mis de côté (à vérifier)', "retiré de l'inbox", 'écarté', 'tri suspendu', 'originaux supprimés'],
 		corbeille: ['corbeille', 'restauration', 'suppression définitive'],
 		appareils: ['appareil appairé', 'appareil révoqué']
@@ -263,6 +265,8 @@
 				{/each}
 			</ul>
 			{#if !histoFiltre.length}<p class="py-16 text-center text-sm text-muted">Aucune opération enregistrée.</p>{/if}
+		{:else if onglet === 'settings'}
+			<ReglagesBibliotheque />
 		{/if}
 	</div>
 </div>

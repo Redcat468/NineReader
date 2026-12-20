@@ -2,13 +2,13 @@
 
 Bibliothèque de BD personnelle : tri automatique par IA, interface web façon Plex/Jellyfin, FTP pour la tablette.
 
-La bibliothèque elle-même reste sur `D:\COMICS` (réglable dans `config.json`). Ce dépôt ne contient que le code.
+La bibliothèque elle-même est un dossier au choix (ex. `D:\COMICS`), réglable dans l'interface web : **Gestion → Réglages** (enregistré dans `config.json`, le serveur redémarre tout seul). Ce dépôt ne contient que le code.
 
 ## Ce que ça fait
 
-- **Tri** (`tri/tri_bd.py`) : chaque fichier déposé dans `D:\COMICS\_INBOX` (CBZ, CBR, PDF, ZIP, RAR, 7Z, dossier d'images) est identifié par Claude, puis :
+- **Tri** (`tri/tri_bd.py`) : chaque fichier déposé dans `<bibliothèque>\_INBOX` (CBZ, CBR, PDF, ZIP, RAR, 7Z, dossier d'images) est identifié par Claude, puis :
   - les métadonnées sont récupérées (bedetheque, etc.) ;
-  - le fichier est converti en CBZ avec un `ComicInfo.xml`, puis rangé dans `D:\COMICS\<Série>\<Série> - T01 - Titre.cbz` ;
+  - le fichier est converti en CBZ avec un `ComicInfo.xml`, puis rangé dans `<bibliothèque>\<Série>\<Série> - T01 - Titre.cbz` ;
   - l'original est archivé dans `_ORIGINAUX\<date>` ;
   - les cas douteux vont dans `_A_VERIFIER` avec un rapport.
 
