@@ -78,6 +78,7 @@ import app.ninereader.data.FoundServer
 import app.ninereader.data.Http
 import app.ninereader.data.PairRequest
 import app.ninereader.data.discoverServers
+import app.ninereader.data.scanSubnet
 import app.ninereader.ui.theme.Bad
 import app.ninereader.ui.theme.Display
 import app.ninereader.ui.theme.Eyebrow
@@ -106,7 +107,17 @@ fun ConnectScreen() {
         }
         if (perms.isNotEmpty()) demande.launch(perms.toTypedArray()) else permis = true
     }
-    val trouves by remember(permis) { if (permis) discoverServers(ctx) else kotlinx.coroutines.flow.flowOf(emptyList()) }.collectAsState(emptyList())
+    val mdns by remember(permis) { if (permis) discoverServers(ctx) else kotlinx.coroutines.flow.flowOf(emptyList()) }.collectAsState(emptyList())
+    var balayage by remember { mutableStateOf(emptyList<FoundServer>()) }
+    LaunchedEffect(permis) {
+        if (!permis) return@LaunchedEffect
+        kotlinx.coroutines.delay(1500)          // laisse une chance au mDNS, puis balaie le sous-réseau
+        while (true) {
+            if (mdns.isEmpty()) balayage = runCatching { scanSubnet(ctx) }.getOrDefault(emptyList())
+            kotlinx.coroutines.delay(8000)
+        }
+    }
+    val trouves = remember(mdns, balayage) { (mdns + balayage).distinctBy { it.url } }
 
     var cible by remember { mutableStateOf<FoundServer?>(null) }
     var manuel by remember { mutableStateOf(false) }

@@ -8,6 +8,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import app.ninereader.ui.NineApp
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import app.ninereader.ui.theme.Ink
 import app.ninereader.ui.theme.NineTheme
 
 /** Touches matérielles (volume) : le lecteur s'y abonne quand l'option est active. */
@@ -23,7 +26,11 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        setContent { NineTheme { NineApp() } }
+        setContent {
+            NineTheme {
+                Surface(color = Ink, contentColor = MaterialTheme.colorScheme.onBackground) { NineApp() }
+            }
+        }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

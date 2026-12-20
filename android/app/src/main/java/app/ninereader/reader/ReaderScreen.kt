@@ -407,7 +407,7 @@ private fun Lecteur(
         // ----- interface (barre haute + curseur)
         AnimatedVisibility(ui, enter = fadeIn() + slideInVertically { -it / 3 }, exit = fadeOut() + slideOutVertically { -it / 3 }, modifier = Modifier.align(Alignment.TopCenter)) {
             Row(
-                Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.85f), Color.Transparent)))
+                Modifier.fillMaxWidth().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.9f), 0.65f to Color.Black.copy(alpha = 0.6f), 1f to Color.Transparent))
                     .statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp).padding(bottom = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -627,7 +627,7 @@ private fun BarreBas(loader: PageLoader, page: Int, count: Int, rtl: Boolean, al
     var glisse by remember { mutableStateOf<Float?>(null) }
     val cible = glisse?.let { (if (rtl) count - 1 - it.toInt() else it.toInt()).coerceIn(0, count - 1) }
     Column(
-        Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.9f))))
+        Modifier.fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, 0.35f to Color.Black.copy(alpha = 0.6f), 1f to Color.Black.copy(alpha = 0.92f)))
             .navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 40.dp, bottom = 12.dp),
     ) {
         if (cible != null) {
