@@ -13,3 +13,6 @@ __pycache__/
 web/node_modules/
 web/.svelte-kit/
 web/build/
+
+# tests
+.pytest_cache/

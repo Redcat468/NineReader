@@ -1,67 +1,99 @@
+<p align="center"><img src="assets/logo/ninereader-logo.png" alt="NineReader" width="320"></p>
+
 # NineReader
 
-Bibliothèque de BD personnelle : tri automatique par IA, interface web façon Plex/Jellyfin, FTP pour la tablette.
+Serveur de bibliothèque BD personnelle pour Windows, avec une interface web et une application Android de lecture.
 
-La bibliothèque elle-même est un dossier au choix (ex. `D:\COMICS`), réglable dans l'interface web : **Gestion → Réglages** (enregistré dans `config.json`, le serveur redémarre tout seul). Ce dépôt ne contient que le code.
+Tu déposes des fichiers dans une « inbox ». NineReader les identifie (avec Claude), les convertit en CBZ avec leurs métadonnées, les range proprement, puis tu les lis depuis le navigateur ou la tablette.
 
-## Ce que ça fait
+## Fonctionnalités
 
-- **Tri** (`tri/tri_bd.py`) : chaque fichier déposé dans `<bibliothèque>\_INBOX` (CBZ, CBR, PDF, ZIP, RAR, 7Z, dossier d'images) est identifié par Claude, puis :
-  - les métadonnées sont récupérées (bedetheque, etc.) ;
-  - le fichier est converti en CBZ avec un `ComicInfo.xml`, puis rangé dans `<bibliothèque>\<Série>\<Série> - T01 - Titre.cbz` ;
-  - l'original est archivé dans `_ORIGINAUX\<date>` ;
-  - les cas douteux vont dans `_A_VERIFIER` avec un rapport.
+- **Tri automatique** : CBZ, CBR, PDF, ZIP, RAR, 7Z ou dossier d'images déposés dans `_INBOX` sont identifiés et rangés dans `<Série>\<Série> - T01 - Titre.cbz`, avec un `ComicInfo.xml`.
+  - Les cas douteux vont dans `_A_VERIFIER`. L'original est gardé dans `_ORIGINAUX`.
+  - Si Claude est indisponible (déconnecté, quota atteint), le tri s'arrête et laisse les fichiers dans l'inbox.
+- **Ingest manuel** : saisie des champs à la main, sans IA (série existante ou nouvelle).
+- **Interface web** (port 8420) :
+  - accueil, bibliothèque, fiches série et album, lecteur intégré ;
+  - édition complète des métadonnées, d'un album ou de toute une série ;
+  - corbeille (30 jours), historique de toutes les opérations, maintenance ;
+  - réglage du dossier de la bibliothèque.
+- **Application Android** (`android/`, Kotlin + Jetpack Compose) :
+  - lecture en ligne ou hors ligne (albums téléchargés sur la tablette) ;
+  - synchronisation de la progression de lecture ;
+  - appairage par code.
+- **FTP en lecture seule** (port 2121), optionnel.
 
-  Claude est appelé via `claude -p`, donc sur l'abonnement claude.ai. Jamais par clé API : les variables `ANTHROPIC_*` sont retirées de l'environnement.
-- **Interface web** (http://localhost:8420, ou `http://<ip-du-pc>:8420` depuis la tablette). Elle fonctionne entièrement hors ligne :
-  - accueil avec séries à la une, reprise de lecture et ajouts récents ;
-  - bibliothèque filtrable, fiches série et album ;
-  - lecteur intégré : clavier, balayage, mode manga, progression enregistrée ;
-  - page **Inbox** : bouton « Analyser l'inbox », journal en direct, dépôt de fichiers par glisser-déposer, liste « À vérifier ».
-- **FTP lecture seule** (port 2121) pour Comic Drive. Les dossiers commençant par `_` sont masqués.
+Le serveur est le seul à toucher aux fichiers de la bibliothèque. Chaque album porte un identifiant unique (stocké dans le commentaire du zip) : renommer ou déplacer un fichier ne fait perdre ni sa progression ni ses métadonnées.
 
-## Stack
+> **IA via l'abonnement, jamais via clé API** : le tri appelle `claude -p` (Claude Code), donc sur l'abonnement claude.ai. Les variables `ANTHROPIC_*` sont retirées de l'environnement.
 
-| Partie | Choix |
-| --- | --- |
-| Serveur | Python 3.12 · FastAPI · Uvicorn · SQLite (index incrémental) · Pillow (miniatures WebP + couleur d'ambiance) · pyftpdlib |
-| Interface | SvelteKit 3 (Svelte 5, runes) en SPA statique · Tailwind CSS 4 · polices et icônes embarquées (aucun CDN) |
-| Tri | PyMuPDF (PDF) · 7-Zip (RAR/7Z) · Claude Code headless (`claude -p`, abonnement) |
+## Prérequis
 
-Le serveur Python sert l'interface déjà compilée (`web/build`). Node.js n'est nécessaire que pour recompiler l'interface.
-
-## Arborescence
-
-```
-server/    API FastAPI, index de la bibliothèque, lanceur de tri, FTP
-tri/       script de tri + prompt d'identification
-web/       interface SvelteKit (npm run build → web/build)
-scripts/   raccourcis .cmd (démarrer, trier, recompiler)
-data/      (non versionné) base SQLite, miniatures, journaux
-config.json (non versionné) chemins, ports, identifiants FTP — voir config.example.json
-```
+- Windows, Python 3.12
+- Node.js (seulement pour recompiler l'interface web)
+- [Claude Code](https://claude.com/claude-code) connecté (`claude` puis `/login`) pour le tri automatique
+- 7-Zip (`C:\Program Files\7-Zip`) pour les archives RAR/7Z
+- Android Studio / JDK 21 pour compiler l'application (facultatif)
 
 ## Installation
 
 ```powershell
+git clone https://github.com/Redcat468/NineReader.git C:\DEV\NineReader
+cd C:\DEV\NineReader
 py -3.12 -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
-copy config.example.json config.json   # puis renseigner le mot de passe FTP
+copy config.example.json config.json      # mot de passe FTP, ports
 cd web; npm install; npm run build; cd ..
 scripts\"Démarrer NineReader.cmd"
 ```
 
-Le démarrage automatique passe par le raccourci `NineReader.lnk` du dossier Démarrage de Windows, qui lance `pythonw -m server`.
+Ouvre ensuite http://localhost:8420, puis choisis le dossier de ta bibliothèque dans **Gestion → Réglages**.
 
-Pare-feu, pour un accès depuis la tablette (PowerShell administrateur) :
+Pour un démarrage automatique, place un raccourci vers `scripts\Démarrer NineReader.cmd` (ou `.venv\Scripts\pythonw.exe -m server`, dossier de travail = le projet) dans le dossier Démarrage de Windows.
+
+Pour un accès depuis la tablette, ouvre le pare-feu (PowerShell administrateur) :
 
 ```powershell
 New-NetFirewallRule -DisplayName "NineReader" -Direction Inbound -Protocol TCP -LocalPort 8420,2121,60000-60050 -Action Allow -Profile Private
 ```
 
+## Arborescence
+
+```
+server/     API FastAPI, gestion des fichiers, base SQLite, tri, FTP
+tri/        script de tri + prompt d'identification
+web/        interface SvelteKit (npm run build → web/build, servie par le serveur)
+android/    application Android
+tests/      tests (bibliothèque synthétique dans C:\Temp\nrtest)
+scripts/    raccourcis : démarrer, trier, recompiler l'interface, publier l'APK
+assets/     logo
+```
+
+Non versionnés : `config.json` (réglages locaux), `data/` (base, miniatures, journaux), `android/keystore.properties` et la clé de signature.
+
 ## Développement
 
 ```powershell
-.venv\Scripts\python -m server        # API sur :8420
-cd web; npm run dev                    # interface avec rechargement à chaud, /api proxifié vers :8420
+.venv\Scripts\python -m server                  # serveur sur :8420
+cd web; npm run dev                              # interface avec rechargement à chaud
+.venv\Scripts\pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest -q tests          # tests
 ```
+
+Les tests ne touchent jamais la vraie bibliothèque : `tests/conftest.py` recrée une bibliothèque synthétique dans `C:\Temp\nrtest` et refuse de démarrer si la configuration pointe ailleurs.
+
+Application Android :
+
+```powershell
+cd android
+.\gradlew.bat :app:installSideloadDebug          # compile et installe sur l'appareil branché
+```
+
+## Stack
+
+| Partie | Technologies |
+| --- | --- |
+| Serveur | Python 3.12, FastAPI, Uvicorn, SQLite, Pillow, pyftpdlib |
+| Interface | SvelteKit (Svelte 5), Tailwind CSS 4, aucune dépendance en ligne |
+| Tri | Claude Code (`claude -p`), PyMuPDF, 7-Zip |
+| Android | Kotlin, Jetpack Compose, Navigation 3 |
