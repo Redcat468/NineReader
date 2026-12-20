@@ -163,7 +163,7 @@ private fun Hero(items: List<BookRow>, wide: Boolean) {
                         Spacer(Modifier.height(8.dp))
                         Text(b.seriesName, style = if (wide) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(6.dp))
-                        Text(listOfNotNull(b.displayName.takeIf { b.kind != "oneshot" }, b.title?.takeIf { b.kind != "oneshot" }, b.year?.toString()).joinToString(" · "), color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(listOfNotNull(b.displayName.takeIf { b.kind != "oneshot" }, b.cleanTitle?.takeIf { b.kind != "oneshot" }, b.year?.toString()).filter { it.isNotBlank() }.distinct().joinToString(" · "), color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (!b.summary.isNullOrBlank() && wide) {
                             Spacer(Modifier.height(12.dp))
                             Text(b.summary, color = Color.White.copy(alpha = 0.6f), style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.8f))

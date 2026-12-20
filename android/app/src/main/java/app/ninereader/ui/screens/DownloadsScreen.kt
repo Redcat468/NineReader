@@ -265,7 +265,7 @@ private fun LigneLocale(b: BookRow, selected: Boolean, selecting: Boolean, modif
         Cover(b.uuid, b.coverRev, b.color, Modifier.width(40.dp).aspectRatio(2f / 3f), RoundedCornerShape(6.dp))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(b.displayName + (b.title?.takeIf { b.kind != "oneshot" }?.let { " — $it" } ?: ""), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(b.displayName + (b.cleanTitle?.takeIf { b.kind != "oneshot" }?.let { " — $it" } ?: ""), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(humanSize(b.size), if (b.isRead) "lu" else if ((b.page ?: 0) > 0) "page ${b.page!! + 1}/${b.pages}" else null).joinToString(" · "),
                 color = Muted, style = MaterialTheme.typography.bodySmall,

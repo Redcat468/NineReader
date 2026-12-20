@@ -415,7 +415,7 @@ private fun Lecteur(
                 Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                     Text(b.seriesName, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        listOfNotNull(b.displayName.takeIf { b.kind != "oneshot" }, b.title).distinct().joinToString(" — "),
+                        listOfNotNull(b.displayName.takeIf { b.kind != "oneshot" }, b.title).filter { it.isNotBlank() && it != b.seriesName }.distinct().joinToString(" — "),
                         style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -674,7 +674,7 @@ private fun FinAlbum(b: BookRow, suivant: BookRow?, onNext: (BookRow) -> Unit, o
                 Spacer(Modifier.height(12.dp))
                 Cover(suivant.uuid, suivant.coverRev, suivant.color, Modifier.width(150.dp).aspectRatio(2f / 3f), RoundedCornerShape(12.dp))
                 Spacer(Modifier.height(12.dp))
-                Text(listOfNotNull(suivant.displayName, suivant.title?.takeIf { suivant.kind != "oneshot" }).joinToString(" — "), color = Color.White, style = MaterialTheme.typography.titleMedium)
+                Text(listOfNotNull(suivant.displayName, suivant.cleanTitle?.takeIf { suivant.kind != "oneshot" }).joinToString(" — "), color = Color.White, style = MaterialTheme.typography.titleMedium)
                 if (!suivant.downloaded) Text("Lecture en ligne (non téléchargé)", color = Muted, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(18.dp))
                 Button(onClick = { onNext(suivant) }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink), contentPadding = PaddingValues(horizontal = 26.dp, vertical = 14.dp)) {

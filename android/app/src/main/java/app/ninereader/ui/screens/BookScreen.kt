@@ -102,7 +102,7 @@ fun BookScreen(uuid: String) {
                             modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { nav.open(SeriesKey(livre.seriesUuid)) }.padding(vertical = 2.dp),
                         )
                         Spacer(Modifier.height(6.dp))
-                        Text(if (livre.kind == "oneshot") livre.displayName else listOfNotNull(livre.displayName, livre.title).joinToString(" — "), style = if (wide) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium)
+                        Text(if (livre.kind == "oneshot") livre.displayName else listOfNotNull(livre.displayName, livre.cleanTitle).filter { it.isNotBlank() }.joinToString(" — "), style = if (wide) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.height(10.dp))
                         Text(
                             listOfNotNull(livre.year?.toString(), livre.publisher, "${livre.pages} pages", humanSize(livre.size), livre.lang?.uppercase()).joinToString(" · "),

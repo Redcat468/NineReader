@@ -89,7 +89,8 @@ class Nav(private val stack: MutableList<NavKey>) {
     fun open(k: NavKey) { stack.add(k) }
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     fun replace(k: NavKey) { stack[stack.lastIndex] = k }
-    fun root(k: NavKey) { stack.clear(); stack.add(k) }
+    /** Onglet principal : « retour » depuis un onglet ramène à l'Accueil avant de quitter. */
+    fun root(k: NavKey) { stack.clear(); if (k !is HomeKey) stack.add(HomeKey); stack.add(k) }
     val current get() = stack.lastOrNull()
 }
 

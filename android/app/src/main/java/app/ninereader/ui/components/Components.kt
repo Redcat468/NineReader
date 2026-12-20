@@ -143,7 +143,7 @@ fun BookCard(book: BookRow, modifier: Modifier = Modifier, showSeries: Boolean =
             Text(book.displayName, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else {
             Text(book.displayName, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val sub = if (book.kind != "oneshot") book.title else book.year?.toString()
+            val sub = if (book.kind != "oneshot") book.cleanTitle else book.year?.toString()
             if (!sub.isNullOrBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
