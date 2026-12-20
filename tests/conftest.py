@@ -9,8 +9,12 @@ from pathlib import Path
 TEST = Path(os.environ.get("NINEREADER_TEST_DIR", r"C:\Temp\nrtest"))
 CONFIG = TEST / "config.json"
 
-if not CONFIG.exists():
-    raise SystemExit(f"Bibliothèque de test absente ({CONFIG}) : lance d'abord tests/reset_test_lib.sh")
+# bibliothèque synthétique recréée à neuf à chaque session (aucun accès à la vraie bibliothèque)
+import sys  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parent))
+import make_test_lib  # noqa: E402
+make_test_lib.T = TEST
+make_test_lib.main()
 
 # imposé, même si l'environnement dit autre chose
 os.environ["NINEREADER_CONFIG"] = str(CONFIG)
