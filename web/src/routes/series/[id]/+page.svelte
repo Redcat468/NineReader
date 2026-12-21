@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
-	import { BookOpen, Play, RotateCcw, Pencil, FileText, Trash2, Merge } from '@lucide/svelte';
+	import { BookOpen, Play, RotateCcw, Pencil, FileText, Trash2, Merge, BookX } from '@lucide/svelte';
 	import Menu from '$lib/Menu.svelte';
 	import MenuItem from '$lib/MenuItem.svelte';
 	import Modal from '$lib/Modal.svelte';
-	import { req } from '$lib/api';
+	import { arreterLecture, req } from '$lib/api';
 	import { toasts } from '$lib/toast.svelte';
 	import { tri } from '$lib/tri.svelte';
 	import Backdrop from '$lib/Backdrop.svelte';
@@ -28,6 +28,14 @@
 		livres.find((b) => b.progress && !lu(b)) ?? groupes.flatMap((g) => g.livres).find((b) => !lu(b)) ?? livres[0]
 	);
 	const enCours = $derived(!!suivant?.progress && !lu(suivant));
+
+	async function arreter() {
+		const r = await arreterLecture(s.id);
+		if (r.ok) {
+			toasts.push(`« ${s.name} » retirée de « Reprendre la lecture ». Relis un album pour l'y remettre.`, 'info');
+			invalidateAll();
+		} else toasts.push('Impossible de modifier la série', 'error');
+	}
 	let resumeOuvert = $state(false);
 
 	$effect(() => {
@@ -103,6 +111,7 @@
 					</a>
 					<a href="/series/{s.id}/edit" class="btn-ghost"><Pencil size={17} /> Modifier</a>
 					<Menu>
+						{#if s.in_progress}<MenuItem icon={BookX} label="Arrêter de lire" onclick={arreter} />{/if}
 						<MenuItem icon={Pencil} label="Modifier la série et ses albums" onclick={() => goto(`/series/${s.id}/edit`)} />
 						<MenuItem icon={Pencil} label="Renommer la série" onclick={() => { nouveauNom = s.name; conflit = false; renommer = true; }} />
 						<MenuItem icon={Merge} label="Fusionner avec une autre série" onclick={() => { nouveauNom = ''; conflit = false; renommer = true; }} />

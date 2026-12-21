@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS series (
     uuid TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     summary TEXT,                 -- résumé personnalisé (sinon celui du 1er album)
+    stopped REAL,                 -- « arrêter de lire » : hors des en-cours tant qu'aucune lecture n'est plus récente
     rev INTEGER NOT NULL DEFAULT 0,
     created REAL, updated REAL
 );
@@ -91,6 +92,9 @@ def initialiser() -> None:
     c = connexion()
     c.execute("PRAGMA journal_mode=WAL")
     c.executescript(SCHEMA)
+    colonnes = {r[1] for r in c.execute("PRAGMA table_info(series)")}
+    if "stopped" not in colonnes:      # bases créées avant « arrêter de lire »
+        c.execute("ALTER TABLE series ADD COLUMN stopped REAL")
     c.execute("INSERT OR IGNORE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
     c.execute("INSERT OR IGNORE INTO meta VALUES ('rev', '0')")
     c.close()

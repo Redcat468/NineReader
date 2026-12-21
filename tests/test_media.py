@@ -233,3 +233,25 @@ def test_changer_de_bibliotheque(tmp_path, monkeypatch):
             assert c.get("/api/history").json()[0]["action"] == "bibliothèque changée"
         finally:
             FICHIER_CONFIG.write_text(avant, encoding="utf-8")
+
+
+def test_arreter_de_lire():
+    """« Arrêter de lire » retire la série des en-cours sans perdre la progression ; relire l'y remet."""
+    with TestClient(app) as c:
+        attendre(c)
+        s = next(s for s in c.get("/api/series").json() if s["name"] == "Blast")
+        b = c.get(f"/api/series/{s['id']}").json()["books"][0]
+        assert c.put(f"/api/books/{b['id']}/progress", json={"page": 2}).status_code == 200
+        ids = lambda: [x["id"] for x in c.get("/api/home").json()["continue"]]
+        assert b["id"] in ids()
+        assert c.get(f"/api/series/{s['id']}").json()["in_progress"]
+        time.sleep(0.05)
+        assert c.post(f"/api/series/{s['id']}/stop").status_code == 200
+        assert b["id"] not in ids()
+        assert not c.get(f"/api/series/{s['id']}").json()["in_progress"]
+        assert c.get(f"/api/books/{b['id']}").json()["progress"]["page"] == 2     # progression conservée
+        assert c.get("/api/history").json()[0]["action"] == "lecture arrêtée"
+        time.sleep(0.05)
+        c.put(f"/api/books/{b['id']}/progress", json={"page": 3})              # relu : revient dans les en-cours
+        assert b["id"] in ids()
+        assert c.post("/api/series/inconnue/stop").status_code == 404

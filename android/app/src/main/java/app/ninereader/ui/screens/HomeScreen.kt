@@ -3,6 +3,14 @@ package app.ninereader.ui.screens
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -99,7 +108,7 @@ fun HomeScreen() {
                 item(key = "t-encours") { SectionTitle("Reprendre la lecture", Modifier.padding(start = 28.dp, end = 28.dp, top = 28.dp, bottom = 14.dp)) }
                 item(key = "encours") {
                     LazyRow(contentPadding = PaddingValues(horizontal = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        items(enCours, key = { it.uuid }) { b -> ResumeCard(b, if (wide) 300.dp else 250.dp) { nav.open(ReaderKey(b.uuid)) } }
+                        items(enCours, key = { it.uuid }) { b -> ResumeCard(b, if (wide) 300.dp else 250.dp, onStop = { scope.launch { lib.stopReading(b.seriesUuid) } }) { nav.open(ReaderKey(b.uuid)) } }
                     }
                 }
             }
@@ -191,10 +200,15 @@ private fun Hero(items: List<BookRow>, wide: Boolean) {
 }
 
 @Composable
-private fun ResumeCard(b: BookRow, width: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+@OptIn(ExperimentalFoundationApi::class)
+private fun ResumeCard(b: BookRow, width: androidx.compose.ui.unit.Dp, onStop: () -> Unit, onClick: () -> Unit) {
+    // appui long : « Arrêter de lire » (la série quitte cette liste, la progression est gardée)
+    var menu by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+    Box {
     Row(
         Modifier.width(width).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.05f))
-            .clickable(onClick = onClick).padding(10.dp),
+            .combinedClickable(onClick = onClick, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); menu = true }).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
@@ -212,6 +226,10 @@ private fun ResumeCard(b: BookRow, width: androidx.compose.ui.unit.Dp, onClick: 
             Spacer(Modifier.height(6.dp))
             Text("Page ${(b.page ?: 0) + 1} / ${b.pages} · ${relativeTime(b.progressUpdated)}", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = MaterialTheme.typography.bodySmall.letterSpacing), color = Muted)
         }
+    }
+    DropdownMenu(menu, { menu = false }) {
+        DropdownMenuItem(text = { Text("Arrêter de lire « ${b.seriesName} »") }, leadingIcon = { Icon(Icons.Rounded.Close, null) }, onClick = { menu = false; onStop() })
+    }
     }
 }
 

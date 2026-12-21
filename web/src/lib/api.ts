@@ -59,7 +59,14 @@ export interface Series {
 	added: number;
 	read: number;
 	pages: number;
+	stopped?: number | null;
+	in_progress?: boolean;
 	books?: Book[];
+}
+
+/** « Arrêter de lire » : la série quitte « Reprendre la lecture » (la progression est gardée). */
+export async function arreterLecture(seriesId: string) {
+	return req(`/api/series/${seriesId}/stop`, 'POST');
 }
 
 export interface Home {

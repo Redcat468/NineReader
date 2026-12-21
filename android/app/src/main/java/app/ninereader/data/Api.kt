@@ -17,6 +17,7 @@ interface NineApi {
     @POST suspend fun pair(@Url url: String, @Body body: PairRequest): PairResponse
     @GET("api/v1/sync") suspend fun sync(@Header("Authorization") auth: String, @Query("since") since: Long): SyncResponse
     @POST("api/v1/progress") suspend fun progress(@Header("Authorization") auth: String, @Body body: List<ProgressPush>): ProgressResponse
+    @POST("api/v1/series/{uuid}/stop") suspend fun stopReading(@Header("Authorization") auth: String, @retrofit2.http.Path("uuid") uuid: String, @Body body: StopPush): StopResponse
     @GET("api/v1/app/latest") suspend fun latestApp(): AppVersion
 }
 

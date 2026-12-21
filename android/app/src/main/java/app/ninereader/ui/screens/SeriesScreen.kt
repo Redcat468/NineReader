@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DoneAll
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RemoveDone
@@ -89,6 +90,9 @@ fun SeriesScreen(uuid: String) {
     val serie by lib.dao.seriesEntity(uuid).collectAsState(null)
     val livresBruts by lib.dao.booksOfSeries(uuid).collectAsState(emptyList())
     val livres = remember(livresBruts) { livresBruts.trie() }
+    val arret by lib.dao.stopFlow(uuid).collectAsState(null)
+    // série dans « Reprendre la lecture » : un album entamé, lu après le dernier « arrêter de lire »
+    val enCoursDeLecture = livres.any { (it.page ?: 0) > 0 && !it.isRead && (it.progressUpdated ?: 0.0) > (arret?.at ?: 0.0) }
     val tete = livres.firstOrNull { it.kind == "tome" && it.number == 1.0 } ?: livres.firstOrNull()
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     var resumeOuvert by remember { mutableStateOf(false) }
@@ -116,6 +120,9 @@ fun SeriesScreen(uuid: String) {
                             Box {
                                 IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, null) }
                                 DropdownMenu(menu, { menu = false }) {
+                                    if (enCoursDeLecture) DropdownMenuItem(text = { Text("Arrêter de lire") }, leadingIcon = { Icon(Icons.Rounded.Close, null) }, onClick = {
+                                        menu = false; scope.launch { lib.stopReading(uuid) }
+                                    })
                                     DropdownMenuItem(text = { Text("Tout marquer comme lu") }, leadingIcon = { Icon(Icons.Rounded.DoneAll, null) }, onClick = {
                                         menu = false; scope.launch { livres.forEach { lib.saveProgress(it.uuid, (it.pages - 1).coerceAtLeast(0), it.pages, true) }; lib.pushProgressSoon() }
                                     })

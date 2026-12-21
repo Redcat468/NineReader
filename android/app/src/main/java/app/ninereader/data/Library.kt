@@ -78,6 +78,7 @@ class Library(private val context: Context, val db: NineDb, val settings: Settin
             val api = Http.api(conn.url)
             val auth = bearer(conn.token)
             pushProgress(api, auth)
+            pushStops(api, auth)
             var since = if (full) 0L else settings.rev()
             var r = api.sync(auth, since)
             if (r.rev < since) { since = 0; r = api.sync(auth, 0) }   // base serveur reconstruite
@@ -96,6 +97,7 @@ class Library(private val context: Context, val db: NineDb, val settings: Settin
             (deletedBooks + if (since == 0L) emptyList() else emptyList()).forEach { removeLocalFiles(it) }
             cleanupOrphanFiles()
             for (p in r.progress) mergeServerProgress(p)
+            for (sr in r.series) sr.stopped?.let { mergeServerStop(sr.uuid, it) }
             settings.setRev(r.rev)
             _server.value = ServerState.ONLINE
             scope.launch { fetchCovers(conn) }
@@ -123,6 +125,28 @@ class Library(private val context: Context, val db: NineDb, val settings: Settin
         val res = api.progress(auth, sales.map { ProgressPush(it.uuid, it.page, it.finished, it.updated) })
         sales.forEach { dao.markClean(it.uuid, it.updated) }
         res.progress.forEach { mergeServerProgress(it) }
+    }
+
+    private suspend fun pushStops(api: NineApi, auth: String) {
+        for (st in dao.dirtyStops()) {
+            val res = api.stopReading(auth, st.seriesUuid, StopPush(st.at))
+            dao.markStopClean(st.seriesUuid, st.at)
+            res.stopped?.let { mergeServerStop(st.seriesUuid, it) }
+        }
+    }
+
+    private suspend fun mergeServerStop(seriesUuid: String, at: Double) {
+        val local = dao.stop(seriesUuid)
+        if (local == null || at > local.at) dao.upsertStop(SeriesStopEntity(seriesUuid, at, false))
+    }
+
+    /** « Arrêter de lire » : retire la série de « Reprendre la lecture » (la progression est gardée).
+     *  Appliqué tout de suite sur la tablette, envoyé au serveur dès qu'il est joignable. */
+    suspend fun stopReading(seriesUuid: String) {
+        dao.upsertStop(SeriesStopEntity(seriesUuid, System.currentTimeMillis() / 1000.0, true))
+        val conn = settings.connectionNow() ?: return
+        runCatching { pushStops(Http.api(conn.url), bearer(conn.token)) }
+            .onFailure { _server.value = ServerState.OFFLINE }
     }
 
     private suspend fun mergeServerProgress(p: SyncProgress) {

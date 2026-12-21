@@ -86,6 +86,10 @@ def _resume_series(s, bs: list[dict]) -> dict:
         "pages": sum(b["pages"] or 0 for b in bs),
         "size": sum(b["size"] or 0 for b in bs),
         "rev": s["rev"],
+        "stopped": s["stopped"],
+        # série avec un album entamé, lu plus récemment que le dernier « arrêter de lire »
+        "in_progress": any(b["progress"] and not est_lu(b) and b["progress"]["page"] > 0
+                           and (b["progress"]["updated"] or 0) > (s["stopped"] or 0) for b in bs),
     }
 
 
@@ -153,10 +157,13 @@ def accueil() -> dict:
         recents = [_livre(r, prog) for r in c.execute(
             "SELECT * FROM books WHERE status = 'active' ORDER BY added DESC LIMIT 24")]
         en_cours = []
+        arretees = {r["uuid"]: r["stopped"] for r in c.execute("SELECT uuid, stopped FROM series WHERE stopped IS NOT NULL")}
         for p in sorted(prog.values(), key=lambda p: -p["updated"]):
             if p["finished"] or p["page"] >= (p["pages"] or 1) - 1:
                 continue
             r = c.execute("SELECT * FROM books WHERE uuid = ? AND status = 'active'", (p["book_uuid"],)).fetchone()
+            if r and p["updated"] <= arretees.get(r["series_uuid"], 0):
+                continue                      # série arrêtée, pas relue depuis
             if r:
                 en_cours.append(_livre(r, prog))
             if len(en_cours) >= 12:
@@ -241,12 +248,27 @@ def effacer_progression(u: str, device: str = "web") -> None:
                       "VALUES (?, 0, ?, 0, ?, ?, ?)", (u, b["pages"], time.time(), device, db.nouvelle_rev(c)))
 
 
+def arreter_lecture(su: str, quand: float | None = None, nom_appareil: str = "") -> dict | None:
+    """« Arrêter de lire » : la série quitte les en-cours (la progression est conservée).
+    Elle y revient d'elle-même dès qu'un de ses albums est relu après cette date."""
+    with db.transaction() as c:
+        s = c.execute("SELECT name, stopped FROM series WHERE uuid = ?", (su,)).fetchone()
+        if not s:
+            return None
+        quand = quand or time.time()
+        if (s["stopped"] or 0) >= quand:      # synchro hors ligne : la date la plus récente gagne
+            return {"stopped": s["stopped"]}
+        c.execute("UPDATE series SET stopped = ?, rev = ? WHERE uuid = ?", (quand, db.nouvelle_rev(c), su))
+        db.historique(c, "lecture arrêtée", s["name"] + (f" (depuis {nom_appareil})" if nom_appareil else ""))
+    return {"stopped": quand}
+
+
 # --------------------------------------------------------------------------- synchro (app)
 def synchro(depuis: int) -> dict:
     c = db.lire()
     try:
         rev = int(c.execute("SELECT value FROM meta WHERE key = 'rev'").fetchone()[0])
-        series = [{"uuid": r["uuid"], "name": r["name"], "summary": r["summary"], "rev": r["rev"]}
+        series = [{"uuid": r["uuid"], "name": r["name"], "summary": r["summary"], "stopped": r["stopped"], "rev": r["rev"]}
                   for r in c.execute("SELECT * FROM series WHERE rev > ?", (depuis,))]
         prog = _progressions(c)
         livres = []

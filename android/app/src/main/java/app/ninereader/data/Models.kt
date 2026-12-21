@@ -13,7 +13,7 @@ data class PairRequest(val code: String, val device: String)
 data class PairResponse(val token: String, val name: String)
 
 @Serializable
-data class SyncSeries(val uuid: String, val name: String, val summary: String? = null, val rev: Long = 0)
+data class SyncSeries(val uuid: String, val name: String, val summary: String? = null, val stopped: Double? = null, val rev: Long = 0)
 
 @Serializable
 data class SyncBook(
@@ -67,6 +67,12 @@ data class SyncResponse(
 
 @Serializable
 data class ProgressPush(val uuid: String, val page: Int, val finished: Boolean, val updated: Double)
+
+@Serializable
+data class StopPush(val at: Double)
+
+@Serializable
+data class StopResponse(val stopped: Double? = null, val rev: Long = 0)
 
 @Serializable
 data class ProgressResponse(val progress: List<SyncProgress> = emptyList(), val rev: Long = 0)

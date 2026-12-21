@@ -74,6 +74,14 @@ data class DownloadEntity(
     val error: String? = null,
 )
 
+/** « Arrêter de lire » : la série sort de « Reprendre la lecture » tant qu'aucune lecture n'est plus récente que [at]. */
+@Entity(tableName = "series_stop")
+data class SeriesStopEntity(
+    @PrimaryKey val seriesUuid: String,
+    val at: Double,           // secondes epoch
+    val dirty: Boolean,       // à envoyer au serveur (arrêt décidé hors ligne)
+)
+
 @Entity(tableName = "series_prefs")
 data class SeriesPrefsEntity(@PrimaryKey val seriesUuid: String, val readerJson: String)
 
@@ -192,7 +200,7 @@ interface LibraryDao {
     @Query("$BOOK_ROW ORDER BY b.added DESC LIMIT :limit")
     fun recentFlow(limit: Int = 30): Flow<List<BookRow>>
 
-    @Query("$BOOK_ROW WHERE p.page IS NOT NULL AND p.finished = 0 AND p.page < b.pages - 1 AND p.page > 0 ORDER BY p.updated DESC LIMIT 20")
+    @Query("$BOOK_ROW LEFT JOIN series_stop st ON st.seriesUuid = b.seriesUuid WHERE p.page IS NOT NULL AND p.finished = 0 AND p.page < b.pages - 1 AND p.page > 0 AND (st.at IS NULL OR p.updated > st.at) ORDER BY p.updated DESC LIMIT 20")
     fun continueFlow(): Flow<List<BookRow>>
 
     @Query("$BOOK_ROW WHERE d.state IS NOT NULL ORDER BY s.name, b.number")
@@ -237,6 +245,12 @@ interface LibraryDao {
 
     // ---- préférences par série
     @Query("SELECT * FROM series_prefs WHERE seriesUuid = :uuid") suspend fun seriesPrefs(uuid: String): SeriesPrefsEntity?
+    @Upsert suspend fun upsertStop(s: SeriesStopEntity)
+    @Query("SELECT * FROM series_stop WHERE seriesUuid = :uuid") suspend fun stop(uuid: String): SeriesStopEntity?
+    @Query("SELECT * FROM series_stop WHERE seriesUuid = :uuid") fun stopFlow(uuid: String): Flow<SeriesStopEntity?>
+    @Query("SELECT * FROM series_stop WHERE dirty = 1") suspend fun dirtyStops(): List<SeriesStopEntity>
+    @Query("UPDATE series_stop SET dirty = 0 WHERE seriesUuid = :uuid AND at = :at") suspend fun markStopClean(uuid: String, at: Double)
+
     @Upsert suspend fun upsertSeriesPrefs(p: SeriesPrefsEntity)
     @Query("DELETE FROM series_prefs WHERE seriesUuid = :uuid") suspend fun deleteSeriesPrefs(uuid: String)
 
@@ -253,9 +267,10 @@ interface LibraryDao {
 data class CoverRev(val uuid: String, val coverRev: Int)
 
 @Database(
-    entities = [SeriesEntity::class, BookEntity::class, ProgressEntity::class, DownloadEntity::class, SeriesPrefsEntity::class],
-    version = 1,
+    entities = [SeriesEntity::class, BookEntity::class, ProgressEntity::class, DownloadEntity::class, SeriesPrefsEntity::class, SeriesStopEntity::class],
+    version = 2,
     exportSchema = true,
+    autoMigrations = [androidx.room.AutoMigration(from = 1, to = 2)],   // 2 : table series_stop
 )
 abstract class NineDb : RoomDatabase() {
     abstract fun dao(): LibraryDao

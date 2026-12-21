@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { BookOpen, Info, Inbox } from '@lucide/svelte';
+	import { BookOpen, Info, Inbox, X } from '@lucide/svelte';
 	import Backdrop from '$lib/Backdrop.svelte';
 	import BookCard from '$lib/BookCard.svelte';
 	import Cover from '$lib/Cover.svelte';
 	import Row from '$lib/Row.svelte';
 	import SeriesCard from '$lib/SeriesCard.svelte';
-	import { annees, nombre, taille, type Series } from '$lib/api';
+	import { annees, arreterLecture, nombre, taille, type Book, type Series } from '$lib/api';
+	import { toasts } from '$lib/toast.svelte';
 	import { tri } from '$lib/tri.svelte';
 
 	let { data } = $props();
@@ -27,6 +28,14 @@
 	$effect(() => {
 		if (tri.termine) invalidateAll();
 	});
+
+	async function arreter(b: Book) {
+		const r = await arreterLecture(b.series_id);
+		if (r.ok) {
+			toasts.push(`« ${b.series} » retirée de « Reprendre la lecture »`, 'info');
+			invalidateAll();
+		} else toasts.push('Impossible de modifier la série', 'error');
+	}
 
 	const recentsSeries = $derived([...data.series].sort((a, b) => b.added - a.added));
 </script>
@@ -97,7 +106,15 @@
 		{#if data.home.continue.length}
 			<Row title="Reprendre la lecture">
 				{#each data.home.continue as b (b.id)}
-					<div class="w-36 shrink-0 snap-start sm:w-44"><BookCard book={b} showSeries lead="En cours" /></div>
+					<div class="group/arret relative w-36 shrink-0 snap-start sm:w-44">
+						<BookCard book={b} showSeries lead="En cours" />
+						<button
+							class="absolute top-2 right-2 z-10 grid size-8 place-items-center rounded-full bg-ink/80 text-fg opacity-0 shadow-lg backdrop-blur-md transition group-hover/arret:opacity-100 hover:bg-bad hover:text-white focus-visible:opacity-100"
+							title="Arrêter de lire « {b.series} »"
+							aria-label="Arrêter de lire {b.series}"
+							onclick={() => arreter(b)}
+						><X size={15} /></button>
+					</div>
 				{/each}
 			</Row>
 		{/if}

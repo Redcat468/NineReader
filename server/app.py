@@ -250,6 +250,14 @@ def api_proposition():
             "running": tri.en_cours}
 
 
+@app.post("/api/series/{sid}/stop")
+def api_arreter_lecture(sid: str):
+    r = q.arreter_lecture(sid)
+    if r is None:
+        raise HTTPException(404, "Série introuvable")
+    return r
+
+
 @app.patch("/api/series/{sid}")
 async def api_modifier_serie(sid: str, request: Request):
     corps = await request.json()
@@ -542,6 +550,15 @@ async def v1_appairer(request: Request):
 @app.get("/api/v1/sync")
 def v1_synchro(since: int = 0, d: dict = Depends(appareil)):
     return q.synchro(since)
+
+
+@app.post("/api/v1/series/{sid}/stop")
+async def v1_arreter_lecture(sid: str, request: Request, d: dict = Depends(appareil)):
+    corps = await request.json() if await request.body() else {}
+    r = await run_in_threadpool(q.arreter_lecture, sid, float(corps.get("at") or time.time()), d["name"])
+    if r is None:
+        raise HTTPException(404, "Série introuvable")
+    return {**r, "rev": db.rev_actuelle()}
 
 
 @app.post("/api/v1/progress")
