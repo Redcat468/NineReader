@@ -78,6 +78,10 @@ import app.ninereader.ui.theme.Gold
 import app.ninereader.ui.theme.Ink
 import app.ninereader.ui.theme.Muted
 import kotlinx.serialization.Serializable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
 
 @Serializable data object HomeKey : NavKey
 @Serializable data class LibraryKey(val search: Boolean = false) : NavKey
@@ -87,11 +91,54 @@ import kotlinx.serialization.Serializable
 @Serializable data class BookKey(val uuid: String) : NavKey
 @Serializable data class ReaderKey(val uuid: String) : NavKey
 
-/** Navigation accessible depuis tous les écrans. */
-class Nav(private val stack: MutableList<NavKey>) {
-    fun open(k: NavKey) { stack.add(k) }
+/**
+ * Navigation accessible depuis tous les écrans.
+ *
+ * Pile hiérarchique : le lecteur a toujours la fiche de son album derrière lui, et la fiche d'un album la page de
+ * sa série. « Retour » depuis le lecteur ramène donc à l'album, puis à la série, puis à l'écran d'origine, d'où
+ * qu'on l'ait ouvert (accueil, recherche, téléchargements, album suivant enchaîné dans le lecteur…).
+ * Les parents sont insérés SOUS l'écran affiché : rien ne bouge à l'écran, et le geste « retour » prédictif
+ * montre bien la destination réelle.
+ */
+class Nav(
+    private val stack: MutableList<NavKey>,
+    private val scope: CoroutineScope,
+    private val seriesOf: suspend (bookUuid: String) -> String?,
+) {
+    fun open(k: NavKey) { stack.add(k); hierarchiser() }
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
-    fun replace(k: NavKey) { stack[stack.lastIndex] = k }
+    fun replace(k: NavKey) { stack[stack.lastIndex] = k; hierarchiser() }
+
+    private fun hierarchiser() {
+        val haut = stack.lastOrNull()
+        val livre = when (haut) { is ReaderKey -> haut.uuid; is BookKey -> haut.uuid; else -> return }
+        scope.launch {
+            val serie = seriesOf(livre) ?: return@launch
+            if (stack.lastOrNull() != haut) return@launch          // l'utilisateur a déjà navigué ailleurs
+            val parents = buildList { add(SeriesKey(serie)); if (haut is ReaderKey) add(BookKey(livre)) }
+            val dessous = stack.subList(0, stack.size - 1).toMutableList()
+            if (dessous.takeLast(parents.size) == parents) return@launch   // déjà bien rangé
+            // on retire sous l'écran les restes de la même série (album précédent, ancien lecteur…)
+            while (dessous.isNotEmpty()) {
+                val d = dessous.last()
+                val memeSerie = when (d) {
+                    is SeriesKey -> d.uuid == serie
+                    is BookKey -> seriesOf(d.uuid) == serie
+                    is ReaderKey -> seriesOf(d.uuid) == serie
+                    else -> false
+                }
+                if (!memeSerie) break
+                dessous.removeAt(dessous.lastIndex)
+            }
+            if (stack.lastOrNull() != haut) return@launch
+            val voulu = dessous + parents + haut
+            // mise à jour minimale : on garde le début commun (et l'état mémorisé de ces écrans)
+            var commun = 0
+            while (commun < voulu.size - 1 && commun < stack.size - 1 && stack[commun] == voulu[commun]) commun++
+            while (stack.size > commun + 1) stack.removeAt(commun)          // garde l'écran affiché en dernier
+            voulu.subList(commun, voulu.size - 1).forEachIndexed { i, k -> stack.add(commun + i, k) }
+        }
+    }
     /** Onglet principal : « retour » depuis un onglet ramène à l'Accueil avant de quitter. */
     fun root(k: NavKey) { stack.clear(); if (k !is HomeKey) stack.add(HomeKey); stack.add(k) }
     val current get() = stack.lastOrNull()
@@ -120,7 +167,8 @@ fun NineApp() {
         return
     }
     val stack = rememberNavBackStack(HomeKey)
-    val nav = Nav(stack)
+    val navScope = rememberCoroutineScope()
+    val nav = remember(stack) { Nav(stack, navScope) { u -> graph.library.dao.book(u)?.seriesUuid } }
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val current = stack.lastOrNull()
     val topLevel = current is HomeKey || current is LibraryKey || current is DownloadsKey || current is SettingsKey

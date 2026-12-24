@@ -5,7 +5,6 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.view.KeyEvent
 import android.view.WindowManager
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -333,7 +332,8 @@ private fun Lecteur(
         KeyBus.handler = if (s.volumeKeys && p != null) { code: Int -> p(if (code == KeyEvent.KEYCODE_VOLUME_DOWN) 1 else -1); true } else null
         onDispose { KeyBus.handler = null }
     }
-    BackHandler(enabled = ui) { ui = false }
+    // « retour » quitte toujours le lecteur (vers la fiche de l'album, voir Nav) : en plein écran, il faut
+    // afficher les barres pour atteindre le bouton, il ne doit donc pas servir à les masquer.
 
     val tap: (Float, Float, Float, Float) -> Unit = { x, y, w, h ->
         val fx = x / w; val fy = y / h
