@@ -1,11 +1,15 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
-	import { Sparkles, Square, Upload, FileArchive, Folder, FileText, AlertTriangle, ChevronDown, FlaskConical, Inbox as InboxIcon, CheckCircle2, Terminal, Check, Pencil, Trash2, Replace, X, PenLine, LoaderCircle } from '@lucide/svelte';
+	import { Sparkles, Square, Upload, FileArchive, Folder, FileText, AlertTriangle, ChevronDown, FlaskConical, Inbox as InboxIcon, CheckCircle2, Terminal, Check, Pencil, Trash2, Replace, X, PenLine, LoaderCircle, Wand2, Library } from '@lucide/svelte';
+	import Cover from '$lib/Cover.svelte';
+	import PanneauAmelioration from '$lib/PanneauAmelioration.svelte';
+	import Progression from '$lib/Progression.svelte';
+	import { moduleAmelioration } from '$lib/amelioration.svelte';
 	import EditForm from '$lib/EditForm.svelte';
 	import Modal from '$lib/Modal.svelte';
 	import { toasts } from '$lib/toast.svelte';
 	import { slide, fade } from 'svelte/transition';
-	import { champsVides, depuis, depuisProposition, req, send, taille, versProposition, type Champs, type ReviewItem } from '$lib/api';
+	import { champsVides, depuis, depuisProposition, Estimateur, req, send, taille, tacheAmelioration, versProposition, type Book, type Champs, type ReviewItem } from '$lib/api';
 	import { tri } from '$lib/tri.svelte';
 
 	let { data } = $props();
@@ -14,7 +18,7 @@
 	let suivre = $state(true);
 	let erreur = $state('');
 	let survol = $state(false);
-	let envois = $state<{ nom: string; pc: number; ok?: boolean; err?: string }[]>([]);
+	let envois = $state<{ nom: string; pc: number; eta: number | null; ok?: boolean; err?: string }[]>([]);
 	let ouvert = $state<string | null>(null);
 	let maintenant = $state(Date.now());
 
@@ -66,13 +70,21 @@
 	function deposer(fichiers: FileList | File[]) {
 		for (const f of Array.from(fichiers)) {
 			const ok = EXT.some((e) => f.name.toLowerCase().endsWith(e));
-			const item = $state({ nom: f.name, pc: 0, ok: undefined as boolean | undefined, err: ok ? undefined : 'Format non pris en charge' });
+			const item = $state({ nom: f.name, pc: 0, eta: null as number | null, ok: undefined as boolean | undefined, err: ok ? undefined : 'Format non pris en charge' });
+			const estim = new Estimateur();
+			estim.noter(0);
 			envois.unshift(item);
 			if (!ok) continue;
 			const fd = new FormData();
 			fd.append('fichiers', f, f.name);
 			const xhr = new XMLHttpRequest();
-			xhr.upload.onprogress = (e) => (item.pc = e.lengthComputable ? Math.round((e.loaded / e.total) * 100) : 50);
+			xhr.upload.onprogress = (e) => {
+				if (!e.lengthComputable) return;
+				const p = e.loaded / e.total;
+				estim.noter(p);
+				item.pc = Math.round(p * 100);
+				item.eta = estim.restant(p);
+			};
 			xhr.onload = () => {
 				item.ok = xhr.status === 200;
 				item.pc = 100;
@@ -168,7 +180,39 @@
 	const heure = (t: string) => t.match(/^\d{4}-\d\d-\d\d (\d\d:\d\d:\d\d)/)?.[1] ?? '';
 	const texte = (t: string) => t.replace(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\s+/, '');
 
+	// ---------------------------------------------------------------- albums ingérés → amélioration
+	let aAmeliorer = $state<Book | null>(null);
+	let ameliorationOuverte = $state(false);
+	$effect(() => moduleAmelioration.suivre(() => invalidateAll()));
+	function ameliorer(b: Book) {
+		aAmeliorer = b;
+		ameliorationOuverte = true;
+	}
+
 	const fichiersTraites = $derived(tri.lignes.filter((l) => texte(l.text).startsWith('•')).length);
+
+	// avancement du tri : fichiers analysés / fichiers présents au lancement (ETA côté navigateur)
+	let triTotal = $state(0);
+	let triEstim: Estimateur | null = null;
+	let triEta = $state<number | null>(null);
+	$effect(() => {
+		if (enCours && !triEstim) {
+			triTotal = Math.max(1, data.inbox.length);
+			triEstim = new Estimateur();
+			triEstim.noter(0);
+		} else if (!enCours && triEstim) {
+			triEstim = null;
+			triEta = null;
+		}
+	});
+	const triProgres = $derived(enCours ? Math.min(0.99, fichiersTraites / Math.max(1, triTotal)) : 0);
+	$effect(() => {
+		if (!triEstim) return;
+		triEstim.noter(triProgres);
+		triEta = triEstim.restant(triProgres);
+		const i = setInterval(() => triEstim && (triEta = triEstim.restant(triProgres)), 3000);
+		return () => clearInterval(i);
+	});
 </script>
 
 <svelte:head><title>Inbox · NineReader</title></svelte:head>
@@ -259,9 +303,9 @@
 						<li class="rounded-xl bg-panel px-4 py-3 text-xs">
 							<div class="flex items-center justify-between gap-3">
 								<span class="truncate font-medium">{e.nom}</span>
-								<span class="shrink-0 {e.err ? 'text-bad' : e.ok ? 'text-ok' : 'text-muted'}">{e.err ?? (e.ok ? 'Déposé' : `${e.pc} %`)}</span>
+								<span class="shrink-0 {e.err ? 'text-bad' : e.ok ? 'text-ok' : 'text-muted'}">{e.err ?? (e.ok ? 'Déposé' : e.pc >= 100 ? 'Enregistrement…' : 'Envoi')}</span>
 							</div>
-							{#if !e.err && !e.ok}<div class="mt-2 h-1 overflow-hidden rounded-full bg-white/10"><div class="h-full bg-gold transition-all" style:width="{e.pc}%"></div></div>{/if}
+							{#if !e.err && !e.ok}<div class="mt-2"><Progression taille="xs" valeur={e.pc / 100} eta={e.eta} /></div>{/if}
 						</li>
 					{/each}
 				</ul>
@@ -308,6 +352,11 @@
 					<label class="flex cursor-pointer items-center gap-1.5"><input type="checkbox" bind:checked={suivre} class="accent-[var(--color-gold)]" /> Suivre</label>
 				</div>
 			</div>
+			{#if enCours && !etat?.external}
+				<div class="border-b border-line px-5 py-3">
+					<Progression valeur={triProgres} eta={fichiersTraites ? triEta : null} libelle="Analyse par Claude : {fichiersTraites} / {triTotal} fichier{triTotal > 1 ? 's' : ''}" />
+				</div>
+			{/if}
 			<div bind:this={console_} class="max-h-[560px] flex-1 overflow-y-auto px-5 py-4 font-mono text-[12.5px] leading-relaxed">
 				{#if tri.lignes.length}
 					{#each tri.lignes as l (l.n)}
@@ -331,6 +380,41 @@
 			{/if}
 		</div>
 	</div>
+
+	<!-- albums ingérés : dernière étape, amélioration éventuelle -->
+	<section class="mt-12">
+		<h2 class="flex items-center gap-2.5 text-xl font-bold"><Library size={20} class="text-gold" /> Ingérés récemment <span class="text-sm font-medium text-dim">{data.recent.length}</span></h2>
+		<p class="mt-1 text-sm text-muted">Albums entrés dans la bibliothèque ces 14 derniers jours. Un scan un peu mou ? « Améliorer » montre un avant/après sur quelques planches avant de traiter l'album.</p>
+		{#if data.recent.length}
+			<ul class="mt-5 max-h-[520px] divide-y divide-line overflow-y-auto rounded-2xl border border-line bg-panel/60">
+				{#each data.recent as b (b.id)}
+					{@const t = tacheAmelioration(moduleAmelioration.etat, b.id)}
+					<li class="flex items-center gap-4 px-4 py-2.5">
+						<a href="/book/{b.id}" class="w-7 shrink-0"><Cover id={b.id} alt={b.label} color={b.color} class="aspect-[2/3] rounded" /></a>
+						<a href="/book/{b.id}" class="min-w-0 flex-1 hover:text-gold">
+							<p class="truncate text-sm font-semibold">{b.series}{b.label ? ` · ${b.label}` : ''}</p>
+							<p class="truncate text-xs text-muted">{b.title || b.filename}</p>
+						</a>
+						<span class="hidden shrink-0 text-xs text-dim tabular-nums sm:block">{b.pages} p. · {taille(b.size)}</span>
+						<span class="hidden w-28 shrink-0 text-right text-xs text-dim md:block">{depuis(b.added)}</span>
+						<div class="flex w-40 shrink-0 justify-end">
+							{#if t}
+								<div class="w-full" title={t.detail}>
+									<Progression taille="xs" valeur={t.progress} eta={t.eta} attente={t.status === 'pending'} />
+								</div>
+							{:else if b.enhanced}
+								<button class="flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-[11px] font-semibold text-gold transition hover:bg-gold/25" onclick={() => ameliorer(b)} title="Version améliorée — cliquer pour revoir ou retirer"><Wand2 size={11} /> Amélioré</button>
+							{:else}
+								<button class="flex items-center gap-1 rounded-full border border-line px-3 py-1 text-[11px] font-semibold text-muted transition hover:border-gold/50 hover:text-fg" onclick={() => ameliorer(b)}><Wand2 size={11} /> Améliorer</button>
+							{/if}
+						</div>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="mt-5 rounded-2xl border border-line bg-panel/60 px-5 py-8 text-center text-sm text-muted">Aucun album ingéré ces 14 derniers jours.</p>
+		{/if}
+	</section>
 
 	<!-- à vérifier -->
 	{#if data.review.length || data.overlaps}
@@ -384,6 +468,8 @@
 			{/if}
 		</section>
 	{/if}
+
+<PanneauAmelioration bind:open={ameliorationOuverte} book={aAmeliorer} onchange={() => invalidateAll()} />
 
 <Modal bind:open={editionOuverte} title="Corriger et ranger" wide>
 	<p class="mb-5 truncate text-xs text-muted">{cible?.name}</p>

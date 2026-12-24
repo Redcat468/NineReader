@@ -86,6 +86,12 @@ class Library(private val context: Context, val db: NineDb, val settings: Settin
             val books = r.books.map { it.toEntity() }
             val deletedBooks = r.deleted.filter { it.kind != "series" }.map { it.uuid }
             val deletedSeries = r.deleted.filter { it.kind == "series" }.map { it.uuid }
+            // fichier modifié sur le serveur (amélioration, métadonnées réécrites…) : on retélécharge
+            val perimes = r.books.mapNotNull { b ->
+                val d = dao.download(b.uuid)
+                val f = bookFile(b.uuid)
+                d?.takeIf { it.state == DlState.DONE && f.exists() && b.size > 0 && f.length() != b.size }
+            }
             if (since == 0L) {
                 // synchro complète : tout ce que le serveur n'a pas renvoyé n'existe plus
                 val presents = books.map { it.uuid }.toSet()
@@ -96,6 +102,14 @@ class Library(private val context: Context, val db: NineDb, val settings: Settin
             }
             (deletedBooks + if (since == 0L) emptyList() else emptyList()).forEach { removeLocalFiles(it) }
             cleanupOrphanFiles()
+            if (perimes.isNotEmpty()) {
+                // l'ancienne version reste lisible jusqu'à ce que la nouvelle la remplace
+                perimes.forEach { d ->
+                    File(booksDir, "${d.uuid}.part").delete()
+                    dao.upsertDownload(d.copy(state = DlState.QUEUED, bytes = 0, total = 0, error = null, queuedAt = System.currentTimeMillis()))
+                }
+                startDownloads()
+            }
             for (p in r.progress) mergeServerProgress(p)
             for (sr in r.series) sr.stopped?.let { mergeServerStop(sr.uuid, it) }
             settings.setRev(r.rev)

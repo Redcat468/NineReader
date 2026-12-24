@@ -7,6 +7,8 @@
 	import Cover from '$lib/Cover.svelte';
 	import Modal from '$lib/Modal.svelte';
 	import ReglagesBibliotheque from '$lib/ReglagesBibliotheque.svelte';
+	import ModuleAmelioration from '$lib/ModuleAmelioration.svelte';
+	import Progression from '$lib/Progression.svelte';
 	import { depuis, get, req, taille, type Book, type Job } from '$lib/api';
 	import { toasts } from '$lib/toast.svelte';
 	import { tri } from '$lib/tri.svelte';
@@ -131,8 +133,7 @@
 							<span class="text-xs text-dim">{depuis(j.created)}</span>
 						</div>
 						{#if j.status === 'running'}
-							<div class="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div class="h-full bg-gold transition-all duration-500" style:width="{Math.round(j.progress * 100)}%"></div></div>
-							{#if j.detail}<p class="mt-2 truncate text-xs text-muted">{j.detail}</p>{/if}
+							<div class="mt-3"><Progression valeur={j.progress} eta={j.eta} detail={j.detail} /></div>
 						{/if}
 						{#if j.error}<p class="mt-2 text-xs text-bad">{j.error}</p>{/if}
 					</li>
@@ -267,6 +268,7 @@
 			{#if !histoFiltre.length}<p class="py-16 text-center text-sm text-muted">Aucune opération enregistrée.</p>{/if}
 		{:else if onglet === 'settings'}
 			<ReglagesBibliotheque />
+			<div class="mt-8"><ModuleAmelioration /></div>
 		{/if}
 	</div>
 </div>

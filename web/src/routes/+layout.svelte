@@ -6,6 +6,7 @@
 	import Toasts from '$lib/Toasts.svelte';
 	import Search from '$lib/Search.svelte';
 	import { tri } from '$lib/tri.svelte';
+	import { restant } from '$lib/api';
 
 	let { children } = $props();
 	let recherche = $state(false);
@@ -72,6 +73,7 @@
 					<LoaderCircle size={14} class="shrink-0 animate-spin text-gold" />
 					<span class="truncate">{tri.job.label}</span>
 					<span class="text-gold tabular-nums">{Math.round(tri.job.progress * 100)} %</span>
+					{#if tri.job.eta != null}<span class="shrink-0 text-dim tabular-nums">{restant(tri.job.eta)}</span>{/if}
 				</a>
 			{/if}
 			<button

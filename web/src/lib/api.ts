@@ -37,6 +37,7 @@ export interface Book {
 	added: number;
 	color: string | null;
 	progress: Progress | null;
+	enhanced?: Amelioration | null;
 	prev?: string | null;
 	next?: string | null;
 	siblings?: { id: string; label: string; title: string }[];
@@ -185,6 +186,131 @@ export interface Job {
 	started: number | null;
 	finished: number | null;
 	result: unknown;
+	key?: string | null;
+	/** secondes restantes estimées par le serveur (null : pas encore d'estimation) */
+	eta?: number | null;
+}
+
+// ------------------------------------------------------------------ module d'amélioration
+export interface Amelioration {
+	at: number;
+	force: number;
+	improved: number;
+	pages: number;
+}
+
+export interface EtatModule {
+	available: boolean;
+	installed: boolean;
+	running: boolean;
+	device: string | null;
+	size: number;
+	busy: boolean;
+	jobs: Job[];
+	install: { running: boolean; progress: number; message: string; error: string; eta?: number | null };
+}
+
+export interface PlancheTest {
+	n: number;
+	width: number;
+	height: number;
+	source: [number, number];
+	skipped: boolean;
+	seconds: number;
+	mp: number;
+	bytes?: number;
+	images: { original: string; janai: string; esrgan: string; thumb: string };
+}
+
+export interface Apercu {
+	pages: PlancheTest[];
+	total: number;
+	seconds_per_page: number;
+	estimate: number;
+	size: number;
+	enhanced: Amelioration | null;
+	default_force: number;
+	all_hd: boolean;
+	hd_share: number;
+	bytes: number;
+}
+
+/** Calcul des planches de test, suivi par le navigateur. */
+export interface EtatApercu {
+	status: 'idle' | 'running' | 'done' | 'error';
+	phase?: 'demarrage' | 'envoi' | 'modeles' | 'planche';
+	done?: number;
+	total?: number;
+	progress?: number;
+	eta?: number;
+	elapsed?: number;
+	error?: string;
+	result?: Apercu | null;
+}
+
+/** Tâche d'amélioration en cours (ou en attente) pour un album, d'après l'état du module. */
+export const tacheAmelioration = (e: EtatModule | null, id: string) => e?.jobs.find((j) => j.key === `amelioration:${id}`) ?? null;
+
+export function duree(s: number) {
+	if (s < 60) return `${Math.max(1, Math.round(s))} s`;
+	if (s < 3600) return `${Math.round(s / 60)} min`;
+	return `${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, '0')}`;
+}
+
+/** Temps restant lisible, arrondi d'autant plus que l'échéance est lointaine (inutile d'afficher « 47 min 13 s »). */
+export function restant(s: number | null | undefined): string {
+	if (s == null || !isFinite(s)) return 'estimation…';
+	if (s < 5) return 'presque fini';
+	if (s < 60) return `encore ${Math.ceil(s / 5) * 5} s`;
+	if (s < 600) {
+		const m = Math.floor(s / 60);
+		const r = Math.round((s % 60) / 15) * 15;
+		return r === 0 ? `encore ${m} min` : r === 60 ? `encore ${m + 1} min` : `encore ${m} min ${r}`;
+	}
+	if (s < 3600) return `encore ${Math.round(s / 60)} min`;
+	return `encore ${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, '0')}`;
+}
+
+/**
+ * Temps restant côté navigateur (téléversements, téléchargements) : même principe que le serveur —
+ * vitesse moyenne + vitesse récente, a priori facultatif, lissage pour ne pas sauter.
+ */
+export class Estimateur {
+	#points: [number, number][] = [];
+	#eta: number | null = null;
+	#tEta = 0;
+	constructor(public prior: number | null = null) {}
+
+	noter(p: number, t = performance.now() / 1000) {
+		const d = this.#points.at(-1);
+		if (d && p <= d[1]) return;
+		this.#points.push([t, p]);
+		while (this.#points.length > 3 && t - this.#points[1][0] > 30) this.#points.splice(1, 1);
+	}
+
+	restant(p: number, t = performance.now() / 1000): number | null {
+		if (p >= 1) return 0;
+		const m: [number, number][] = [];
+		const [t0, p0] = this.#points[0] ?? [t, 0];
+		if (p > p0 && t - t0 >= 0.8) {
+			m.push([((1 - p) * (t - t0)) / (p - p0), 1]);
+			const r = this.#points[1];
+			if (this.#points.length >= 3 && r && p > r[1] && t - r[0] >= 1.5) m.push([((1 - p) * (t - r[0])) / (p - r[1]), 1.5]);
+		}
+		if (this.prior) {
+			const w = 2 * Math.max(0, 1 - (t - t0) / 20) * Math.max(0, 1 - p / 0.15) + (m.length ? 0 : 1);
+			if (w > 0) m.push([this.prior * (1 - p), w]);
+		}
+		if (!m.length) return null;
+		let brut = m.reduce((a, [v, w]) => a + v * w, 0) / m.reduce((a, [, w]) => a + w, 0);
+		if (this.#eta !== null) {
+			const attendu = Math.max(0, this.#eta - (t - this.#tEta));
+			brut = attendu + (brut - attendu) * Math.min(1, 0.25 + (t - this.#tEta) / 5);
+		}
+		this.#eta = brut;
+		this.#tEta = t;
+		return brut;
+	}
 }
 
 /** Proposition de Claude (format du script de tri). */

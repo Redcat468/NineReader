@@ -16,3 +16,9 @@ web/build/
 
 # tests
 .pytest_cache/
+
+# module d'amélioration (installé à part)
+enhance/.venv/
+enhance/models/
+enhance/.installed
+enhance/service.log

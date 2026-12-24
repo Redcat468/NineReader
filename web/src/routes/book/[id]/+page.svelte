@@ -1,13 +1,16 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
-	import { BookOpen, Play, Download, ChevronLeft, ChevronRight, ExternalLink, Undo2, Check, ArrowLeft, Pencil, Sparkles, Trash2, RotateCcw, LoaderCircle } from '@lucide/svelte';
+	import { BookOpen, Play, Download, ChevronLeft, ChevronRight, ExternalLink, Undo2, Check, ArrowLeft, Pencil, Sparkles, Trash2, RotateCcw, LoaderCircle, Wand2, X } from '@lucide/svelte';
+	import PanneauAmelioration from '$lib/PanneauAmelioration.svelte';
+	import Progression from '$lib/Progression.svelte';
+	import { moduleAmelioration } from '$lib/amelioration.svelte';
 	import Backdrop from '$lib/Backdrop.svelte';
 	import Cover from '$lib/Cover.svelte';
 	import EditForm from '$lib/EditForm.svelte';
 	import Menu from '$lib/Menu.svelte';
 	import MenuItem from '$lib/MenuItem.svelte';
 	import Modal from '$lib/Modal.svelte';
-	import { depuis, depuisLivre, depuisProposition, get, lu, nombre, pourcent, req, send, taille, type Champs, type Proposition } from '$lib/api';
+	import { depuis, depuisLivre, depuisProposition, get, lu, nombre, pourcent, req, send, taille, tacheAmelioration, type Champs, type Proposition } from '$lib/api';
 	import { toasts } from '$lib/toast.svelte';
 	import { tri } from '$lib/tri.svelte';
 
@@ -87,6 +90,21 @@
 		setTimeout(() => invalidateAll(), 800);
 	}
 
+	// ------------------------------------------------------------ amélioration
+	let ameliorationOuverte = $state(false);
+	const tache = $derived(tacheAmelioration(moduleAmelioration.etat, b.id));
+	$effect(() => moduleAmelioration.suivre(() => invalidateAll()));
+	async function retirerAmelioration() {
+		const r = await req(`/api/books/${b.id}/enhance/remove`, 'POST');
+		if (!r.ok) return toasts.push(r.data.error ?? 'Impossible de retirer l\u2019amélioration', 'error');
+		toasts.push('Amélioration retirée : l\u2019original est remis en bibliothèque');
+		setTimeout(() => invalidateAll(), 800);
+	}
+	async function annulerAmelioration() {
+		await req(`/api/books/${b.id}/enhance/cancel`, 'POST');
+		toasts.push('Annulation demandée');
+	}
+
 	async function marquer(lire: boolean) {
 		if (lire) await send(`/api/books/${b.id}/progress`, 'PUT', { page: b.pages - 1 });
 		else await send(`/api/books/${b.id}/progress`, 'DELETE');
@@ -123,7 +141,12 @@
 		</div>
 
 		<div class="max-w-3xl flex-1 animate-fade-up" style="animation-delay: 60ms">
-			{#if b.label}<p class="eyebrow !text-gold">{b.label}</p>{/if}
+			<div class="flex flex-wrap items-center gap-3">
+				{#if b.label}<p class="eyebrow !text-gold">{b.label}</p>{/if}
+				{#if b.enhanced}
+					<span class="inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-0.5 text-[11px] font-semibold text-gold" title="Version améliorée le {new Date(b.enhanced.at * 1000).toLocaleDateString('fr-FR')} — l'original est conservé"><Wand2 size={11} /> Amélioré</span>
+				{/if}
+			</div>
 			<h1 class="mt-2 text-4xl leading-[0.98] font-extrabold text-balance sm:text-5xl">{b.title || b.series}</h1>
 			{#if b.title}<p class="mt-2 text-lg text-fg/70">{b.series}</p>{/if}
 
@@ -141,9 +164,25 @@
 				<Menu>
 					<MenuItem icon={Pencil} label="Modifier les informations" onclick={() => goto(`/book/${b.id}/edit`)} />
 					<MenuItem icon={Sparkles} label="Réidentifier avec Claude" onclick={() => (identOuverte = true)} />
+					<MenuItem icon={Wand2} label={b.enhanced ? 'Refaire l\u2019amélioration…' : 'Améliorer…'} onclick={() => (ameliorationOuverte = true)} />
+					{#if b.enhanced}<MenuItem icon={Undo2} label="Retirer l'amélioration" onclick={retirerAmelioration} />{/if}
 					<MenuItem icon={Trash2} label="Mettre à la corbeille" danger onclick={() => (corbeilleOuverte = true)} />
 				</Menu>
 			</div>
+			{#if tache}
+				<div class="mt-4 max-w-md rounded-xl border border-gold/30 bg-gold/[0.07] px-4 py-3">
+					<div class="flex items-center justify-between gap-3 text-sm">
+						<span class="flex items-center gap-2 font-semibold text-gold"><LoaderCircle size={15} class="animate-spin" /> {tache.status === 'pending' ? 'Amélioration en attente' : 'Amélioration en cours'}</span>
+						<button class="flex items-center gap-1 text-xs text-muted hover:text-bad" onclick={annulerAmelioration}><X size={13} /> Annuler</button>
+					</div>
+					<div class="mt-2"><Progression valeur={tache.progress} eta={tache.eta} attente={tache.status === 'pending'} detail={tache.detail} /></div>
+				</div>
+			{:else if b.enhanced}
+				<div class="mt-4 flex max-w-md flex-wrap items-center gap-3 text-xs text-muted">
+					<span>Version améliorée (force {Math.round(b.enhanced.force * 100)} %) — l'original est conservé.</span>
+					<button class="btn-ghost !px-3 !py-1.5 !text-xs" onclick={retirerAmelioration}><Undo2 size={13} /> Retirer l'amélioration</button>
+				</div>
+			{/if}
 			{#if enAnalyse}
 				<p class="mt-4 flex items-center gap-2 text-sm text-gold"><LoaderCircle size={16} class="animate-spin" /> Claude analyse l'album… {tri.lignes.at(-1)?.text.replace(/^\S+ \S+\s+/, '') ?? ''}</p>
 			{/if}
@@ -197,6 +236,8 @@
 		text-transform: uppercase;
 	}
 </style>
+
+<PanneauAmelioration bind:open={ameliorationOuverte} book={b} onchange={() => invalidateAll()} />
 
 <Modal bind:open={identOuverte} title="Réidentifier avec Claude">
 	<p class="text-sm leading-relaxed text-muted">Claude va réexaminer la couverture et chercher les informations en ligne. Rien n'est modifié tant que tu n'as pas validé sa proposition.</p>

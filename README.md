@@ -57,6 +57,16 @@ Pour un accès depuis la tablette, ouvre le pare-feu (PowerShell administrateur)
 New-NetFirewallRule -DisplayName "NineReader" -Direction Inbound -Protocol TCP -LocalPort 8420,2121,60000-60050 -Action Allow -Profile Private
 ```
 
+## Module d'amélioration des scans (facultatif, Windows + NVIDIA)
+
+Redonne du net aux scans basse définition : mélange d'IllustrationJaNai V3 (fidèle au dessin) et de Real-ESRGAN animevideov3 (trait plus franc), réglable par un curseur de force.
+
+- **Installation** : Gestion → Réglages → « Installer le module » (≈ 4 Go : PyTorch CUDA + modèles vérifiés par SHA-256), ou à la main : `py -3.12 enhance\install.py`.
+- **Fonctionnement** : processus séparé (`enhance/service.py`, port local 8421) lancé à la demande par le serveur, arrêté seul après 10 min d'inactivité. Le serveur fonctionne normalement sans lui.
+- **Utilisation** (interface web) : bouton « Améliorer » dans Inbox → Ingérés récemment, ou menu « ⋯ » d'un album. Un panneau montre quelques planches avant/après pour choisir la force, puis l'album est traité en tâche de fond (≈ 2 à 3 s par planche sur une RTX 4060).
+- **Retour arrière** : l'original est gardé dans `<bibliothèque>/_AMELIORATIONS/` ; « Retirer l'amélioration » le remet en place. L'album garde son identifiant (progression conservée) et la tablette retélécharge la nouvelle version.
+- **Licences** : IllustrationJaNai est sous licence non commerciale (CC BY-NC-SA 4.0), Real-ESRGAN sous BSD-3. Les modèles sont téléchargés à l'installation, pas distribués avec NineReader.
+
 ## Arborescence
 
 ```
@@ -64,6 +74,7 @@ server/     API FastAPI, gestion des fichiers, base SQLite, tri, FTP
 tri/        script de tri + prompt d'identification
 web/        interface SvelteKit (npm run build → web/build, servie par le serveur)
 android/    application Android
+enhance/    module d'amélioration (installé et lancé à part)
 tests/      tests (bibliothèque synthétique dans C:\Temp\nrtest)
 scripts/    raccourcis : démarrer, trier, recompiler l'interface, publier l'APK
 assets/     logo

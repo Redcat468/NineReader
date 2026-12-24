@@ -7,9 +7,10 @@
 		open = $bindable(false),
 		title,
 		wide = false,
+		large = false,
 		children,
 		actions
-	}: { open: boolean; title: string; wide?: boolean; children: Snippet; actions?: Snippet } = $props();
+	}: { open: boolean; title: string; wide?: boolean; large?: boolean; children: Snippet; actions?: Snippet } = $props();
 </script>
 
 <svelte:window onkeydown={(e) => open && e.key === 'Escape' && (open = false)} />
@@ -18,7 +19,7 @@
 	<div class="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm" transition:fade={{ duration: 150 }} onclick={() => (open = false)} role="presentation"></div>
 	<div class="pointer-events-none fixed inset-0 z-[61] grid place-items-center p-4">
 		<div
-			class="pointer-events-auto flex max-h-[88vh] w-full flex-col overflow-hidden rounded-3xl border border-line bg-panel shadow-2xl {wide ? 'max-w-3xl' : 'max-w-lg'}"
+			class="pointer-events-auto flex max-h-[88vh] w-full flex-col overflow-hidden rounded-3xl border border-line bg-panel shadow-2xl {large ? 'max-w-6xl' : wide ? 'max-w-3xl' : 'max-w-lg'}"
 			transition:fly={{ y: 16, duration: 220 }}
 			role="dialog"
 			aria-modal="true"

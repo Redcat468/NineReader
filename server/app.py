@@ -18,7 +18,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import db, discovery, jobs, media, queries as q, reglages
+from . import amelioration, db, discovery, jobs, media, queries as q, reglages
 from .config import BIBLIO, CFG, DATA, WEB_BUILD
 from .tri import (chevauchements, contenu_a_verifier, contenu_inbox, effacer_chevauchements, fichier_upload,
                   ingest_manuel, originaux, purger_originaux, ranger_revue, remettre_dans_inbox, retirer_de_inbox,
@@ -319,7 +319,8 @@ def api_vider_corbeille():
 
 @app.get("/api/jobs")
 def api_taches():
-    return {"jobs": jobs.file.liste(), "busy": jobs.file.occupe()}
+    liste = sorted(jobs.file.liste() + amelioration.file.liste(), key=lambda j: j["created"], reverse=True)
+    return {"jobs": liste, "busy": jobs.file.occupe()}
 
 
 @app.get("/api/library/status")
@@ -345,7 +346,7 @@ def api_verifier_biblio(corps: dict):
 
 @app.post("/api/settings/library")
 def api_changer_biblio(corps: dict):
-    if tri.en_cours or jobs.file.occupe() or media.scan.en_cours:
+    if tri.en_cours or jobs.file.occupe() or media.scan.en_cours or amelioration.file.occupe():
         raise HTTPException(409, "Un tri, un scan ou une tâche est en cours : réessaie quand ils sont terminés.")
     res = reglages.enregistrer(str(corps.get("path", "")))
     if not res["ok"]:
@@ -406,11 +407,73 @@ def api_purger_originaux(name: str | None = None):
     return {"job": j.dict()}
 
 
+# =========================================================================== module d'amélioration
+def _module(fn, *a):
+    try:
+        return fn(*a)
+    except amelioration.ModuleIndisponible as e:
+        raise HTTPException(503, str(e))
+
+
+@app.get("/api/enhance/status")
+def api_amelioration_etat():
+    return amelioration.etat()
+
+
+@app.post("/api/enhance/install")
+def api_amelioration_installer():
+    _module(amelioration.installer)
+    return amelioration.etat()
+
+
+@app.post("/api/enhance/uninstall")
+def api_amelioration_desinstaller():
+    _module(amelioration.desinstaller)
+    return amelioration.etat()
+
+
+@app.post("/api/books/{bid}/enhance/preview")
+async def api_amelioration_apercu(bid: str, request: Request):
+    """Lance le calcul des planches de test ; l'avancement se suit en GET."""
+    corps = await request.json() if int(request.headers.get("content-length") or 0) else {}
+    return await run_in_threadpool(_module, amelioration.lancer_apercu, bid, corps.get("pages"))
+
+
+@app.get("/api/books/{bid}/enhance/preview")
+def api_amelioration_apercu_etat(bid: str):
+    return amelioration.etat_apercu(bid)
+
+
+@app.get("/api/enhance/preview/{bid}/{nom}")
+def api_amelioration_image(bid: str, nom: str):
+    f = amelioration.fichier_apercu(bid, nom)
+    if not f:
+        raise HTTPException(404)
+    # l'URL change à chaque aperçu (?t=) : le navigateur peut garder l'image en cache
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.post("/api/books/{bid}/enhance")
+def api_ameliorer(bid: str, corps: dict):
+    return {"job": _module(amelioration.lancer, bid, corps.get("force", amelioration.FORCE_DEFAUT))}
+
+
+@app.post("/api/books/{bid}/enhance/cancel")
+def api_amelioration_annuler(bid: str):
+    amelioration.annuler(bid)
+    return {"ok": True}
+
+
+@app.post("/api/books/{bid}/enhance/remove")
+def api_amelioration_retirer(bid: str):
+    return {"job": amelioration.retirer(bid)}
+
+
 # =========================================================================== inbox, revue & tri
 @app.get("/api/inbox")
 def api_inbox():
     return {"inbox": contenu_inbox(), "review": contenu_a_verifier(), "overlaps": chevauchements(),
-            "tri": tri.etat()}
+            "tri": tri.etat(), "recent": q.ajouts_recents()}
 
 
 @app.delete("/api/inbox/{nom}")

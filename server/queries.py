@@ -1,6 +1,7 @@
 """Lectures de la base pour l'interface web et l'API de l'app (aucune écriture de fichier ici)."""
 from __future__ import annotations
 
+import json
 import secrets
 import time
 from pathlib import PurePath
@@ -36,6 +37,8 @@ def _livre(r, prog: dict) -> dict:
                      "finished": bool(p["finished"])} if p else None
     for k in ("meta_dirty", "fingerprint"):
         d.pop(k, None)
+    if "enhanced" in d:
+        d["enhanced"] = json.loads(d["enhanced"]) if d["enhanced"] else None
     return d
 
 
@@ -120,6 +123,18 @@ def serie(su: str) -> dict | None:
     r = _resume_series(s, livres)
     r["books"] = sorted(livres, key=cle_tri_livre)
     return r
+
+
+def ajouts_recents(jours: int = 14, n: int = 60) -> list[dict]:
+    """Albums entrés dans la bibliothèque ces derniers jours (liste « ingérés » de l'inbox)."""
+    c = db.lire()
+    try:
+        livres = _livres(c, "status = 'active' AND added > ?", (time.time() - jours * 86400,))
+        livres = _avec_series(c, livres)
+    finally:
+        c.close()
+    livres.sort(key=lambda b: b["added"] or 0, reverse=True)
+    return livres[:n]
 
 
 def livre(u: str) -> dict | None:

@@ -92,7 +92,7 @@ def verifier(chemin: str) -> dict:
     fichiers = _compter_fichiers(p)
     res.update(actifs=len(actifs), echantillon=len(ech), trouves=trouves, fichiers=fichiers,
                estimation_absents=round((1 - taux) * len(actifs)) if ech else 0,
-               systeme=[d for d in ("_INBOX", "_CORBEILLE", "_ORIGINAUX", "_A_VERIFIER") if (p / d).is_dir()])
+               systeme=[d for d in ("_INBOX", "_CORBEILLE", "_ORIGINAUX", "_A_VERIFIER", "_AMELIORATIONS") if (p / d).is_dir()])
 
     if not actifs:
         msg = (f"{fichiers} fichier(s) BD trouvé(s) : ils seront ajoutés à la bibliothèque."

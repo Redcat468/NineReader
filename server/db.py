@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS books (
     pages INTEGER DEFAULT 0, size INTEGER DEFAULT 0, mtime REAL, fingerprint TEXT,
     added REAL, updated REAL, rev INTEGER NOT NULL DEFAULT 0,
     color TEXT, cover_page INTEGER DEFAULT 0, cover_rev INTEGER DEFAULT 0,
+    enhanced TEXT,                -- JSON {at, force, …} si la version en bibliothèque est améliorée
     meta_dirty INTEGER DEFAULT 0, trashed_at REAL
 );
 CREATE INDEX IF NOT EXISTS books_series ON books(series_uuid);
@@ -95,6 +96,8 @@ def initialiser() -> None:
     colonnes = {r[1] for r in c.execute("PRAGMA table_info(series)")}
     if "stopped" not in colonnes:      # bases créées avant « arrêter de lire »
         c.execute("ALTER TABLE series ADD COLUMN stopped REAL")
+    if "enhanced" not in {r[1] for r in c.execute("PRAGMA table_info(books)")}:   # avant le module d'amélioration
+        c.execute("ALTER TABLE books ADD COLUMN enhanced TEXT")
     c.execute("INSERT OR IGNORE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
     c.execute("INSERT OR IGNORE INTO meta VALUES ('rev', '0')")
     c.close()

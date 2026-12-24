@@ -35,6 +35,7 @@ log = logging.getLogger("ninereader")
 
 DISQUE = threading.RLock()
 CORBEILLE = BIBLIO / "_CORBEILLE"
+AMELIORATIONS = BIBLIO / "_AMELIORATIONS"   # originaux des albums améliorés (voir amelioration.py)
 PREFIXE_UUID = b"ninereader:uuid="
 EXT_IMAGES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".avif"}
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
@@ -589,6 +590,7 @@ def purger(u: str) -> None:
             raise ErreurMedia("Seuls les albums en corbeille ou disparus peuvent être supprimés définitivement")
         if b["path"] and b["status"] == "trash":
             (BIBLIO / b["path"]).unlink(missing_ok=True)
+        (AMELIORATIONS / f"{u}.cbz").unlink(missing_ok=True)   # original d'un album amélioré
         with db.transaction() as c:
             rev = db.nouvelle_rev(c)
             c.execute("DELETE FROM books WHERE uuid = ?", (u,))
