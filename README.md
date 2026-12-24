@@ -84,10 +84,12 @@ Pensée pour la tablette (développée sur une Xiaomi Pad 7), en Kotlin et Jetpa
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/captures/android-lecteur.jpg" alt="Lecteur Android" width="900"><br>
-  <sub><b>Le lecteur</b> : pagination ou défilement continu (webtoon), rognage automatique des marges, doubles pages, lecture manga de droite à gauche, filtre chaud pour le soir.</sub>
-</p>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/captures/android-lecteur.jpg" alt="Lecteur Android"><br><sub><b>Le lecteur</b> : la planche en plein écran, marges rognées automatiquement, interface masquée.</sub></td>
+    <td width="50%"><img src="docs/captures/android-reglages-lecteur.jpg" alt="Réglages du lecteur"><br><sub><b>Ses réglages</b> : pages, manga (droite à gauche), vertical ou webtoon ; ajustement, zones de navigation, zoom du double-toucher, fond, rotation, filtre chaud pour le soir. Mémorisables par série.</sub></td>
+  </tr>
+</table>
 
 **Un affichage soigné**
 
