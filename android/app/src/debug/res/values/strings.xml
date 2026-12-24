@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Version de test (app.ninereader.dev, installée depuis l'ordinateur) : nom distinct de la vraie app -->
+    <string name="app_name">NineReader dev</string>
+</resources>
