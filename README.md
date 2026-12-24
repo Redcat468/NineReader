@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo/ninereader-logo.png" alt="NineReader" width="320"></p>
+<p align="center"><img src="assets/logo/ninereader-logo.png" alt="NineReader" width="180"></p>
 
 # NineReader
 
