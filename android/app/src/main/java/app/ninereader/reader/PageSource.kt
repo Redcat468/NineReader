@@ -2,6 +2,7 @@ package app.ninereader.reader
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
 import android.util.LruCache
 import app.ninereader.data.Http
@@ -115,6 +116,10 @@ class PageLoader(private val source: PageSource, private val maxSide: Int) : Clo
             inSampleSize = sample
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }) ?: throw IllegalStateException("image illisible (page ${i + 1})")
+        // mipmaps : réduction propre (filtrage trilinéaire) quand la page est affichée plus petite
+        // que le bitmap (paysage, double page) — évite les moirés sur les trames d'impression
+        bmp.setHasMipMap(true)
+        bmp.prepareToDraw()
         val r = if (crop) synchronized(crops) { crops[i] } ?: Crop.detect(bmp).also { synchronized(crops) { crops[i] = it } }
                 else Rect(0, 0, bmp.width, bmp.height)
         PageImage(bmp, r, w, h).also { cache.put("$i/$crop", it) }
@@ -141,7 +146,31 @@ class PageLoader(private val source: PageSource, private val maxSide: Int) : Clo
         return (0 until count).map { source.bounds(it) }
     }
 
-    override fun close() { cache.evictAll(); thumbs.evictAll(); source.close() }
+    /** Décodeurs de région (zoom) : relisent une zone de l'image d'origine à pleine résolution. */
+    private val regions = object : LruCache<Int, BitmapRegionDecoder>(3) {
+        override fun entryRemoved(evicted: Boolean, key: Int, old: BitmapRegionDecoder, new: BitmapRegionDecoder?) { synchronized(old) { old.recycle() } }
+    }
+
+    /**
+     * Zone [rect] (coordonnées de l'image d'origine) décodée avec le sous-échantillonnage [sample] ;
+     * null si le format ne permet pas le décodage par région.
+     */
+    suspend fun region(i: Int, rect: Rect, sample: Int): Bitmap? = withContext(Dispatchers.Default) {
+        val dec = synchronized(regions) { regions.get(i) } ?: run {
+            val data = raw(i)
+            @Suppress("DEPRECATION")
+            val d = runCatching { BitmapRegionDecoder.newInstance(data, 0, data.size, false) }.getOrNull() ?: return@withContext null
+            synchronized(regions) { regions.get(i) ?: d.also { regions.put(i, it) } }
+        }
+        runCatching {
+            synchronized(dec) {
+                if (dec.isRecycled) null
+                else dec.decodeRegion(rect, BitmapFactory.Options().apply { inSampleSize = sample; inPreferredConfig = Bitmap.Config.ARGB_8888 })
+            }
+        }.getOrNull()
+    }
+
+    override fun close() { cache.evictAll(); thumbs.evictAll(); synchronized(regions) { regions.evictAll() }; source.close() }
 }
 
 /**

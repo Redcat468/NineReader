@@ -28,12 +28,45 @@
 
 	const fin = $derived(n >= b.pages);
 
-	// préchargement des pages suivantes
-	$effect(() => {
-		for (let i = n + 1; i <= Math.min(b.pages - 1, n + 3); i++) {
-			const img = new Image();
-			img.src = pageUrl(b.id, i);
+	// Pages téléchargées ET décodées à l'avance : la page affichée reste à l'écran jusqu'à ce que la
+	// suivante soit prête, puis bascule instantanément (pas de flash noir entre deux pages).
+	const decodees = new Map<string, { img: HTMLImageElement; pret: Promise<void> }>();
+	function preparer(url: string): Promise<void> {
+		let e = decodees.get(url);
+		if (e) {
+			decodees.delete(url);
+			decodees.set(url, e); // le plus récent en dernier (LRU)
+			return e.pret;
 		}
+		const img = new Image();
+		img.decoding = 'async';
+		img.src = url;
+		e = { img, pret: img.decode().catch(() => {}) };
+		decodees.set(url, e);
+		while (decodees.size > 8) decodees.delete(decodees.keys().next().value!);
+		return e.pret;
+	}
+
+	let affichee = $state<string | null>(null);
+	let lent = $state(false);
+	let generation = 0;
+	$effect(() => {
+		if (n >= b.pages) return;
+		const url = pageUrl(b.id, n);
+		const g = ++generation;
+		charge = false;
+		const minuteurLent = setTimeout(() => g === generation && (lent = true), 250);
+		preparer(url).then(() => {
+			if (g !== generation) return;
+			clearTimeout(minuteurLent);
+			affichee = url;
+			charge = true;
+			lent = false;
+			zone?.scrollTo({ top: 0 });
+		});
+		// voisines : les 3 suivantes et la précédente
+		for (const i of [n + 1, n + 2, n + 3, n - 1]) if (i >= 0 && i < b.pages) preparer(pageUrl(b.id, i));
+		return () => clearTimeout(minuteurLent);
 	});
 
 	// sauvegarde de la progression (anti-rebond)
@@ -59,11 +92,7 @@
 
 	function aller(i: number) {
 		const cible = Math.max(0, Math.min(b.pages, i));
-		if (cible !== n) {
-			charge = false;
-			n = cible;
-			zone?.scrollTo({ top: 0 });
-		}
+		if (cible !== n) n = cible;
 	}
 	const avancer = () => aller(n + 1);
 	const reculer = () => aller(n - 1);
@@ -142,19 +171,17 @@
 		role="presentation"
 	>
 		{#if !fin}
-			{#key n}
+			{#if affichee}
 				<img
-					src={pageUrl(b.id, n)}
+					src={affichee}
 					alt="Page {n + 1}"
 					draggable="false"
-					onload={() => (charge = true)}
-					class="mx-auto transition-opacity duration-200 {charge ? 'opacity-100' : 'opacity-0'} {ajustement === 'ecran'
-						? 'size-full object-contain'
-						: 'h-auto w-full max-w-[1400px]'}"
+					decoding="sync"
+					class="mx-auto {ajustement === 'ecran' ? 'size-full object-contain' : 'h-auto w-full max-w-[1400px]'}"
 				/>
-			{/key}
-			{#if !charge}
-				<div class="absolute inset-0 grid place-items-center"><div class="size-8 animate-spin rounded-full border-2 border-white/15 border-t-gold"></div></div>
+			{/if}
+			{#if !charge && (lent || !affichee)}
+				<div class="pointer-events-none absolute inset-0 grid place-items-center"><div class="size-8 animate-spin rounded-full border-2 border-white/15 border-t-gold"></div></div>
 			{/if}
 		{:else}
 			<!-- fin de l'album -->

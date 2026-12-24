@@ -90,7 +90,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.asAndroidColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -128,6 +131,7 @@ import app.ninereader.ui.theme.Ink
 import app.ninereader.ui.theme.Muted
 import app.ninereader.ui.theme.Panel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import me.saket.telephoto.zoomable.DoubleClickToZoomListener
@@ -531,6 +535,21 @@ private fun SlotView(slot: Slot, loader: PageLoader, s: ReaderSettings, rtl: Boo
         val h = srcs.maxOf { it.height() }.toFloat()
         val largeurs = srcs.map { it.width() * h / it.height() }
         val w = largeurs.sum()
+        // position de chaque image dans le contenu (mêmes arrondis que le dessin)
+        val placements = remember(imgs, srcs, rtl) {
+            var x = 0f
+            val res = arrayOfNulls<android.graphics.RectF>(imgs.size)
+            for (i in ordre) { res[i] = android.graphics.RectF(x.toInt().toFloat(), 0f, x.toInt() + largeurs[i].toInt() + 1f, h.toInt().toFloat()); x += largeurs[i] }
+            res.map { it!! }
+        }
+        // détail haute résolution de la zone visible quand on zoome au-delà de la résolution du bitmap
+        var details by remember(imgs, srcs) { mutableStateOf<List<Detail>>(emptyList()) }
+        LaunchedEffect(imgs, srcs, taille) {
+            snapshotFlow { zoom.transformedContentBounds }.distinctUntilChanged().collectLatest { b ->
+                delay(160)   // attend que le geste se stabilise
+                details = calculerDetails(loader, slot.pages, imgs, srcs, placements, b, taille, w)
+            }
+        }
         LaunchedEffect(w, h, s.fit) {
             zoom.contentScale = when (s.fit) {
                 FitMode.SCREEN -> ContentScale.Fit
@@ -553,8 +572,62 @@ private fun SlotView(slot: Slot, loader: PageLoader, s: ReaderSettings, rtl: Boo
                 )
                 x += lw
             }
+            if (details.isNotEmpty()) drawIntoCanvas { c ->
+                val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply { colorFilter = filtre?.asAndroidColorFilter() }
+                details.forEach { d -> c.nativeCanvas.drawBitmap(d.bitmap, null, d.dst, paint) }
+            }
         }
     }
+}
+
+/** Zone d'une page relue à pleine résolution, avec sa position dans le contenu. */
+private class Detail(val bitmap: android.graphics.Bitmap, val dst: android.graphics.RectF)
+
+/**
+ * Décode, pour chaque image de la vue, la partie visible à la résolution de l'écran (et pas du bitmap
+ * réduit) : la page reste nette à tous les niveaux de zoom, sans charger l'image entière en mémoire.
+ */
+private suspend fun calculerDetails(
+    loader: PageLoader, pages: List<Int>, imgs: List<PageImage>, srcs: List<android.graphics.Rect>,
+    placements: List<android.graphics.RectF>, b: androidx.compose.ui.geometry.Rect, vue: IntSize, w: Float,
+): List<Detail> {
+    if (b.isEmpty || vue.width == 0 || w <= 0f) return emptyList()
+    val ecranParUnite = b.width / w                     // pixels écran par unité de contenu
+    // zone visible (+10 % de marge pour les petits déplacements), en unités de contenu
+    val mx = vue.width * 0.1f; val my = vue.height * 0.1f
+    val vx0 = ((-mx - b.left) / ecranParUnite); val vx1 = ((vue.width + mx - b.left) / ecranParUnite)
+    val vy0 = ((-my - b.top) / ecranParUnite); val vy1 = ((vue.height + my - b.top) / ecranParUnite)
+    val res = ArrayList<Detail>()
+    for (i in imgs.indices) {
+        val im = imgs[i]; val r = srcs[i]; val pl = placements[i]
+        val k = im.fullWidth.toFloat() / im.bitmap.width   // facteur bitmap → image d'origine
+        val ux = r.width() / pl.width(); val uy = r.height() / pl.height()   // pixels bitmap par unité
+        // pixels écran par pixel de l'image d'origine : au-delà de ~1,15 le bitmap réduit floute
+        val parPixelBitmap = ecranParUnite / ux
+        val besoin = parPixelBitmap / k
+        if (k <= 1.01f || parPixelBitmap <= 1.15f) continue
+        val x0 = maxOf(vx0, pl.left); val x1 = minOf(vx1, pl.right)
+        val y0 = maxOf(vy0, pl.top); val y1 = minOf(vy1, pl.bottom)
+        if (x1 <= x0 || y1 <= y0) continue
+        val zone = android.graphics.Rect(
+            ((r.left + (x0 - pl.left) * ux) * k).toInt().coerceAtLeast(0),
+            ((r.top + (y0 - pl.top) * uy) * k).toInt().coerceAtLeast(0),
+            kotlin.math.ceil((r.left + (x1 - pl.left) * ux) * k).toInt().coerceAtMost(im.fullWidth),
+            kotlin.math.ceil((r.top + (y1 - pl.top) * uy) * k).toInt().coerceAtMost(im.fullHeight),
+        )
+        if (zone.width() < 2 || zone.height() < 2) continue
+        var sample = 1
+        while (besoin * sample * 2 <= 1f) sample *= 2
+        if (sample >= k) continue                          // pas plus net que le bitmap déjà chargé
+        val bmp = loader.region(pages[i], zone, sample) ?: continue
+        // position exacte de la zone décodée (après arrondis) dans le contenu
+        val dst = android.graphics.RectF(
+            pl.left + (zone.left / k - r.left) / ux, pl.top + (zone.top / k - r.top) / uy,
+            pl.left + (zone.right / k - r.left) / ux, pl.top + (zone.bottom / k - r.top) / uy,
+        )
+        res += Detail(bmp, dst)
+    }
+    return res
 }
 
 /** Défilement vertical continu (BD verticale, webtoon) avec zoom au pincement. */
