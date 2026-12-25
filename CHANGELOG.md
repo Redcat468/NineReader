@@ -2,6 +2,19 @@
 
 All notable changes to NineReader. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [1.0.1] - 2026-12-25
+
+### Fixed
+- **System-tray icon**: the server was reported as stopped (and "Start" failed after 30 s) as soon as an administrator
+  profile existed, because the status route required a session. The tray, on the same PC, can now read it.
+- **System-tray icon**: "Quit" left a greyed-out icon behind; the icon is now removed and the process always exits.
+
+### Changed
+- Web: guided **Add a device** dialog (QR code to download the APK, install steps outside the Play Store,
+  pairing code with countdown, live confirmation).
+- Neutral wording in every text (web, Android, server, installer): no more informal "tu" in French.
+- Website and README: factual headings, public-domain screenshots, Android install guide.
+
 ## [1.0.0] - 2026-12-25
 
 First public release. / Première version publique.
