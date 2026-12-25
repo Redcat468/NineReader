@@ -13,6 +13,19 @@ data class PairRequest(val code: String, val device: String)
 data class PairResponse(val token: String, val name: String)
 
 @Serializable
+data class UserProfile(val id: Int, val name: String, val color: String = "#e8b04b", val role: String = "reader")
+
+@Serializable
+data class LoginRequest(val user: Int, val pin: String)
+
+@Serializable
+data class LoginResponse(val session: String, val user: UserProfile)
+
+/** Corps d'erreur du serveur (PIN faux : essais restants ; profil bloqué : secondes d'attente). */
+@Serializable
+data class ApiError(val error: String = "", val remaining: Int? = null, val retry: Int? = null, val detail: String? = null)
+
+@Serializable
 data class SyncSeries(val uuid: String, val name: String, val summary: String? = null, val stopped: Double? = null, val rev: Long = 0)
 
 @Serializable

@@ -30,6 +30,8 @@ class Graph(app: Application) {
     val library = Library(app, db, settings)
     val connection: StateFlow<app.ninereader.data.Connection?> =
         settings.connection.stateIn(scope, SharingStarted.Eagerly, runBlocking { settings.connectionNow() })
+    val pairing: StateFlow<app.ninereader.data.Pairing?> =
+        settings.pairing.stateIn(scope, SharingStarted.Eagerly, runBlocking { settings.pairingNow() })
 }
 
 class NineApp : Application(), SingletonImageLoader.Factory {
@@ -44,7 +46,7 @@ class NineApp : Application(), SingletonImageLoader.Factory {
         if (graph.connection.value != null) graph.library.schedulePeriodicSync()
     }
 
-    /** Coil : ajoute le jeton d'appareil aux requêtes vers le serveur NineReader. */
+    /** Coil : ajoute le jeton de session aux requêtes vers le serveur NineReader. */
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         val auth = Interceptor { chain ->
             val c = graph.connection.value

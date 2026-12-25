@@ -102,7 +102,7 @@ fun SettingsScreen() {
                     val (c, t) = when (server) {
                         ServerState.ONLINE -> Ok to "Connecté"
                         ServerState.OFFLINE -> Bad to "Injoignable"
-                        ServerState.UNAUTHORIZED -> Bad to "Appareil révoqué"
+                        ServerState.UNAUTHORIZED -> Bad to "Session expirée"
                         ServerState.UNKNOWN -> Muted to "…"
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -117,7 +117,23 @@ fun SettingsScreen() {
                     FilledTonalButton(onClick = { scope.launch { lib.sync() } }, enabled = !syncing) { Text(if (syncing) "Synchronisation…" else "Synchroniser maintenant") }
                     TextButton(onClick = { deconnexion = true }) { Text("Changer de serveur", color = Bad) }
                 }
-                if (server == ServerState.UNAUTHORIZED) Text("Cet appareil a été révoqué depuis le serveur : reconnecte-le avec un nouveau code.", color = Bad, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
+                if (server == ServerState.UNAUTHORIZED) Text("La session a expiré ou l'appareil a été révoqué : choisis à nouveau ton profil.", color = Bad, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
+            }
+            conn?.profile?.let { u ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = 0.04f)).padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(couleurProfil(u.color)), contentAlignment = Alignment.Center) {
+                        Text(u.name.take(1).uppercase(), color = Ink, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(u.name, style = MaterialTheme.typography.titleMedium)
+                        Text(if (u.role == "admin") "Administrateur" else "Lecteur", color = Muted, style = MaterialTheme.typography.bodySmall)
+                    }
+                    FilledTonalButton(onClick = { scope.launch { lib.signOutProfile() } }) { Text("Changer de profil") }
+                }
             }
             Ligne("Lecteur", "${modeLabel(reader)} · ${if (reader.cropBorders) "rognage auto" else "sans rognage"}") { panneauLecteur = true }
             Ligne("Stockage et téléchargements", if (rules.wifiOnly) "Wi-Fi uniquement" else "Tout réseau") { panneauStockage = true }

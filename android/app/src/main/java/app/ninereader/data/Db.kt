@@ -231,6 +231,8 @@ interface LibraryDao {
     @Query("SELECT * FROM progress WHERE uuid = :uuid") suspend fun progress(uuid: String): ProgressEntity?
     @Upsert suspend fun upsertProgress(p: ProgressEntity)
     @Query("SELECT * FROM progress WHERE dirty = 1") suspend fun dirtyProgress(): List<ProgressEntity>
+    @Query("DELETE FROM progress") suspend fun clearProgress()
+    @Query("DELETE FROM series_stop") suspend fun clearStops()
     @Query("UPDATE progress SET dirty = 0 WHERE uuid = :uuid AND updated <= :updated") suspend fun markClean(uuid: String, updated: Double)
 
     // ---- téléchargements

@@ -19,6 +19,9 @@ interface NineApi {
     @POST("api/v1/progress") suspend fun progress(@Header("Authorization") auth: String, @Body body: List<ProgressPush>): ProgressResponse
     @POST("api/v1/series/{uuid}/stop") suspend fun stopReading(@Header("Authorization") auth: String, @retrofit2.http.Path("uuid") uuid: String, @Body body: StopPush): StopResponse
     @GET("api/v1/app/latest") suspend fun latestApp(): AppVersion
+    @GET("api/v1/users") suspend fun users(@Header("Authorization") device: String): List<UserProfile>
+    @POST("api/v1/login") suspend fun login(@Header("Authorization") device: String, @Body body: LoginRequest): LoginResponse
+    @POST("api/v1/logout") suspend fun logout(@Header("Authorization") session: String): retrofit2.Response<Unit>
 }
 
 object Http {
@@ -40,3 +43,7 @@ object Http {
 }
 
 fun bearer(token: String) = "Bearer $token"
+
+/** Message d'erreur lisible renvoyé par le serveur (JSON {error, remaining, retry}). */
+fun retrofit2.HttpException.apiError(): ApiError =
+    runCatching { json.decodeFromString<ApiError>(response()?.errorBody()?.string() ?: "") }.getOrDefault(ApiError())

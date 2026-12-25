@@ -92,7 +92,7 @@ import kotlinx.coroutines.launch
 
 private const val LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
 
-/** Premier lancement : trouver le serveur sur le réseau local puis saisir le code d'appairage. */
+/** Premier lancement : trouver le serveur sur le réseau local, saisir le code d'appairage, puis choisir son profil. */
 @Composable
 fun ConnectScreen() {
     val ctx = LocalContext.current
@@ -154,6 +154,11 @@ fun ConnectScreen() {
             Text("Ta bibliothèque de BD, partout dans la maison — et hors ligne.", color = Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(40.dp))
 
+            val appaire by NineApp.graph.pairing.collectAsState()
+            if (appaire != null) {
+                ProfileStep(appaire!!)
+                return@Column
+            }
             AnimatedContent(cible, transitionSpec = { (fadeIn() + slideInVertically { it / 8 }) togetherWith fadeOut() }, label = "etape") { c ->
                 if (c == null) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -231,9 +236,7 @@ private fun Appairage(s: FoundServer, onBack: () -> Unit) {
         runCatching { Http.api(s.url).pair("${s.url.trimEnd('/')}/api/v1/pair", PairRequest(code, nom)) }
             .onSuccess { r ->
                 val g = NineApp.graph
-                g.settings.saveConnection(s.url, r.token, s.name)
-                g.library.schedulePeriodicSync()
-                g.library.sync(full = true)
+                g.settings.saveConnection(s.url, r.token, s.name)   // étape suivante : choix du profil
             }
             .onFailure { erreur = "Code invalide ou expiré."; code = "" }
         occupe = false

@@ -8,8 +8,9 @@ plugins {
     alias(libs.plugins.room)
 }
 
-// Version : versionCode = nombre de commits git (augmente tout seul), versionName dans version.txt
-val versionNom = rootProject.file("version.txt").readText().trim()
+// Version : versionCode = nombre de commits git (augmente tout seul), versionName = fichier VERSION à la racine du dépôt
+val versionNom = rootProject.file("../VERSION").takeIf { it.exists() }?.readText()?.trim()
+    ?: rootProject.file("version.txt").readText().trim()
 val versionCodeAuto = providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }
     .standardOutput.asText.get().trim().toIntOrNull() ?: 1
 

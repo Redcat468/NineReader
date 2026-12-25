@@ -118,6 +118,8 @@ class Library(private val context: Context, val db: NineDb, val settings: Settin
             Result.success(Unit)
         } catch (e: retrofit2.HttpException) {
             _server.value = if (e.code() == 401) ServerState.UNAUTHORIZED else ServerState.OFFLINE
+            // session expirée ou appareil révoqué : retour au choix du profil (la progression locale est gardée)
+            if (e.code() == 401) settings.clearSession()
             Result.failure(e)
         } catch (e: Exception) {
             Log.w(TAG, "synchro impossible : ${e.message}")
@@ -310,6 +312,33 @@ class Library(private val context: Context, val db: NineDb, val settings: Settin
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork("sync", ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
+    /**
+     * Connexion d'un profil (PIN vérifié par le serveur). Si ce n'est pas le profil précédent de la tablette,
+     * la progression locale de l'autre profil est effacée avant la synchro complète.
+     */
+    suspend fun signIn(pairing: Pairing, profile: UserProfile, pin: String) {
+        val r = Http.api(pairing.url).login(bearer(pairing.deviceToken), LoginRequest(profile.id, pin))
+        if (settings.lastUser() != r.user.id.toLong()) {
+            dao.clearProgress()
+            dao.clearStops()
+        }
+        settings.saveSession(r.session, r.user)
+        schedulePeriodicSync()
+        sync(full = true)
+    }
+
+    /** Changer de profil : envoie d'abord ce qui n'est pas synchronisé, puis ferme la session. */
+    suspend fun signOutProfile() {
+        val conn = settings.connectionNow()
+        if (conn != null) runCatching {
+            val api = Http.api(conn.url)
+            pushProgress(api, bearer(conn.token))
+            pushStops(api, bearer(conn.token))
+            api.logout(bearer(conn.token))
+        }
+        settings.clearSession()
     }
 
     suspend fun disconnect() {
