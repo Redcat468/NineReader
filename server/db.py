@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from .config import DATA
 
 DB = DATA / "library.db"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 _verrou = threading.RLock()
 
 SCHEMA = """
@@ -56,6 +56,31 @@ CREATE TABLE IF NOT EXISTS tombstones (uuid TEXT PRIMARY KEY, kind TEXT, rev INT
 CREATE TABLE IF NOT EXISTS devices (
     token TEXT PRIMARY KEY, name TEXT, created REAL, last_seen REAL
 );
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    role TEXT NOT NULL DEFAULT 'reader',     -- admin | reader
+    pin_hash TEXT NOT NULL, color TEXT, lang TEXT,
+    created REAL, last_login REAL, fails INTEGER DEFAULT 0, locked_until REAL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,             -- SHA-256 du jeton (le jeton lui-même n'est pas stocké)
+    user_id INTEGER NOT NULL, device_token TEXT, kind TEXT NOT NULL DEFAULT 'web',   -- web | app
+    created REAL, last_seen REAL
+);
+CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
+-- progression par utilisateur (la table « progress » est celle d'avant les utilisateurs, reprise par le 1er admin)
+CREATE TABLE IF NOT EXISTS user_progress (
+    user_id INTEGER NOT NULL, book_uuid TEXT NOT NULL,
+    page INTEGER NOT NULL DEFAULT 0, pages INTEGER, finished INTEGER DEFAULT 0,
+    updated REAL NOT NULL, device TEXT, rev INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, book_uuid)
+);
+CREATE INDEX IF NOT EXISTS user_progress_rev ON user_progress(user_id, rev);
+CREATE TABLE IF NOT EXISTS user_series (
+    user_id INTEGER NOT NULL, series_uuid TEXT NOT NULL, stopped REAL,   -- « arrêter de lire », par utilisateur
+    PRIMARY KEY (user_id, series_uuid)
+);
 CREATE TABLE IF NOT EXISTS history (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, action TEXT, detail TEXT
 );
@@ -89,16 +114,31 @@ def lire():
     return connexion()
 
 
+def _sauvegarder_avant_migration(c: sqlite3.Connection) -> None:
+    """Copie de la base avant de passer à un nouveau schéma (data/backups/library-v<n>-<date>.db)."""
+    r = c.execute("SELECT value FROM meta WHERE key = 'schema'").fetchone() if c.execute(
+        "SELECT 1 FROM sqlite_master WHERE name = 'meta'").fetchone() else None
+    if not r or int(r[0]) >= SCHEMA_VERSION:
+        return
+    dossier = DATA / "backups"
+    dossier.mkdir(parents=True, exist_ok=True)
+    cible = sqlite3.connect(dossier / f"library-v{r[0]}-{time.strftime('%Y%m%d-%H%M%S')}.db")
+    with cible:
+        c.backup(cible)
+    cible.close()
+
+
 def initialiser() -> None:
     c = connexion()
     c.execute("PRAGMA journal_mode=WAL")
+    _sauvegarder_avant_migration(c)
     c.executescript(SCHEMA)
     colonnes = {r[1] for r in c.execute("PRAGMA table_info(series)")}
     if "stopped" not in colonnes:      # bases créées avant « arrêter de lire »
         c.execute("ALTER TABLE series ADD COLUMN stopped REAL")
     if "enhanced" not in {r[1] for r in c.execute("PRAGMA table_info(books)")}:   # avant le module d'amélioration
         c.execute("ALTER TABLE books ADD COLUMN enhanced TEXT")
-    c.execute("INSERT OR IGNORE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
+    c.execute("INSERT OR REPLACE INTO meta VALUES ('schema', ?)", (str(SCHEMA_VERSION),))
     c.execute("INSERT OR IGNORE INTO meta VALUES ('rev', '0')")
     c.close()
 

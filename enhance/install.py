@@ -21,10 +21,12 @@ import zipfile
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
-VENV = ICI / ".venv"
+DONNEES = Path(os.environ.get("NINEREADER_MODULE_DIR") or ICI)   # environnement + modèles (voir server/config.py)
+DONNEES.mkdir(parents=True, exist_ok=True)
+VENV = DONNEES / ".venv"
 PY = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-MODELES = ICI / "models"
-MARQUEUR = ICI / ".installed"
+MODELES = DONNEES / "models"
+MARQUEUR = DONNEES / ".installed"
 
 # (index PyTorch, versions) : du plus récent au plus compatible avec les vieux pilotes
 TORCH = [("cu130", "torch==2.14.1 torchvision==0.29.1"), ("cu128", "torch torchvision")]

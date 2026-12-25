@@ -595,6 +595,7 @@ def purger(u: str) -> None:
             rev = db.nouvelle_rev(c)
             c.execute("DELETE FROM books WHERE uuid = ?", (u,))
             c.execute("DELETE FROM progress WHERE book_uuid = ?", (u,))
+            c.execute("DELETE FROM user_progress WHERE book_uuid = ?", (u,))
             db.pierre_tombale(c, u, "book", rev)
             db.historique(c, "suppression définitive", b["path"] or u)
         chemin_couverture(u).unlink(missing_ok=True)
@@ -702,14 +703,18 @@ def generer_couvertures_manquantes() -> None:
 _cache_pages: dict[str, list[str]] = {}
 
 
-def page(u: str, n: int) -> tuple[bytes, str] | None:
+def page(u: str, n: int, original: bool = False) -> tuple[bytes, str] | None:
+    """Page n de l'album ; original=True lit la version d'avant amélioration si elle existe."""
     c = db.lire()
-    b = c.execute("SELECT path, mtime FROM books WHERE uuid = ? AND status != 'missing'", (u,)).fetchone()
+    b = c.execute("SELECT path, mtime, enhanced FROM books WHERE uuid = ? AND status != 'missing'", (u,)).fetchone()
     c.close()
     if not b or not b["path"]:
         return None
-    cle = f"{u}:{b['mtime']}"
-    with _verrou_lecture, zipfile.ZipFile(BIBLIO / b["path"]) as z:
+    fichier, cle = BIBLIO / b["path"], f"{u}:{b['mtime']}"
+    orig = AMELIORATIONS / f"{u}.cbz"
+    if original and b["enhanced"] and orig.exists():
+        fichier, cle = orig, f"{u}:original:{orig.stat().st_mtime}"
+    with _verrou_lecture, zipfile.ZipFile(fichier) as z:
         if cle not in _cache_pages:
             if len(_cache_pages) > 64:
                 _cache_pages.clear()

@@ -15,7 +15,8 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from server import amelioration, media
-from server.app import app
+from server.app import app  # noqa: F401
+from outils import client_admin
 from server.config import BIBLIO
 
 from test_media import attendre
@@ -86,7 +87,7 @@ def test_ameliorer_puis_retirer(monkeypatch):
     monkeypatch.setattr(amelioration, "_http", faux)
     monkeypatch.setattr(amelioration, "installe", lambda: True)
     monkeypatch.setattr(amelioration, "demarrer", lambda: {"ok": True})
-    with TestClient(app) as c:
+    with client_admin() as c:
         pret(c)
         s = next(s for s in c.get("/api/series").json() if s["name"] == "Blast")
         b = c.get(f"/api/series/{s['id']}").json()["books"][0]
@@ -150,7 +151,7 @@ def test_purge_supprime_l_original(monkeypatch):
     monkeypatch.setattr(amelioration, "_http", faux)
     monkeypatch.setattr(amelioration, "installe", lambda: True)
     monkeypatch.setattr(amelioration, "demarrer", lambda: {"ok": True})
-    with TestClient(app) as c:
+    with client_admin() as c:
         pret(c)
         s = next(s for s in c.get("/api/series").json() if s["name"] == "Blast")
         u = c.get(f"/api/series/{s['id']}").json()["books"][-1]["id"]
@@ -166,7 +167,7 @@ def test_purge_supprime_l_original(monkeypatch):
 
 def test_module_absent(monkeypatch):
     monkeypatch.setattr(amelioration, "installe", lambda: False)
-    with TestClient(app) as c:
+    with client_admin() as c:
         pret(c)
         e = c.get("/api/enhance/status").json()
         assert e["installed"] is False and e["running"] is False

@@ -123,7 +123,7 @@ export async function send(url: string, method = 'POST', body?: unknown) {
 }
 
 export const cover = (id: string) => `/api/covers/${id}.webp`;
-export const pageUrl = (id: string, n: number) => `/api/books/${id}/pages/${n}`;
+export const pageUrl = (id: string, n: number, original = false) => `/api/books/${id}/pages/${n}${original ? '?original=1' : ''}`;
 
 // ------------------------------------------------------------------ formatage
 const nf = new Intl.NumberFormat('fr-FR');

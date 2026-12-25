@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import sqlite3
 import threading
 import time
@@ -18,15 +19,21 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import amelioration, db, discovery, jobs, media, queries as q, reglages
-from .config import BIBLIO, CFG, DATA, WEB_BUILD
+from . import amelioration, auth, claude, db, discovery, jobs, media, queries as q, reglages, setup
+from .config import BASE, BIBLIO, CFG, DATA, VERSION, WEB_BUILD
 from .tri import (chevauchements, contenu_a_verifier, contenu_inbox, effacer_chevauchements, fichier_upload,
                   ingest_manuel, originaux, purger_originaux, ranger_revue, remettre_dans_inbox, retirer_de_inbox,
                   supprimer_revue, tri)
 
 log = logging.getLogger("ninereader")
-VERSION = "1.0.0"
-APK_DIR = DATA / "apk"
+APK_DIR = DATA / "apk"             # APK publié depuis le dossier de développement (scripts/publier_apk.py)
+APK_LIVRE = BASE / "apk"           # APK fourni avec l'installeur Windows
+
+
+def _apk(nom: str):
+    """Fichier de l'app Android à servir : le plus récent des deux emplacements."""
+    candidats = [d / nom for d in (APK_DIR, APK_LIVRE) if (d / nom).exists()]
+    return max(candidats, key=lambda f: f.stat().st_mtime) if candidats else None
 
 
 # =========================================================================== démarrage
@@ -44,7 +51,9 @@ def _migrer_ancienne_base() -> None:
         lus.close()
         for chemin, page_, maj in prog:
             if chemin in par_chemin:
-                q.enregistrer_progression(par_chemin[chemin], page_, updated=maj, device="migration")
+                with db.transaction() as c:   # table d'avant les utilisateurs : reprise par le 1er admin
+                    c.execute("INSERT OR REPLACE INTO progress (book_uuid, page, pages, finished, updated, device, rev) "
+                              "VALUES (?, ?, NULL, 0, ?, 'migration', 0)", (par_chemin[chemin], page_, maj))
         ancienne.rename(ancienne.with_suffix(".db.migree"))
         log.info("migration : %d progression(s) reprise(s)", len(prog))
     except Exception:
@@ -91,6 +100,211 @@ async def _erreur_media(request: Request, exc: media.ErreurMedia):
     return JSONResponse({"error": msg}, status_code=400)
 
 
+# =========================================================================== utilisateurs et droits
+COOKIE = "nr_session"
+LOCAL = {"127.0.0.1", "::1", "testclient"}   # « testclient » : client de test FastAPI (jamais une vraie IP)
+
+# Routes ouvertes sans connexion (hors /api/v1, qui a ses propres contrôles)
+PUBLIQUES = [re.compile(p) for p in (r"^/api/auth/(users|login|logout|me)$", r"^/api/setup(/.*)?$")]
+# Routes accessibles à un lecteur ; tout le reste de /api est réservé aux admins (refus par défaut)
+LECTEUR = [(m, re.compile(p)) for m, p in (
+    ("GET", r"^/api/(home|series|search|library/status|jobs|enhance/status)$"),
+    ("GET", r"^/api/series/[^/]+$"),
+    ("GET", r"^/api/books/[^/]+$"),
+    ("GET", r"^/api/covers/[^/]+$"),
+    ("GET", r"^/api/books/[^/]+/(pages/\d+|download)$"),
+    ("PUT", r"^/api/books/[^/]+/progress$"),
+    ("DELETE", r"^/api/books/[^/]+/progress$"),
+    ("POST", r"^/api/series/[^/]+/stop$"),
+    ("POST", r"^/api/auth/pin$"),
+    ("PATCH", r"^/api/auth/me$"),
+)]
+# pendant l'installation (aucun admin), ces routes servent l'assistant, depuis le PC serveur uniquement
+INSTALLATION = [re.compile(p) for p in (r"^/api/settings/dirs$", r"^/api/settings/library(/check)?$",
+                                         r"^/api/enhance/(status|install)$", r"^/api/devices/pairing$")]
+
+
+def _jeton_bearer(request: Request) -> str:
+    return request.headers.get("authorization", "").removeprefix("Bearer ").strip()
+
+
+@app.middleware("http")
+async def _controle_acces(request: Request, call_next):
+    chemin = request.url.path
+    if not chemin.startswith("/api/") or chemin.startswith("/api/v1/"):
+        return await call_next(request)
+    if any(p.match(chemin) for p in PUBLIQUES):
+        return await call_next(request)
+    local = request.client is not None and request.client.host in LOCAL
+    if not await run_in_threadpool(auth.admin_existe):
+        if local and any(p.match(chemin) for p in INSTALLATION):
+            return await call_next(request)
+        return JSONResponse({"error": "setup", "setup": True}, status_code=503)
+    u = await run_in_threadpool(auth.session, request.cookies.get(COOKIE))
+    if not u:
+        return JSONResponse({"error": "auth"}, status_code=401)
+    request.state.user = u
+    if u["role"] != "admin" and not any(m == request.method and p.match(chemin) for m, p in LECTEUR):
+        return JSONResponse({"error": "admin", "message": "Réservé aux administrateurs"}, status_code=403)
+    return await call_next(request)
+
+
+def uid(request: Request) -> int:
+    return request.state.user["id"]
+
+
+@app.exception_handler(auth.ErreurAuth)
+async def _erreur_auth(request: Request, exc: auth.ErreurAuth):
+    return JSONResponse({"error": str(exc), **exc.extra}, status_code=exc.code)
+
+
+def _poser_cookie(rep_: Response, token: str) -> Response:
+    rep_.set_cookie(COOKIE, token, max_age=auth.DUREE_SESSION, httponly=True, samesite="lax", path="/")
+    return rep_
+
+
+@app.get("/api/auth/users")
+def api_profils():
+    """Profils proposés à la connexion (réseau local)."""
+    return [{k: u[k] for k in ("id", "name", "color", "role")} for u in auth.liste()]
+
+
+@app.get("/api/auth/me")
+def api_moi(request: Request):
+    u = auth.session(request.cookies.get(COOKIE))
+    return {"user": u and {k: u[k] for k in ("id", "name", "color", "role", "lang")},
+            "setup": not auth.admin_existe(), "lang": setup.langue(), "version": VERSION,
+            "local": request.client is not None and request.client.host in LOCAL}
+
+
+@app.patch("/api/auth/me")
+async def api_modifier_moi(request: Request):
+    corps = await request.json()
+    return auth.modifier(uid(request), {k: corps[k] for k in ("lang", "color") if k in corps})
+
+
+@app.post("/api/auth/login")
+async def api_connexion(request: Request):
+    corps = await request.json()
+    token, u = await run_in_threadpool(auth.connecter, corps.get("user"), corps.get("pin"), "web")
+    return _poser_cookie(JSONResponse({"user": u}), token)
+
+
+@app.post("/api/auth/logout")
+def api_deconnexion(request: Request):
+    auth.deconnecter(request.cookies.get(COOKIE))
+    r = JSONResponse({"ok": True})
+    r.delete_cookie(COOKIE, path="/")
+    return r
+
+
+@app.post("/api/auth/pin")
+async def api_changer_pin(request: Request):
+    corps = await request.json()
+    await run_in_threadpool(auth.changer_pin, uid(request), corps.get("current"), corps.get("new"))
+    return {"ok": True}
+
+
+@app.get("/api/users")
+def api_utilisateurs():
+    return auth.liste()
+
+
+@app.post("/api/users")
+async def api_creer_utilisateur(request: Request):
+    c = await request.json()
+    return await run_in_threadpool(auth.creer, c.get("name"), c.get("pin"), c.get("role", "reader"), c.get("color"))
+
+
+@app.patch("/api/users/{u}")
+async def api_modifier_utilisateur(u: int, request: Request):
+    return await run_in_threadpool(auth.modifier, u, await request.json())
+
+
+@app.delete("/api/users/{u}")
+def api_supprimer_utilisateur(u: int, request: Request):
+    if u == uid(request):
+        raise HTTPException(409, "Tu ne peux pas supprimer ton propre profil")
+    auth.supprimer(u)
+    return {"ok": True}
+
+
+# =========================================================================== premier lancement
+def _local_et_installation(request: Request) -> None:
+    if request.client is None or request.client.host not in LOCAL:
+        raise HTTPException(403, "L'installation se fait depuis le PC serveur (http://localhost)")
+    if auth.admin_existe():
+        raise HTTPException(409, "NineReader est déjà installé")
+
+
+@app.get("/api/setup")
+def api_setup_etat(request: Request):
+    return setup.etat() | {"needed": not auth.admin_existe(),
+                           "local": request.client is not None and request.client.host in LOCAL}
+
+
+@app.post("/api/setup/language")
+async def api_setup_langue(request: Request):
+    _local_et_installation(request)
+    setup.definir_langue((await request.json()).get("lang", "fr"))
+    return setup.etat()
+
+
+@app.post("/api/setup/admin")
+async def api_setup_admin(request: Request):
+    _local_et_installation(request)
+    c = await request.json()
+    u = await run_in_threadpool(auth.creer, c.get("name"), c.get("pin"), "admin", c.get("color"))
+    token, _ = await run_in_threadpool(auth.connecter, u["id"], c.get("pin"), "web")
+    return _poser_cookie(JSONResponse({"user": u}), token)
+
+
+def _local_ou_admin(request: Request) -> None:
+    if request.client is not None and request.client.host in LOCAL:
+        return
+    u = auth.session(request.cookies.get(COOKIE))
+    if not u or u["role"] != "admin":
+        raise HTTPException(403, "Réservé aux administrateurs")
+
+
+@app.get("/api/setup/hardware")
+def api_setup_materiel(request: Request):
+    _local_ou_admin(request)
+    return setup.materiel()
+
+
+@app.get("/api/setup/network")
+def api_setup_reseau(request: Request):
+    _local_ou_admin(request)
+    return setup.reseau() | {"apk": _apk("ninereader.apk") is not None}
+
+
+# =========================================================================== module Claude Code
+@app.get("/api/claude/status")
+def api_claude_etat(test: bool = False):
+    return claude.etat(tester=test)
+
+
+@app.post("/api/claude/install")
+def api_claude_installer():
+    claude.installer()
+    return claude.etat()
+
+
+@app.post("/api/claude/login")
+def api_claude_connexion(request: Request):
+    if request.client is None or request.client.host not in LOCAL:
+        raise HTTPException(409, "La connexion à Claude Code se fait sur le PC serveur")
+    claude.ouvrir_connexion()
+    return {"ok": True}
+
+
+@app.post("/api/claude/logout")
+def api_claude_deconnexion():
+    claude.deconnecter()
+    return claude.etat()
+
+
 def _appliquer_en_fond(uuids: list[str], label: str) -> dict | None:
     """Planifie la mise en conformité des fichiers (ComicInfo + emplacement)."""
     if not uuids:
@@ -107,13 +321,13 @@ def _appliquer_en_fond(uuids: list[str], label: str) -> dict | None:
 
 # =========================================================================== lecture (web)
 @app.get("/api/home")
-def api_accueil():
-    return q.accueil()
+def api_accueil(request: Request):
+    return q.accueil(uid(request))
 
 
 @app.get("/api/series")
-def api_series():
-    return q.toutes_les_series()
+def api_series(request: Request):
+    return q.toutes_les_series(uid(request))
 
 
 @app.get("/api/series-names")
@@ -122,24 +336,24 @@ def api_noms_series():
 
 
 @app.get("/api/series/{sid}")
-def api_serie(sid: str):
-    s = q.serie(sid)
+def api_serie(sid: str, request: Request):
+    s = q.serie(sid, uid(request))
     if not s:
         raise HTTPException(404, "Série introuvable")
     return s
 
 
 @app.get("/api/books/{bid}")
-def api_livre(bid: str):
-    b = q.livre(bid)
+def api_livre(bid: str, request: Request):
+    b = q.livre(bid, uid(request))
     if not b:
         raise HTTPException(404, "Album introuvable")
     return b
 
 
 @app.get("/api/search")
-def api_recherche(texte: str = Query("", alias="q")):
-    return q.recherche(texte)
+def api_recherche(request: Request, texte: str = Query("", alias="q")):
+    return q.recherche(texte, uid(request))
 
 
 def _couverture(bid: str):
@@ -149,8 +363,8 @@ def _couverture(bid: str):
     return FileResponse(f, media_type="image/webp", headers={"Cache-Control": "no-cache"})  # revalidé (ETag) : la couverture peut changer
 
 
-def _page(bid: str, n: int):
-    r = media.page(bid, n)
+def _page(bid: str, n: int, original: bool = False):
+    r = media.page(bid, n, original)
     if not r:
         raise HTTPException(404)
     return Response(r[0], media_type=r[1], headers={"Cache-Control": "public, max-age=86400"})
@@ -172,8 +386,8 @@ def api_couverture(bid: str):
 
 
 @app.get("/api/books/{bid}/pages/{n}")
-def api_page(bid: str, n: int):
-    return _page(bid, n)
+def api_page(bid: str, n: int, original: bool = False):
+    return _page(bid, n, original)
 
 
 @app.get("/api/books/{bid}/download")
@@ -184,13 +398,13 @@ def api_telecharger(bid: str):
 @app.put("/api/books/{bid}/progress")
 async def api_progression(bid: str, request: Request):
     corps = await request.json()
-    await run_in_threadpool(q.enregistrer_progression, bid, int(corps.get("page", 0)), corps.get("finished"))
+    await run_in_threadpool(q.enregistrer_progression, uid(request), bid, int(corps.get("page", 0)), corps.get("finished"))
     return {"ok": True}
 
 
 @app.delete("/api/books/{bid}/progress")
-def api_effacer_progression(bid: str):
-    q.effacer_progression(bid)
+def api_effacer_progression(bid: str, request: Request):
+    q.effacer_progression(uid(request), bid)
     return {"ok": True}
 
 
@@ -251,8 +465,8 @@ def api_proposition():
 
 
 @app.post("/api/series/{sid}/stop")
-def api_arreter_lecture(sid: str):
-    r = q.arreter_lecture(sid)
+def api_arreter_lecture(sid: str, request: Request):
+    r = q.arreter_lecture(uid(request), sid)
     if r is None:
         raise HTTPException(404, "Série introuvable")
     return r
@@ -471,9 +685,9 @@ def api_amelioration_retirer(bid: str):
 
 # =========================================================================== inbox, revue & tri
 @app.get("/api/inbox")
-def api_inbox():
+def api_inbox(request: Request):
     return {"inbox": contenu_inbox(), "review": contenu_a_verifier(), "overlaps": chevauchements(),
-            "tri": tri.etat(), "recent": q.ajouts_recents()}
+            "tri": tri.etat(), "recent": q.ajouts_recents(uid=uid(request)), "claude": claude.etat_rapide()}
 
 
 @app.delete("/api/inbox/{nom}")
@@ -584,6 +798,8 @@ def api_revoquer(did: str):
 
 
 # =========================================================================== API v1 (application Android)
+# 1. appairage (code donné par un admin) -> jeton d'appareil ;
+# 2. choix du profil + PIN avec ce jeton -> jeton de session (appareil + utilisateur), utilisé partout ensuite.
 def appareil(authorization: str = Header(default="")) -> dict:
     token = authorization.removeprefix("Bearer ").strip()
     d = q.appareil(token) if token else None
@@ -592,13 +808,24 @@ def appareil(authorization: str = Header(default="")) -> dict:
     return d
 
 
+def lecteur_app(request: Request) -> dict:
+    token = _jeton_bearer(request)
+    u = auth.session(token) if token else None
+    if u:
+        return u
+    if token and q.appareil(token):   # app d'avant les profils : jeton d'appareil seul
+        raise HTTPException(426, "Mets à jour l'application NineReader (profils et PIN)")
+    raise HTTPException(401, "Session expirée : choisis ton profil")
+
+
 def nom_serveur() -> str:
     return CFG.get("nom") or discovery.nom_machine()
 
 
 @app.get("/api/v1/info")
 def v1_info():
-    return {"name": nom_serveur(), "app": "NineReader", "version": VERSION, "api": 1}
+    return {"name": nom_serveur(), "app": "NineReader", "version": VERSION, "api": 2,
+            "setup": not auth.admin_existe()}
 
 
 @app.post("/api/v1/pair")
@@ -610,28 +837,51 @@ async def v1_appairer(request: Request):
     return {"token": token, "name": nom_serveur()}
 
 
+@app.get("/api/v1/users")
+def v1_profils(d: dict = Depends(appareil)):
+    return [{k: u[k] for k in ("id", "name", "color", "role")} for u in auth.liste()]
+
+
+@app.post("/api/v1/login")
+async def v1_connexion(request: Request, d: dict = Depends(appareil)):
+    c = await request.json()
+    token, u = await run_in_threadpool(auth.connecter, c.get("user"), c.get("pin"), "app", d["token"])
+    return {"session": token, "user": {k: u[k] for k in ("id", "name", "color", "role")}}
+
+
+@app.post("/api/v1/logout")
+def v1_deconnexion(request: Request):
+    auth.deconnecter(_jeton_bearer(request))
+    return {"ok": True}
+
+
+@app.get("/api/v1/me")
+def v1_moi(u: dict = Depends(lecteur_app)):
+    return {k: u[k] for k in ("id", "name", "color", "role", "lang")}
+
+
 @app.get("/api/v1/sync")
-def v1_synchro(since: int = 0, d: dict = Depends(appareil)):
-    return q.synchro(since)
+def v1_synchro(since: int = 0, u: dict = Depends(lecteur_app)):
+    return q.synchro(since, u["id"])
 
 
 @app.post("/api/v1/series/{sid}/stop")
-async def v1_arreter_lecture(sid: str, request: Request, d: dict = Depends(appareil)):
+async def v1_arreter_lecture(sid: str, request: Request, u: dict = Depends(lecteur_app)):
     corps = await request.json() if await request.body() else {}
-    r = await run_in_threadpool(q.arreter_lecture, sid, float(corps.get("at") or time.time()), d["name"])
+    r = await run_in_threadpool(q.arreter_lecture, u["id"], sid, float(corps.get("at") or time.time()), u["device"])
     if r is None:
         raise HTTPException(404, "Série introuvable")
     return {**r, "rev": db.rev_actuelle()}
 
 
 @app.post("/api/v1/progress")
-async def v1_progression(request: Request, d: dict = Depends(appareil)):
+async def v1_progression(request: Request, u: dict = Depends(lecteur_app)):
     """Lot de progressions hors ligne : la lecture la plus récente gagne."""
     lot = await request.json()
     retenus = []
     for p in lot:
-        r = await run_in_threadpool(q.enregistrer_progression, p["uuid"], int(p.get("page", 0)),
-                                    p.get("finished"), float(p.get("updated") or time.time()), d["name"])
+        r = await run_in_threadpool(q.enregistrer_progression, u["id"], p["uuid"], int(p.get("page", 0)),
+                                    p.get("finished"), float(p.get("updated") or time.time()), u["device"])
         if r:
             retenus.append({"uuid": r["book_uuid"], "page": r["page"], "pages": r["pages"],
                             "finished": bool(r["finished"]), "updated": r["updated"]})
@@ -639,30 +889,30 @@ async def v1_progression(request: Request, d: dict = Depends(appareil)):
 
 
 @app.get("/api/v1/books/{bid}/file")
-def v1_fichier(bid: str, d: dict = Depends(appareil)):
+def v1_fichier(bid: str, u: dict = Depends(lecteur_app)):
     return _fichier(bid)   # Range pris en charge : reprise des téléchargements interrompus
 
 
 @app.get("/api/v1/books/{bid}/pages/{n}")
-def v1_page(bid: str, n: int, d: dict = Depends(appareil)):
+def v1_page(bid: str, n: int, u: dict = Depends(lecteur_app)):
     return _page(bid, n)
 
 
 @app.get("/api/v1/covers/{bid}")
-def v1_couverture(bid: str, d: dict = Depends(appareil)):
+def v1_couverture(bid: str, u: dict = Depends(lecteur_app)):
     return _couverture(bid)
 
 
 @app.get("/api/v1/app/latest")
 def v1_app():
-    f = APK_DIR / "version.json"
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"versionCode": 0}
+    f = _apk("version.json")
+    return json.loads(f.read_text(encoding="utf-8")) if f else {"versionCode": 0}
 
 
 @app.get("/api/v1/app/apk")
 def v1_apk():
-    f = APK_DIR / "ninereader.apk"
-    if not f.exists():
+    f = _apk("ninereader.apk")
+    if not f:
         raise HTTPException(404)
     return FileResponse(f, filename="NineReader.apk", media_type="application/vnd.android.package-archive")
 

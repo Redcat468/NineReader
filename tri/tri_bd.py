@@ -303,7 +303,8 @@ def identifier(src: Path, images: list[Path], dossier_ext: Path, comicinfo: Path
         cmd += ["--add-dir", str(couverture.parent)]
     # Toujours passer par l'abonnement Claude (connexion claude.ai), jamais par une clé API payante
     env = {k: v for k, v in os.environ.items()
-           if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX")}
+           if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX",
+                        "CLAUDE_CODE_USE_FOUNDRY")}
     global _delais_depasses
     try:
         r = subprocess.run(cmd, input=message, capture_output=True, text=True, encoding="utf-8", env=env,

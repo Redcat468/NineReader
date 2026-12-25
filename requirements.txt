@@ -5,3 +5,5 @@ pillow
 pymupdf
 pyftpdlib
 zeroconf
+psutil
+pystray; sys_platform == "win32"

@@ -6,7 +6,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from server import media
-from server.app import app
+from server.app import app  # noqa: F401
+from outils import client_admin
 from server.config import BIBLIO
 
 
@@ -26,7 +27,7 @@ def comicinfo(p: Path) -> str:
 
 
 def test_scenario():
-    with TestClient(app) as c:
+    with client_admin() as c:
         # 1. scan initial : chaque CBZ reçoit un UUID inscrit dans son commentaire
         for _ in range(200):
             st = c.get("/api/library/status").json()
@@ -71,8 +72,13 @@ def test_scenario():
         # 5. synchro app : appairage + sync + progression (le plus récent gagne)
         code = c.post("/api/devices/pairing").json()["code"]
         tok = c.post("/api/v1/pair", json={"code": code, "device": "Test"}).json()["token"]
-        h = {"Authorization": f"Bearer {tok}"}
         assert c.get("/api/v1/sync").status_code == 401
+        assert c.get("/api/v1/sync", headers={"Authorization": f"Bearer {tok}"}).status_code == 426  # app sans profils
+        profils = c.get("/api/v1/users", headers={"Authorization": f"Bearer {tok}"}).json()
+        admin = next(u for u in profils if u["role"] == "admin")
+        ses = c.post("/api/v1/login", headers={"Authorization": f"Bearer {tok}"},
+                     json={"user": admin["id"], "pin": "1234"}).json()["session"]
+        h = {"Authorization": f"Bearer {ses}"}
         s0 = c.get("/api/v1/sync?since=0", headers=h).json()
         assert any(x["uuid"] == livre["id"] for x in s0["books"])
         c.post("/api/v1/progress", headers=h, json=[{"uuid": livre["id"], "page": 5, "updated": time.time()}])
@@ -123,7 +129,7 @@ def test_revue_avec_meta_imposee():
     src = next((BIBLIO / "Blast").glob("*.cbz"))
     shutil.copy(src, av / "fichier mal nommé.cbz")
     (av / "fichier mal nommé.cbz.A_LIRE.json").write_text(json.dumps({"raison": "test", "proposition": None}))
-    with TestClient(app) as c:
+    with client_admin() as c:
         items = c.get("/api/inbox").json()["review"]
         it = next(i for i in items if i["name"] == "fichier mal nommé.cbz")
         r = c.post("/api/review/file", json={"id": it["id"], "meta": {
@@ -156,7 +162,7 @@ def test_ingest_manuel_edition_serie_historique():
     src = next((BIBLIO / "Blast").glob("*.cbz"))
     shutil.copy(src, BIBLIO / "_INBOX" / "scan_inconnu_01.cbz")
     shutil.copy(src, BIBLIO / "_INBOX" / "scan_inconnu_02.cbz")
-    with TestClient(app) as c:
+    with client_admin() as c:
         # 1. ingest manuel : nouvelle série créée, sans IA ; le 2e est mis en file pendant que le 1er tourne
         meta = {"serie": "Série Manuelle", "type": "album", "tome": 1, "titre": "Premier", "annee": 1990,
                 "scenaristes": ["Jean Test"], "genres": ["aventure"]}
@@ -207,7 +213,7 @@ def test_changer_de_bibliotheque(tmp_path, monkeypatch):
     relances = []
     monkeypatch.setattr(reglages, "redemarrer", lambda *a, **k: relances.append(1))
     avant = FICHIER_CONFIG.read_text(encoding="utf-8")
-    with TestClient(app) as c:
+    with client_admin() as c:
         attendre(c)
         assert c.get("/api/settings").json()["library"] == str(BIBLIO)
         chk = lambda p: c.post("/api/settings/library/check", json={"path": str(p)}).json()
@@ -237,7 +243,7 @@ def test_changer_de_bibliotheque(tmp_path, monkeypatch):
 
 def test_arreter_de_lire():
     """« Arrêter de lire » retire la série des en-cours sans perdre la progression ; relire l'y remet."""
-    with TestClient(app) as c:
+    with client_admin() as c:
         attendre(c)
         s = next(s for s in c.get("/api/series").json() if s["name"] == "Blast")
         b = c.get(f"/api/series/{s['id']}").json()["books"][0]

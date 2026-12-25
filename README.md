@@ -150,12 +150,12 @@ py -3.12 -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 copy config.example.json config.json      # mot de passe FTP, ports
 cd web; npm install; npm run build; cd ..
-scripts\"Démarrer NineReader.cmd"
+scripts\NineReader.cmd                     # icône dans la zone de notification
 ```
 
 Ouvre ensuite http://localhost:8420, puis choisis le dossier de ta bibliothèque dans **Gestion → Réglages**.
 
-Pour un démarrage automatique, place un raccourci vers `scripts\Démarrer NineReader.cmd` (ou `.venv\Scripts\pythonw.exe -m server`, dossier de travail = le projet) dans le dossier Démarrage de Windows.
+NineReader s'installe dans la **zone de notification** : l'icône démarre le serveur, le relance s'il s'arrête, et son menu permet de l'ouvrir, de le redémarrer ou de l'arrêter, de stopper le module d'amélioration et de consulter les journaux. Coche **Lancer avec Windows** dans ce menu pour un démarrage automatique.
 
 Pour un accès depuis la tablette, ouvre le pare-feu (PowerShell administrateur) :
 

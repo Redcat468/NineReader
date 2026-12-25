@@ -16,13 +16,14 @@ from __future__ import annotations
 
 import io
 import threading
+import os
 from pathlib import Path
 
 import numpy as np
 import torch
 from PIL import Image
 
-DOSSIER_MODELES = Path(__file__).resolve().parent / "models"
+DOSSIER_MODELES = Path(os.environ.get("NINEREADER_MODULE_DIR") or Path(__file__).resolve().parent) / "models"
 MODELES = {
     "janai": "2x_IllustrationJaNai_V3detail_FDAT_M_unshuffle_40k_fp16.safetensors",
     "esrgan": "realesr-animevideov3.pth",

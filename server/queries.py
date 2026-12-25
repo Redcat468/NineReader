@@ -46,8 +46,17 @@ def cle_tri_livre(b: dict):
     return (ORDRE_KIND.get(b["kind"], 9), b["number"] if b["number"] is not None else 1e9, b["filename"].lower())
 
 
-def _progressions(c) -> dict:
-    return {r["book_uuid"]: dict(r) for r in c.execute("SELECT * FROM progress")}
+def _progressions(c, uid: int | None) -> dict:
+    if uid is None:
+        return {}
+    return {r["book_uuid"]: dict(r) for r in c.execute("SELECT * FROM user_progress WHERE user_id = ?", (uid,))}
+
+
+def _arrets(c, uid: int | None) -> dict:
+    if uid is None:
+        return {}
+    return {r["series_uuid"]: r["stopped"] for r in c.execute(
+        "SELECT series_uuid, stopped FROM user_series WHERE user_id = ? AND stopped IS NOT NULL", (uid,))}
 
 
 def _liste(valeurs) -> list[str]:
@@ -65,12 +74,12 @@ def est_lu(b: dict) -> bool:
     return bool(p) and (p["finished"] or p["page"] >= b["pages"] - 1)
 
 
-def _livres(c, where: str = "status = 'active'", params=()) -> list[dict]:
-    prog = _progressions(c)
+def _livres(c, uid: int | None, where: str = "status = 'active'", params=()) -> list[dict]:
+    prog = _progressions(c, uid)
     return [_livre(r, prog) for r in c.execute(f"SELECT * FROM books WHERE {where}", params)]
 
 
-def _resume_series(s, bs: list[dict]) -> dict:
+def _resume_series(s, bs: list[dict], arret: float | None = None) -> dict:
     bs.sort(key=cle_tri_livre)
     vitrine = next((b for b in bs if b["kind"] == "tome" and b["number"] == 1), bs[0])
     annees = [b["year"] for b in bs if b["year"]]
@@ -89,47 +98,49 @@ def _resume_series(s, bs: list[dict]) -> dict:
         "pages": sum(b["pages"] or 0 for b in bs),
         "size": sum(b["size"] or 0 for b in bs),
         "rev": s["rev"],
-        "stopped": s["stopped"],
+        "stopped": arret,
         # série avec un album entamé, lu plus récemment que le dernier « arrêter de lire »
         "in_progress": any(b["progress"] and not est_lu(b) and b["progress"]["page"] > 0
-                           and (b["progress"]["updated"] or 0) > (s["stopped"] or 0) for b in bs),
+                           and (b["progress"]["updated"] or 0) > (arret or 0) for b in bs),
     }
 
 
-def toutes_les_series() -> list[dict]:
+def toutes_les_series(uid: int | None = None) -> list[dict]:
     c = db.lire()
     try:
-        livres = _livres(c)
+        livres = _livres(c, uid)
         series = {r["uuid"]: r for r in c.execute("SELECT * FROM series")}
+        arrets = _arrets(c, uid)
     finally:
         c.close()
     groupes: dict[str, list[dict]] = {}
     for b in livres:
         groupes.setdefault(b["series_uuid"], []).append(b)
-    out = [_resume_series(series[su], bs) for su, bs in groupes.items() if su in series]
+    out = [_resume_series(series[su], bs, arrets.get(su)) for su, bs in groupes.items() if su in series]
     out.sort(key=lambda s: cle_tri(s["name"]))
     return out
 
 
-def serie(su: str) -> dict | None:
+def serie(su: str, uid: int | None = None) -> dict | None:
     c = db.lire()
     try:
         s = c.execute("SELECT * FROM series WHERE uuid = ?", (su,)).fetchone()
-        livres = _livres(c, "status = 'active' AND series_uuid = ?", (su,))
+        livres = _livres(c, uid, "status = 'active' AND series_uuid = ?", (su,))
+        arret = _arrets(c, uid).get(su)
     finally:
         c.close()
     if not s or not livres:
         return None
-    r = _resume_series(s, livres)
+    r = _resume_series(s, livres, arret)
     r["books"] = sorted(livres, key=cle_tri_livre)
     return r
 
 
-def ajouts_recents(jours: int = 14, n: int = 60) -> list[dict]:
+def ajouts_recents(jours: int = 14, n: int = 60, uid: int | None = None) -> list[dict]:
     """Albums entrés dans la bibliothèque ces derniers jours (liste « ingérés » de l'inbox)."""
     c = db.lire()
     try:
-        livres = _livres(c, "status = 'active' AND added > ?", (time.time() - jours * 86400,))
+        livres = _livres(c, uid, "status = 'active' AND added > ?", (time.time() - jours * 86400,))
         livres = _avec_series(c, livres)
     finally:
         c.close()
@@ -137,16 +148,16 @@ def ajouts_recents(jours: int = 14, n: int = 60) -> list[dict]:
     return livres[:n]
 
 
-def livre(u: str) -> dict | None:
+def livre(u: str, uid: int | None = None) -> dict | None:
     c = db.lire()
     try:
-        prog = _progressions(c)
+        prog = _progressions(c, uid)
         r = c.execute("SELECT * FROM books WHERE uuid = ?", (u,)).fetchone()
         if not r:
             return None
         b = _livre(r, prog)
         s = c.execute("SELECT name FROM series WHERE uuid = ?", (b["series_uuid"],)).fetchone()
-        voisins = _livres(c, "status = 'active' AND series_uuid = ?", (b["series_uuid"],))
+        voisins = _livres(c, uid, "status = 'active' AND series_uuid = ?", (b["series_uuid"],))
     finally:
         c.close()
     b["series"] = s["name"] if s else ""
@@ -165,14 +176,14 @@ def _avec_series(c, livres: list[dict]) -> list[dict]:
     return livres
 
 
-def accueil() -> dict:
+def accueil(uid: int | None = None) -> dict:
     c = db.lire()
     try:
-        prog = _progressions(c)
+        prog = _progressions(c, uid)
         recents = [_livre(r, prog) for r in c.execute(
             "SELECT * FROM books WHERE status = 'active' ORDER BY added DESC LIMIT 24")]
         en_cours = []
-        arretees = {r["uuid"]: r["stopped"] for r in c.execute("SELECT uuid, stopped FROM series WHERE stopped IS NOT NULL")}
+        arretees = _arrets(c, uid)
         for p in sorted(prog.values(), key=lambda p: -p["updated"]):
             if p["finished"] or p["page"] >= (p["pages"] or 1) - 1:
                 continue
@@ -193,16 +204,16 @@ def accueil() -> dict:
             "stats": {"books": st["n"], "series": st["s"], "pages": st["p"], "bytes": st["o"]}}
 
 
-def recherche(q: str) -> dict:
+def recherche(q: str, uid: int | None = None) -> dict:
     q = q.strip().lower()
     if not q:
         return {"series": [], "books": []}
-    series = [s for s in toutes_les_series()
+    series = [s for s in toutes_les_series(uid)
               if q in s["name"].lower() or any(q in a.lower() for a in s["writers"] + s["artists"])][:8]
     m = f"%{q}%"
     c = db.lire()
     try:
-        livres = _avec_series(c, _livres(c, "status = 'active' AND (lower(title) LIKE ? OR lower(writer) LIKE ? "
+        livres = _avec_series(c, _livres(c, uid, "status = 'active' AND (lower(title) LIKE ? OR lower(writer) LIKE ? "
                                             "OR lower(penciller) LIKE ? OR lower(path) LIKE ?) LIMIT 12", (m,) * 4))
     finally:
         c.close()
@@ -222,7 +233,7 @@ def noms_series() -> list[str]:
 def corbeille() -> list[dict]:
     c = db.lire()
     try:
-        return _avec_series(c, _livres(c, "status IN ('trash', 'missing') ORDER BY trashed_at DESC"))
+        return _avec_series(c, _livres(c, None, "status IN ('trash', 'missing') ORDER BY trashed_at DESC"))
     finally:
         c.close()
 
@@ -235,8 +246,8 @@ def historique(n: int = 200) -> list[dict]:
         c.close()
 
 
-# --------------------------------------------------------------------------- progression
-def enregistrer_progression(u: str, page: int, finished: bool | None = None, updated: float | None = None,
+# --------------------------------------------------------------------------- progression (par utilisateur)
+def enregistrer_progression(uid: int, u: str, page: int, finished: bool | None = None, updated: float | None = None,
                             device: str = "web") -> dict | None:
     """Fusion « la lecture la plus récente gagne ». Retourne l'état retenu."""
     with db.transaction() as c:
@@ -244,48 +255,51 @@ def enregistrer_progression(u: str, page: int, finished: bool | None = None, upd
         if not b:
             return None
         updated = updated or time.time()
-        actuel = c.execute("SELECT * FROM progress WHERE book_uuid = ?", (u,)).fetchone()
+        actuel = c.execute("SELECT * FROM user_progress WHERE user_id = ? AND book_uuid = ?", (uid, u)).fetchone()
         if actuel and actuel["updated"] >= updated:
             return dict(actuel)
         fini = bool(finished) if finished is not None else page >= (b["pages"] or 1) - 1
         rev = db.nouvelle_rev(c)
-        c.execute("INSERT OR REPLACE INTO progress (book_uuid, page, pages, finished, updated, device, rev) "
-                  "VALUES (?, ?, ?, ?, ?, ?, ?)", (u, max(0, page), b["pages"], int(fini), updated, device, rev))
-        return dict(c.execute("SELECT * FROM progress WHERE book_uuid = ?", (u,)).fetchone())
+        c.execute("INSERT OR REPLACE INTO user_progress (user_id, book_uuid, page, pages, finished, updated, device, rev) "
+                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (uid, u, max(0, page), b["pages"], int(fini), updated, device, rev))
+        return dict(c.execute("SELECT * FROM user_progress WHERE user_id = ? AND book_uuid = ?", (uid, u)).fetchone())
 
 
-def effacer_progression(u: str, device: str = "web") -> None:
+def effacer_progression(uid: int, u: str, device: str = "web") -> None:
     # on garde une ligne « page 0, non lu » datée : la remise à zéro se propage aussi aux appareils
     with db.transaction() as c:
         b = c.execute("SELECT pages FROM books WHERE uuid = ?", (u,)).fetchone()
         if b:
-            c.execute("INSERT OR REPLACE INTO progress (book_uuid, page, pages, finished, updated, device, rev) "
-                      "VALUES (?, 0, ?, 0, ?, ?, ?)", (u, b["pages"], time.time(), device, db.nouvelle_rev(c)))
+            c.execute("INSERT OR REPLACE INTO user_progress (user_id, book_uuid, page, pages, finished, updated, device, rev) "
+                      "VALUES (?, ?, 0, ?, 0, ?, ?, ?)", (uid, u, b["pages"], time.time(), device, db.nouvelle_rev(c)))
 
 
-def arreter_lecture(su: str, quand: float | None = None, nom_appareil: str = "") -> dict | None:
-    """« Arrêter de lire » : la série quitte les en-cours (la progression est conservée).
+def arreter_lecture(uid: int, su: str, quand: float | None = None, nom_appareil: str = "") -> dict | None:
+    """« Arrêter de lire » : la série quitte les en-cours de cet utilisateur (la progression est conservée).
     Elle y revient d'elle-même dès qu'un de ses albums est relu après cette date."""
     with db.transaction() as c:
-        s = c.execute("SELECT name, stopped FROM series WHERE uuid = ?", (su,)).fetchone()
+        s = c.execute("SELECT name FROM series WHERE uuid = ?", (su,)).fetchone()
         if not s:
             return None
         quand = quand or time.time()
-        if (s["stopped"] or 0) >= quand:      # synchro hors ligne : la date la plus récente gagne
-            return {"stopped": s["stopped"]}
-        c.execute("UPDATE series SET stopped = ?, rev = ? WHERE uuid = ?", (quand, db.nouvelle_rev(c), su))
+        r = c.execute("SELECT stopped FROM user_series WHERE user_id = ? AND series_uuid = ?", (uid, su)).fetchone()
+        if r and (r["stopped"] or 0) >= quand:      # synchro hors ligne : la date la plus récente gagne
+            return {"stopped": r["stopped"]}
+        c.execute("INSERT OR REPLACE INTO user_series (user_id, series_uuid, stopped) VALUES (?, ?, ?)", (uid, su, quand))
+        c.execute("UPDATE series SET rev = ? WHERE uuid = ?", (db.nouvelle_rev(c), su))
         db.historique(c, "lecture arrêtée", s["name"] + (f" (depuis {nom_appareil})" if nom_appareil else ""))
     return {"stopped": quand}
 
 
 # --------------------------------------------------------------------------- synchro (app)
-def synchro(depuis: int) -> dict:
+def synchro(depuis: int, uid: int) -> dict:
     c = db.lire()
     try:
         rev = int(c.execute("SELECT value FROM meta WHERE key = 'rev'").fetchone()[0])
-        series = [{"uuid": r["uuid"], "name": r["name"], "summary": r["summary"], "stopped": r["stopped"], "rev": r["rev"]}
-                  for r in c.execute("SELECT * FROM series WHERE rev > ?", (depuis,))]
-        prog = _progressions(c)
+        arrets = _arrets(c, uid)
+        series = [{"uuid": r["uuid"], "name": r["name"], "summary": r["summary"], "stopped": arrets.get(r["uuid"]),
+                   "rev": r["rev"]} for r in c.execute("SELECT * FROM series WHERE rev > ?", (depuis,))]
+        prog = _progressions(c, uid)
         livres = []
         for r in c.execute("SELECT * FROM books WHERE status = 'active' AND rev > ?", (depuis,)):
             b = _livre(r, prog)
@@ -296,7 +310,7 @@ def synchro(depuis: int) -> dict:
         supprimes = [dict(r) for r in c.execute("SELECT uuid, kind FROM tombstones WHERE rev > ?", (depuis,))]
         progression = [{"uuid": r["book_uuid"], "page": r["page"], "pages": r["pages"],
                         "finished": bool(r["finished"]), "updated": r["updated"]}
-                       for r in c.execute("SELECT * FROM progress WHERE rev > ?", (depuis,))]
+                       for r in c.execute("SELECT * FROM user_progress WHERE user_id = ? AND rev > ?", (uid, depuis))]
     finally:
         c.close()
     return {"rev": rev, "since": depuis, "series": series, "books": livres, "deleted": supprimes,
@@ -350,4 +364,5 @@ def revoquer(prefixe: str) -> None:
     with db.transaction() as c:
         for r in c.execute("SELECT name FROM devices WHERE substr(token, 1, 8) = ?", (prefixe,)).fetchall():
             db.historique(c, "appareil révoqué", r["name"] or prefixe)
+        c.execute("DELETE FROM sessions WHERE substr(device_token, 1, 8) = ?", (prefixe,))
         c.execute("DELETE FROM devices WHERE substr(token, 1, 8) = ?", (prefixe,))

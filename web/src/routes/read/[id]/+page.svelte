@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { X, Maximize, Minimize, ChevronLeft, ChevronRight, MoveHorizontal, MoveVertical, ArrowLeftRight, ImageUp } from '@lucide/svelte';
+	import { X, Maximize, Minimize, ChevronLeft, ChevronRight, MoveHorizontal, MoveVertical, ArrowLeftRight, ImageUp, Sparkles } from '@lucide/svelte';
 	import { toasts } from '$lib/toast.svelte';
 	import { fade } from 'svelte/transition';
 	import Cover from '$lib/Cover.svelte';
@@ -13,6 +13,9 @@
 	let ui = $state(true);
 	let ajustement = $state<'ecran' | 'largeur'>((typeof localStorage !== 'undefined' && (localStorage.getItem('cb-fit') as 'ecran' | 'largeur')) || 'ecran');
 	let rtl = $state(false);
+	// album amélioré : on peut revenir à la version d'origine (mémorisé pour tous les albums)
+	let original = $state(typeof localStorage !== 'undefined' && localStorage.getItem('cb-original') === '1');
+	const versionOrigine = $derived(!!b.enhanced && original);
 	let plein = $state(false);
 	let charge = $state(false);
 	let suivant = $state<Book | null>(null);
@@ -52,7 +55,8 @@
 	let generation = 0;
 	$effect(() => {
 		if (n >= b.pages) return;
-		const url = pageUrl(b.id, n);
+		const orig = versionOrigine;
+		const url = pageUrl(b.id, n, orig);
 		const g = ++generation;
 		charge = false;
 		const minuteurLent = setTimeout(() => g === generation && (lent = true), 250);
@@ -65,7 +69,7 @@
 			zone?.scrollTo({ top: 0 });
 		});
 		// voisines : les 3 suivantes et la précédente
-		for (const i of [n + 1, n + 2, n + 3, n - 1]) if (i >= 0 && i < b.pages) preparer(pageUrl(b.id, i));
+		for (const i of [n + 1, n + 2, n + 3, n - 1]) if (i >= 0 && i < b.pages) preparer(pageUrl(b.id, i, orig));
 		return () => clearTimeout(minuteurLent);
 	});
 
@@ -114,6 +118,7 @@
 		} else if (e.key === 'Home') aller(0);
 		else if (e.key === 'End') aller(b.pages - 1);
 		else if (e.key === 'f' || e.key === 'F') pleinEcran();
+		else if ((e.key === 'a' || e.key === 'A') && b.enhanced) basculerAmelioration();
 		else if (e.key === 'Escape' && !document.fullscreenElement) quitter();
 		else return;
 		reveiller();
@@ -146,6 +151,12 @@
 	async function pleinEcran() {
 		if (document.fullscreenElement) await document.exitFullscreen();
 		else await document.documentElement.requestFullscreen();
+	}
+
+	function basculerAmelioration() {
+		original = !original;
+		localStorage.setItem('cb-original', original ? '1' : '0');
+		toasts.push(original ? 'Version d\'origine' : 'Version améliorée');
 	}
 
 	function changerAjustement() {
@@ -219,6 +230,11 @@
 				</div>
 				<button class="btn-icon" title="Utiliser cette page comme couverture" aria-label="Définir comme couverture"
 					onclick={async () => { await send(`/api/books/${b.id}/cover`, 'POST', { page: n }); toasts.push('Couverture mise à jour'); }}><ImageUp size={17} /></button>
+				{#if b.enhanced}
+					<button class="btn-icon {versionOrigine ? '' : '!bg-gold !text-ink'}" onclick={basculerAmelioration}
+						title={versionOrigine ? 'Afficher la version améliorée (A)' : "Afficher la version d'origine (A)"}
+						aria-label="Activer ou désactiver l'amélioration" aria-pressed={!versionOrigine}><Sparkles size={17} /></button>
+				{/if}
 				<button class="btn-icon {rtl ? '!bg-gold !text-ink' : ''}" onclick={() => (rtl = !rtl)} title="Sens de lecture (manga)" aria-label="Inverser le sens de lecture"><ArrowLeftRight size={17} /></button>
 				<button class="btn-icon" onclick={changerAjustement} title={ajustement === 'ecran' ? 'Ajuster à la largeur' : "Ajuster à l'écran"} aria-label="Changer l'ajustement">
 					{#if ajustement === 'ecran'}<MoveHorizontal size={17} />{:else}<MoveVertical size={17} />{/if}

@@ -29,7 +29,7 @@ class FSMasque(AbstractedFS):
 
 def demarrer() -> FTPServer | None:
     c = CFG.get("ftp", {})
-    if not c.get("actif", True):
+    if not c.get("actif", False):   # désactivé par défaut (lecture FTP héritée, pour Comic Drive)
         return None
     journal = logging.getLogger("pyftpdlib")
     journal.setLevel(logging.INFO)

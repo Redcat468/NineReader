@@ -24,14 +24,15 @@ import urllib.request
 from pathlib import Path
 
 from . import db, jobs, media
-from .config import BASE, BIBLIO, CFG, DATA
+from .config import BASE, BIBLIO, CFG, DATA, MODULE_DONNEES
 
 log = logging.getLogger("ninereader")
 
 MODULE = BASE / "enhance"
-VENV = MODULE / ".venv"
+VENV = MODULE_DONNEES / ".venv"
 PYTHONW = VENV / "Scripts" / "pythonw.exe"
-MARQUEUR = MODULE / ".installed"
+MARQUEUR = MODULE_DONNEES / ".installed"
+ENV_MODULE = {**os.environ, "NINEREADER_MODULE_DIR": str(MODULE_DONNEES)}
 PORT = int(CFG.get("amelioration_port", 8421))
 URL = f"http://127.0.0.1:{PORT}"
 APERCUS = DATA / "amelioration"
@@ -137,7 +138,7 @@ def _taille_module() -> int:
         _taille_cache["calcul"] = 1
 
         def calcul():
-            _taille_cache["v"] = _taille_dossier(VENV) + _taille_dossier(MODULE / "models")
+            _taille_cache["v"] = _taille_dossier(VENV) + _taille_dossier(MODULE_DONNEES / "models")
             _taille_cache.pop("calcul", None)
         threading.Thread(target=calcul, daemon=True, name="taille-module").start()
     return _taille_cache.get("v", 0)
@@ -171,7 +172,7 @@ def installer() -> None:
 
     def travail():
         try:
-            p = subprocess.Popen([_python_de_base(), str(MODULE / "install.py")], cwd=MODULE,
+            p = subprocess.Popen([_python_de_base(), str(MODULE / "install.py")], cwd=MODULE, env=ENV_MODULE,
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             for ligne in p.stdout:
@@ -205,7 +206,7 @@ def desinstaller() -> None:
         raise ModuleIndisponible("Le module est occupé")
     arreter()
     MARQUEUR.unlink(missing_ok=True)
-    for d in (VENV, MODULE / "models"):
+    for d in (VENV, MODULE_DONNEES / "models"):
         shutil.rmtree(d, ignore_errors=True)
     _taille_cache.clear()
     with db.transaction() as c:
@@ -246,7 +247,7 @@ def demarrer() -> dict:
             raise ModuleIndisponible("Le module ne répond pas (voir enhance/service.log)")
         log.info("démarrage du module d'amélioration")
         t0 = time.time()
-        subprocess.Popen([str(PYTHONW), str(MODULE / "service.py"), "--port", str(PORT)], cwd=MODULE,
+        subprocess.Popen([str(PYTHONW), str(MODULE / "service.py"), "--port", str(PORT)], cwd=MODULE, env=ENV_MODULE,
                          creationflags=getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0),
                          close_fds=True)
         limite = time.time() + 90
