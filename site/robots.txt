@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://redcat468.github.io/NineReader/sitemap.xml

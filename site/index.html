@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NineReader : le 9e art, chez toi</title>
+<meta name="description" content="NineReader est une bibliothèque de BD auto-hébergée, libre et gratuite : un serveur Windows qui range tes albums et une application Android pour les lire sur tablette, en ligne ou hors ligne. Rien ne sort de chez toi.">
+<meta name="theme-color" content="#0a0a0d">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://redcat468.github.io/NineReader/">
+<link rel="alternate" hreflang="fr" href="https://redcat468.github.io/NineReader/">
+<link rel="alternate" hreflang="en" href="https://redcat468.github.io/NineReader/en/">
+<link rel="alternate" hreflang="x-default" href="https://redcat468.github.io/NineReader/">
+<link rel="icon" href="favicon.png" sizes="64x64" type="image/png">
+<link rel="icon" href="img/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NineReader">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="NineReader : le 9e art, chez toi">
+<meta property="og:description" content="Ta bibliothèque de BD sur ton PC, tes lectures sur ta tablette. Libre, gratuit, sans compte ni télémétrie.">
+<meta property="og:url" content="https://redcat468.github.io/NineReader/">
+<meta property="og:image" content="https://redcat468.github.io/NineReader/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NineReader : l'interface web et le lecteur sur tablette">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NineReader : le 9e art, chez toi">
+<meta name="twitter:description" content="Ta bibliothèque de BD sur ton PC, tes lectures sur ta tablette. Libre, gratuit, sans compte ni télémétrie.">
+<meta name="twitter:image" content="https://redcat468.github.io/NineReader/img/og.jpg">
+<link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="NineReader, accueil">
+      <img src="img/mark-96.webp" width="34" height="34" alt="">
+      <span>Nine<span>Reader</span></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#philosophie">Philosophie</a>
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#amelioration">Amélioration</a>
+      <a href="#installer">Installer</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <a class="lang" href="en/" hreflang="en" lang="en" aria-label="English version">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>EN
+      </a>
+      <a class="btn btn-gold" href="https://github.com/Redcat468/NineReader/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg><span>Télécharger</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="contenu">
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="hero-copy">
+      <h1 id="hero-title"><span class="line">Le 9<sup>e</sup> art,</span><span class="line">chez toi.</span></h1>
+      <p class="hero-lede">NineReader range ta bibliothèque de BD sur ton PC et te la fait lire sur ta tablette, à la maison comme en vacances. Sans compte, sans cloud, sans rien qui sorte de chez toi.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="https://github.com/Redcat468/NineReader/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Télécharger
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Redcat468/NineReader">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>Voir sur GitHub
+        </a>
+      </div>
+      <p class="hero-meta">Libre et gratuit (GPL-3.0). Serveur pour Windows, application pour tablettes Android.</p>
+    </div>
+
+    <div class="stage" role="img" aria-label="La bibliothèque de NineReader dans un navigateur, et une planche ouverte dans le lecteur sur tablette">
+      <div class="beam"></div>
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span>http://mon-pc:8420</span></div>
+        <img src="img/web-bibliotheque-1600.webp" srcset="img/web-bibliotheque-960.webp 960w, img/web-bibliotheque-1600.webp 1600w" sizes="(max-width: 960px) 92vw, 52vw" width="1600" height="1000" alt="" fetchpriority="high">
+      </div>
+      <div class="tablet">
+        <img src="img/android-lecteur-440.webp" srcset="img/android-lecteur-440.webp 440w, img/android-lecteur-720.webp 720w" sizes="(max-width: 960px) 36vw, 20vw" width="720" height="1079" alt="">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section philo" id="philosophie" aria-labelledby="philo-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="philo-title">Ta bibliothèque reste à la maison.</h2>
+      <p>NineReader repose sur quelques principes simples. Ils expliquent ce qu'il fait, et surtout ce qu'il ne fera jamais.</p>
+    </div>
+    <ul class="principles">
+      <li class="reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+        <div>
+          <h3>Un serveur chez toi, pour ton réseau local</h3>
+          <p>Rien ne sort de la maison : aucun compte en ligne, aucune télémétrie. Le serveur tourne sur ton PC et n'est pas conçu pour être exposé sur Internet.</p>
+        </div>
+      </li>
+      <li class="reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v3h3M4 13a8 8 0 0 0 14.6 4.5M20 20v-3h-3"/></svg>
+        <div>
+          <h3>La tablette se synchronise à la maison</h3>
+          <p>Quand tu ouvres l'app sur ton Wi-Fi, elle récupère les nouveautés, envoie ta progression et télécharge les albums choisis. Ailleurs, tu lis ce qui est sur la tablette ; la progression repart au retour.</p>
+        </div>
+      </li>
+      <li class="reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m9 13.5 2 2 4-4"/></svg>
+        <div>
+          <h3>L'app s'occupe des fichiers</h3>
+          <p>Chaque album reçoit un identifiant stable, inscrit dans l'archive. Le serveur range, renomme, met à la corbeille et garde les originaux : tu ne touches plus aux dossiers à la main.</p>
+        </div>
+      </li>
+      <li class="reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        <div>
+          <h3>Deux façons de faire entrer un album</h3>
+          <p>À la main, en indiquant série, tome et titre. Ou automatiquement avec Claude Code, un module facultatif qui utilise ton propre abonnement Claude pour identifier l'album et retrouver ses informations.</p>
+        </div>
+      </li>
+      <li class="reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z"/><path d="M9 12h6M12 9v6" transform="rotate(45 12 12)"/></svg>
+        <div>
+          <h3>Pour lire tes propres BD</h3>
+          <p>NineReader ne fournit, ne recherche et ne télécharge aucune œuvre. Il sert à lire tes exemplaires numérisés, dans le cadre de l'exception de copie privée.</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section features" id="fonctionnalites" aria-labelledby="feat-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="feat-title">Une planche pour le PC, une pour la tablette.</h2>
+      <p>Le serveur garde la bibliothèque et l'interface web sert à la fois à lire et à tout administrer. La tablette, elle, est faite pour lire confortablement, en ligne ou hors ligne.</p>
+    </div>
+
+    <div class="device-label reveal"><h3>Dans le navigateur</h3><span>Sur le PC ou n'importe quel ordinateur de la maison</span></div>
+    <div class="planche reveal">
+      <figure class="case p-biblio">
+        <img src="img/web-accueil-1200.webp" srcset="img/web-accueil-720.webp 720w, img/web-accueil-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 800px" width="1200" height="750" loading="lazy" decoding="async" alt="L'accueil web : un album mis à la une avec sa couverture, son résumé et les boutons Lire et Voir la série.">
+        <figcaption><b>L'accueil</b>Un album à la une, ta lecture en cours, les derniers ajouts. La bibliothèque complète est à un clic, avec filtres par genre et tri.</figcaption>
+      </figure>
+      <figure class="case p-serie">
+        <img src="img/web-serie-720.webp" srcset="img/web-serie-720.webp 720w, img/web-serie-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 400px" width="1200" height="750" loading="lazy" decoding="async" alt="La fiche d'une série avec sa couverture, son résumé, ses auteurs et ses tomes.">
+        <figcaption><b>La série</b>Résumé, auteurs, tomes dans l'ordre.</figcaption>
+      </figure>
+      <figure class="case p-album">
+        <img src="img/web-album-720.webp" srcset="img/web-album-720.webp 720w, img/web-album-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 400px" width="1200" height="750" loading="lazy" decoding="async" alt="La fiche d'un album avec ses métadonnées et une tâche d'amélioration en cours.">
+        <figcaption class="cap-bottom"><b>L'album</b>Toutes ses infos, et les tâches en cours.</figcaption>
+      </figure>
+      <figure class="case p-lecteur">
+        <img src="img/web-lecteur-720.webp" srcset="img/web-lecteur-720.webp 720w, img/web-lecteur-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 600px" width="1200" height="750" loading="lazy" decoding="async" alt="Le lecteur web affichant une planche en plein écran avec une barre de progression.">
+        <figcaption class="cap-bottom"><b>Le lecteur</b>Au clavier, au clic ou au doigt, sans flash entre les pages.</figcaption>
+      </figure>
+      <figure class="case p-inbox">
+        <img src="img/web-inbox-720.webp" srcset="img/web-inbox-720.webp 720w, img/web-inbox-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 600px" width="1200" height="750" loading="lazy" decoding="async" alt="L'inbox : zone de dépôt, fichiers en attente, journal du tri et albums ingérés récemment.">
+        <figcaption class="cap-bottom cap-right"><b>L'inbox</b>Glisse tes fichiers, NineReader les range dans leur série.</figcaption>
+      </figure>
+      <figure class="case p-gestion">
+        <img src="img/web-gestion-1200.webp" srcset="img/web-gestion-720.webp 720w, img/web-gestion-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 1200px" width="1200" height="360" loading="lazy" decoding="async" alt="L'écran Gestion avec ses onglets : tâches, corbeille, originaux, maintenance, appareils, historique, réglages.">
+        <figcaption class="cap-right"><b>La gestion</b>Tâches, corbeille de 30 jours, originaux, appareils, historique, réglages.</figcaption>
+      </figure>
+    </div>
+    <div class="planche-notes">
+      <div class="reveal"><h3>Tous les formats courants</h3><p>CBZ, CBR, CB7 et PDF. Chaque album est converti en CBZ propre, avec ses métadonnées dans un fichier ComicInfo.xml.</p></div>
+      <div class="reveal"><h3>Rien ne se perd</h3><p>Renommer ou déplacer un album ne fait perdre ni sa progression ni ses infos. Toute suppression passe par la corbeille.</p></div>
+      <div class="reveal"><h3>Les cas douteux à part</h3><p>Ce qui n'a pas pu être identifié avec certitude t'attend dans un dossier « à vérifier », l'original de côté.</p></div>
+    </div>
+
+    <div class="device-label reveal"><h3>Sur la tablette</h3><span>Application Android, pensée pour les grands écrans</span></div>
+    <div class="planche reveal">
+      <figure class="case t-lecteur">
+        <img src="img/android-lecteur-440.webp" srcset="img/android-lecteur-440.webp 440w, img/android-lecteur-720.webp 720w" sizes="(max-width: 860px) 50vw, 400px" width="720" height="1079" loading="lazy" decoding="async" alt="Le lecteur Android en portrait : une planche de BD en plein écran.">
+        <figcaption class="cap-bottom"><b>Le lecteur</b>La planche en plein écran, marges rognées, nette jusqu'au zoom ×6.</figcaption>
+      </figure>
+      <figure class="case t-accueil">
+        <img src="img/android-accueil-720.webp" srcset="img/android-accueil-720.webp 720w, img/android-accueil-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 800px" width="1200" height="759" loading="lazy" decoding="async" alt="L'accueil de l'application Android : un album à découvrir, la lecture en cours et les ajouts récents.">
+        <figcaption class="cap-bottom cap-right"><b>L'accueil</b>Reprends ta lecture là où tu l'as laissée.</figcaption>
+      </figure>
+      <figure class="case t-serie">
+        <img src="img/android-serie-720.webp" srcset="img/android-serie-720.webp 720w, img/android-serie-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 400px" width="1200" height="759" loading="lazy" decoding="async" alt="Une série dans l'application Android, avec les boutons Reprendre et Télécharger le reste.">
+        <figcaption class="cap-bottom"><b>La série</b>Télécharge les tomes pour le hors-ligne.</figcaption>
+      </figure>
+      <figure class="case t-album">
+        <img src="img/android-album-720.webp" srcset="img/android-album-720.webp 720w, img/android-album-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 400px" width="1200" height="759" loading="lazy" decoding="async" alt="La fiche d'un album dans l'application Android avec sa progression.">
+        <figcaption class="cap-bottom cap-right"><b>L'album</b>Progression, résumé, auteurs.</figcaption>
+      </figure>
+      <figure class="case t-biblio">
+        <img src="img/android-biblio-720.webp" srcset="img/android-biblio-720.webp 720w, img/android-biblio-1200.webp 1200w" sizes="(max-width: 860px) 100vw, 800px" width="1200" height="759" loading="lazy" decoding="async" alt="La bibliothèque Android avec recherche et filtres : non lus, en cours, lus, sur la tablette.">
+        <figcaption class="cap-bottom cap-right"><b>La bibliothèque</b>Non lus, en cours, lus, ou seulement ce qui est sur la tablette.</figcaption>
+      </figure>
+      <figure class="case t-reglages">
+        <img src="img/android-reglages-640.webp" width="640" height="883" loading="lazy" decoding="async" alt="Les réglages du lecteur : modes Pages, Manga, Vertical et Webtoon, ajustement, navigation, fond et filtre chaud.">
+        <figcaption class="cap-bottom"><b>Les réglages</b>Pages, manga, vertical ou webtoon. Mémorisés par série.</figcaption>
+      </figure>
+    </div>
+    <div class="planche-notes">
+      <div class="reveal"><h3>Hors ligne</h3><p>Les albums téléchargés se lisent sans réseau. La progression se synchronise dès que tu rentres.</p></div>
+      <div class="reveal"><h3>Un affichage soigné</h3><p>La zone zoomée est relue à pleine résolution, les moirés sont atténués sur les trames, les doubles pages sont gérées.</p></div>
+      <div class="reveal"><h3>Pour le soir</h3><p>Fond noir, gris ou blanc, rotation, zones de navigation, filtre chaud pour lire au lit.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section profiles" id="profils" aria-labelledby="profiles-title">
+  <div class="wrap">
+    <div>
+      <div class="section-head reveal">
+        <h2 id="profiles-title">Une bibliothèque, toute la famille.</h2>
+        <p>Chacun choisit son profil et entre son code. Les lectures des uns ne se mélangent pas à celles des autres.</p>
+      </div>
+      <ul class="checks reveal">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Une progression de lecture séparée pour chaque profil, sur le web comme sur la tablette.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Un code PIN de 4 à 8 chiffres par profil, protégé contre les essais en série.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Deux rôles : l'administrateur gère la bibliothèque, les lecteurs parcourent, lisent et téléchargent.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Sur une même tablette, les profils partagent les albums téléchargés et chacun garde sa page.</span></li>
+      </ul>
+    </div>
+    <div class="login-demo reveal" role="img" aria-label="Illustration de l'écran de connexion : choix d'un profil parmi trois, puis saisie du code PIN.">
+      <p class="who">Qui lit ce soir ?</p>
+      <div class="avatars">
+        <div class="avatar on"><i style="background:#e8b04b">A</i>Alex</div>
+        <div class="avatar"><i style="background:#7fb6ff">S</i>Sam</div>
+        <div class="avatar"><i style="background:#f08fb0">L</i>Lou</div>
+      </div>
+      <div class="pin-dots"><i class="f"></i><i class="f"></i><i></i><i></i></div>
+      <div class="pinpad"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span></span><span>0</span><span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section enhance" id="amelioration" aria-labelledby="enh-title">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="ba" data-ba>
+        <img class="ba-after" src="img/apres-800.webp" width="800" height="684" loading="lazy" decoding="async" alt="Le même détail de planche après amélioration : trait net, aplats propres.">
+        <img class="ba-before" src="img/avant-800.webp" width="800" height="684" loading="lazy" decoding="async" alt="Détail d'une planche scannée en basse définition : trait flou et pixellisé.">
+        <span class="ba-tag l">Scan d'origine</span>
+        <span class="ba-tag r">Amélioré</span>
+        <div class="ba-handle" role="slider" tabindex="0" aria-label="Comparer avant et après" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-label="{n} % du scan d'origine visible">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg></span>
+        </div>
+      </div>
+      <p class="ba-caption">Fais glisser la ligne (ou utilise les flèches du clavier) pour comparer. Détail d'une planche, agrandie par le module.</p>
+    </div>
+    <div class="enhance-side">
+      <div class="section-head reveal">
+        <h2 id="enh-title">Redonne du net aux vieux scans.</h2>
+        <p>Un module facultatif agrandit les planches en basse définition grâce à l'IA, directement sur ta carte graphique NVIDIA. Tu choisis la force sur quelques planches de test avant de traiter l'album entier.</p>
+      </div>
+      <ul class="checks reveal">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Tout se passe sur ton PC, rien n'est envoyé ailleurs.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>L'original est gardé : un clic suffit pour revenir en arrière.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Environ 2 à 3 secondes par planche sur une RTX 4060, avec le temps restant affiché.</span></li>
+      </ul>
+      <figure class="shot reveal">
+        <img src="img/web-amelioration-720.webp" srcset="img/web-amelioration-720.webp 720w, img/web-amelioration-1200.webp 1200w" sizes="(max-width: 960px) 100vw, 480px" width="1200" height="750" loading="lazy" decoding="async" alt="La fenêtre d'amélioration : une planche de test, un curseur de force et l'estimation du temps pour l'album.">
+      </figure>
+      <p class="shot-cap reveal">Le panneau de test : planches d'essai, curseur de force, durée estimée.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section install" id="installer" aria-labelledby="install-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="install-title">Installé en trois étapes.</h2>
+      <p>Pas de ligne de commande, pas de droits administrateur : l'installeur et l'assistant de premier lancement s'occupent de tout.</p>
+    </div>
+    <ol class="steps">
+      <li class="reveal">
+        <h3>Télécharge l'installeur</h3>
+        <p>Récupère NineReader-Setup pour Windows sur la page des versions, puis lance-le.</p>
+        <a class="btn btn-gold" href="https://github.com/Redcat468/NineReader/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Télécharger
+        </a>
+      </li>
+      <li class="reveal">
+        <h3>Laisse-toi guider</h3>
+        <p>Au premier lancement, un assistant s'ouvre sur le PC :</p>
+        <ul>
+          <li>le dossier de ta bibliothèque ;</li>
+          <li>ton profil administrateur et son code ;</li>
+          <li>la vérification du matériel (carte graphique, espace disque) ;</li>
+          <li>le module Claude Code, si tu le souhaites ;</li>
+          <li>l'appairage des tablettes.</li>
+        </ul>
+      </li>
+      <li class="reveal">
+        <h3>Installe l'app sur la tablette</h3>
+        <p>Depuis le Play Store, ou en APK grâce au QR code affiché par ton serveur. Entre le code d'appairage, choisis ton profil : c'est prêt.</p>
+      </li>
+    </ol>
+    <p class="install-note reveal">L'installeur n'est pas encore signé : Windows SmartScreen peut afficher un avertissement au premier lancement. Choisis « Informations complémentaires » puis « Exécuter quand même ».</p>
+  </div>
+</section>
+
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="faq-title">Questions fréquentes</h2>
+      <p>Une autre question ? Pose-la sur <a href="https://github.com/Redcat468/NineReader/issues">GitHub</a>.</p>
+    </div>
+    <div class="faq-list reveal">
+      <details>
+        <summary>C'est gratuit ?</summary>
+        <div class="a"><p>Oui, entièrement. NineReader est un logiciel libre sous licence GPL-3.0 : pas d'abonnement, pas de publicité, pas de version payante. Le code est sur GitHub.</p></div>
+      </details>
+      <details>
+        <summary>Faut-il une connexion Internet ?</summary>
+        <div class="a"><p>Non pour lire : le serveur et la tablette se parlent sur ton réseau local, et les albums téléchargés se lisent même sans réseau. Internet ne sert qu'à installer NineReader, à télécharger le module d'amélioration et, si tu l'actives, à l'identification par Claude Code.</p></div>
+      </details>
+      <details>
+        <summary>Quels formats sont pris en charge ?</summary>
+        <div class="a"><p>CBZ, CBR, CB7 et PDF, ainsi que les archives ZIP, RAR, 7Z et les dossiers d'images. Tout est converti en CBZ à l'entrée dans la bibliothèque ; l'original est conservé.</p></div>
+      </details>
+      <details>
+        <summary>Ai-je besoin de Claude ?</summary>
+        <div class="a"><p>Non. L'ajout manuel est toujours disponible : tu indiques série, tome et titre. Le module Claude Code est un complément facultatif qui identifie les albums automatiquement en utilisant ton propre abonnement Claude. NineReader ne voit ni ne stocke jamais tes identifiants.</p></div>
+      </details>
+      <details>
+        <summary>Faut-il une carte graphique NVIDIA ?</summary>
+        <div class="a"><p>Seulement pour le module d'amélioration des scans, qui demande une carte NVIDIA avec au moins 4 Go de mémoire vidéo. Tout le reste fonctionne sur n'importe quel PC Windows.</p></div>
+      </details>
+      <details>
+        <summary>Où sont stockées mes données ?</summary>
+        <div class="a"><p>Chez toi, uniquement. Tes albums restent dans le dossier que tu as choisi, la base de données et les réglages sur ton PC, les albums téléchargés et ta progression sur ta tablette. Aucun serveur extérieur n'est impliqué.</p></div>
+      </details>
+      <details>
+        <summary>Et sur iPad ?</summary>
+        <div class="a"><p>L'application existe pour l'instant uniquement sur Android. Depuis n'importe quel appareil, y compris un iPad, tu peux lire dans le navigateur grâce à l'interface web du serveur.</p></div>
+      </details>
+      <details>
+        <summary>Le serveur fonctionne-t-il sur Mac ou Linux ?</summary>
+        <div class="a"><p>L'installeur est prévu pour Windows. Le code reste portable et peut être lancé à la main sur d'autres systèmes, mais seule la version Windows est empaquetée et testée.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band" aria-labelledby="cta-title">
+  <div class="beam-h" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="cta-card reveal">
+      <img src="img/mark-96.webp" width="72" height="72" alt="">
+      <h2 id="cta-title">Ta bibliothèque t'attend.</h2>
+      <p>Installe le serveur sur ton PC, l'app sur ta tablette, et retrouve tes albums partout dans la maison.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="https://github.com/Redcat468/NineReader/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>Télécharger
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Redcat468/NineReader">Voir sur GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <a class="brand" href="./"><img src="img/mark-96.webp" width="34" height="34" alt=""><span>Nine<span>Reader</span></span></a>
+      <p>Logiciel libre sous licence GPL-3.0.</p>
+      <div class="footer-links">
+        <a href="https://github.com/Redcat468/NineReader">GitHub</a>
+        <a href="https://github.com/Redcat468/NineReader/releases/latest">Versions</a>
+        <a href="privacy.html">Confidentialité</a>
+        <a href="en/" hreflang="en" lang="en">English</a>
+      </div>
+    </div>
+    <div class="legal">
+      <p>NineReader ne fournit, ne recherche et ne télécharge aucune œuvre. Il est destiné à la lecture de tes propres exemplaires numérisés, dans le cadre de l'exception de copie privée.</p>
+      <p>Les couvertures et planches visibles dans les captures appartiennent à leurs auteurs et éditeurs respectifs ; elles sont montrées à titre d'illustration.</p>
+      <p>Polices Bricolage Grotesque et Inter sous licence SIL Open Font License 1.1 (<a href="fonts/OFL-BricolageGrotesque.txt">Bricolage</a>, <a href="fonts/OFL-Inter.txt">Inter</a>). Ce site n'utilise ni cookie, ni traceur, ni ressource externe.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/site.js" defer></script>
+</body>
+</html>
