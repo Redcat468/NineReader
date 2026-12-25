@@ -3,7 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { scale } from 'svelte/transition';
 
-	let { children, label = 'Actions' }: { children: Snippet; label?: string } = $props();
+	let { children, label = 'Actions', declencheur, classe = 'btn-ghost !px-3' }: { children: Snippet; label?: string; declencheur?: Snippet; classe?: string } = $props();
 	let open = $state(false);
 	let bouton: HTMLButtonElement;
 	let pos = $state({ top: 0, right: 0, haut: false });
@@ -30,8 +30,8 @@
 
 <svelte:window onclick={() => (open = false)} onkeydown={(e) => e.key === 'Escape' && (open = false)} onresize={() => (open = false)} onscroll={() => open && placer()} />
 
-<button bind:this={bouton} class="btn-ghost !px-3" aria-label={label} aria-haspopup="menu" aria-expanded={open} onclick={basculer}>
-	<EllipsisVertical size={18} />
+<button bind:this={bouton} class={classe} aria-label={label} aria-haspopup="menu" aria-expanded={open} onclick={basculer}>
+	{#if declencheur}{@render declencheur()}{:else}<EllipsisVertical size={18} />{/if}
 </button>
 {#if open}
 	<div

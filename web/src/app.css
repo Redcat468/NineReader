@@ -146,3 +146,7 @@
 		background: var(--color-panel);
 	}
 }
+
+@utility input {
+	@apply rounded-xl border border-line bg-white/5 px-3.5 py-2.5 text-sm text-fg outline-none transition placeholder:text-dim focus:border-gold/60 focus:bg-white/8;
+}

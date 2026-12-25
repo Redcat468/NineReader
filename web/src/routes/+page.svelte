@@ -9,6 +9,7 @@
 	import { annees, arreterLecture, nombre, taille, type Book, type Series } from '$lib/api';
 	import { toasts } from '$lib/toast.svelte';
 	import { tri } from '$lib/tri.svelte';
+	import { session } from '$lib/session.svelte';
 
 	let { data } = $props();
 
@@ -47,10 +48,14 @@
 		<div class="animate-fade-up">
 			<img src="/logo-mark.png" alt="" class="mx-auto mb-6 size-20" />
 			<h1 class="text-3xl font-extrabold">Ta bibliothèque est vide… pour l'instant</h1>
-			<p class="mx-auto mt-3 max-w-md text-muted">
-				Dépose des BD dans l'inbox et lance l'analyse : elles seront identifiées, converties et rangées.
-			</p>
-			<a href="/inbox" class="btn-primary mt-8"><Inbox size={18} /> Aller à l'inbox</a>
+			{#if session.admin}
+				<p class="mx-auto mt-3 max-w-md text-muted">
+					Dépose des BD dans l'inbox : identifie-les avec Claude Code ou saisis leurs informations, elles seront converties et rangées.
+				</p>
+				<a href="/inbox" class="btn-primary mt-8"><Inbox size={18} /> Aller à l'inbox</a>
+			{:else}
+				<p class="mx-auto mt-3 max-w-md text-muted">Un administrateur doit d'abord ajouter des albums.</p>
+			{/if}
 		</div>
 	</div>
 {:else}

@@ -3,11 +3,13 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { fade, slide } from 'svelte/transition';
-	import { ListChecks, Trash2, Archive, Stethoscope, Smartphone, History, Settings, RotateCcw, LoaderCircle, CircleCheck, CircleAlert, Clock, RefreshCw, Wrench, ShieldCheck, Plus, X } from '@lucide/svelte';
+	import { ListChecks, Trash2, Archive, Stethoscope, Smartphone, History, Settings, RotateCcw, LoaderCircle, CircleCheck, CircleAlert, Clock, RefreshCw, Wrench, ShieldCheck, Plus, X, Users } from '@lucide/svelte';
 	import Cover from '$lib/Cover.svelte';
 	import Modal from '$lib/Modal.svelte';
 	import ReglagesBibliotheque from '$lib/ReglagesBibliotheque.svelte';
 	import ModuleAmelioration from '$lib/ModuleAmelioration.svelte';
+	import ModuleClaude from '$lib/ModuleClaude.svelte';
+	import GestionUtilisateurs from '$lib/GestionUtilisateurs.svelte';
 	import Progression from '$lib/Progression.svelte';
 	import { depuis, get, req, taille, type Book, type Job } from '$lib/api';
 	import { toasts } from '$lib/toast.svelte';
@@ -18,6 +20,7 @@
 		{ k: 'trash', l: 'Corbeille', i: Trash2 },
 		{ k: 'originals', l: 'Originaux', i: Archive },
 		{ k: 'health', l: 'Maintenance', i: Stethoscope },
+		{ k: 'users', l: 'Utilisateurs', i: Users },
 		{ k: 'devices', l: 'Appareils', i: Smartphone },
 		{ k: 'history', l: 'Historique', i: History },
 		{ k: 'settings', l: 'Réglages', i: Settings }
@@ -222,6 +225,8 @@
 					{/each}
 				</div>
 			{/if}
+		{:else if onglet === 'users'}
+			<GestionUtilisateurs />
 		{:else if onglet === 'devices'}
 			<div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_320px]">
 				<div>
@@ -268,7 +273,11 @@
 			{#if !histoFiltre.length}<p class="py-16 text-center text-sm text-muted">Aucune opération enregistrée.</p>{/if}
 		{:else if onglet === 'settings'}
 			<ReglagesBibliotheque />
-			<div class="mt-8"><ModuleAmelioration /></div>
+			<h2 class="mt-10 mb-1 font-display text-xl font-bold">Ingest</h2>
+			<p class="mb-4 text-sm text-muted">L'ingest manuel est toujours disponible dans l'inbox. L'identification automatique est un module complémentaire.</p>
+			<ModuleClaude />
+			<h2 class="mt-10 mb-4 font-display text-xl font-bold">Amélioration des scans</h2>
+			<ModuleAmelioration />
 		{/if}
 	</div>
 </div>

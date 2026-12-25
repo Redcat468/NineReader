@@ -8,6 +8,7 @@
 	import Cover from '$lib/Cover.svelte';
 	import EditForm from '$lib/EditForm.svelte';
 	import Menu from '$lib/Menu.svelte';
+	import { session } from '$lib/session.svelte';
 	import MenuItem from '$lib/MenuItem.svelte';
 	import Modal from '$lib/Modal.svelte';
 	import { depuis, depuisLivre, depuisProposition, get, lu, nombre, pourcent, req, send, taille, tacheAmelioration, type Champs, type Proposition } from '$lib/api';
@@ -160,6 +161,7 @@
 				{:else}
 					<button class="btn-ghost" onclick={() => marquer(true)}><Check size={17} /> Marquer lu</button>
 				{/if}
+				{#if session.admin}
 				<a href="/book/{b.id}/edit" class="btn-ghost"><Pencil size={17} /> Modifier</a>
 				<Menu>
 					<MenuItem icon={Pencil} label="Modifier les informations" onclick={() => goto(`/book/${b.id}/edit`)} />
@@ -168,6 +170,7 @@
 					{#if b.enhanced}<MenuItem icon={Undo2} label="Retirer l'amélioration" onclick={retirerAmelioration} />{/if}
 					<MenuItem icon={Trash2} label="Mettre à la corbeille" danger onclick={() => (corbeilleOuverte = true)} />
 				</Menu>
+				{/if}
 			</div>
 			{#if tache}
 				<div class="mt-4 max-w-md rounded-xl border border-gold/30 bg-gold/[0.07] px-4 py-3">
@@ -237,7 +240,7 @@
 	}
 </style>
 
-<PanneauAmelioration bind:open={ameliorationOuverte} book={b} onchange={() => invalidateAll()} />
+{#if session.admin}<PanneauAmelioration bind:open={ameliorationOuverte} book={b} onchange={() => invalidateAll()} />{/if}
 
 <Modal bind:open={identOuverte} title="Réidentifier avec Claude">
 	<p class="text-sm leading-relaxed text-muted">Claude va réexaminer la couverture et chercher les informations en ligne. Rien n'est modifié tant que tu n'as pas validé sa proposition.</p>

@@ -120,7 +120,7 @@ LECTEUR = [(m, re.compile(p)) for m, p in (
     ("PATCH", r"^/api/auth/me$"),
 )]
 # pendant l'installation (aucun admin), ces routes servent l'assistant, depuis le PC serveur uniquement
-INSTALLATION = [re.compile(p) for p in (r"^/api/settings/dirs$", r"^/api/settings/library(/check)?$",
+INSTALLATION = [re.compile(p) for p in (r"^/api/settings(/dirs)?$", r"^/api/settings/library(/check)?$",
                                          r"^/api/enhance/(status|install)$", r"^/api/devices/pairing$")]
 
 
@@ -282,7 +282,7 @@ def api_setup_reseau(request: Request):
 # =========================================================================== module Claude Code
 @app.get("/api/claude/status")
 def api_claude_etat(test: bool = False):
-    return claude.etat(tester=test)
+    return claude.etat(tester_=test)
 
 
 @app.post("/api/claude/install")

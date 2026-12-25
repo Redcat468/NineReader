@@ -107,9 +107,19 @@ export interface TriState {
 
 type Fetch = typeof fetch;
 
+/** Session expirée (401) ou serveur à installer (503 setup) : retour à l'écran adéquat. */
+function rediriger(r: Response) {
+	if (typeof location === 'undefined') return;
+	if (r.status === 401 && !location.pathname.startsWith('/login')) location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+	if (r.status === 503 && !location.pathname.startsWith('/setup')) r.clone().json().then((d) => d?.setup && (location.href = '/setup')).catch(() => {});
+}
+
 export async function get<T>(url: string, f: Fetch = fetch): Promise<T> {
 	const r = await f(url);
-	if (!r.ok) throw new Error(`${r.status} ${url}`);
+	if (!r.ok) {
+		rediriger(r);
+		throw new Error(`${r.status} ${url}`);
+	}
 	return r.json();
 }
 
@@ -119,6 +129,7 @@ export async function send(url: string, method = 'POST', body?: unknown) {
 		headers: body ? { 'content-type': 'application/json' } : undefined,
 		body: body ? JSON.stringify(body) : undefined
 	});
+	if (r.status === 401) rediriger(r);
 	return r.json().catch(() => ({}));
 }
 
@@ -399,6 +410,7 @@ export async function req<T = any>(url: string, method = 'GET', body?: unknown):
 		headers: body !== undefined ? { 'content-type': 'application/json' } : undefined,
 		body: body !== undefined ? JSON.stringify(body) : undefined
 	});
+	if (r.status === 401) rediriger(r);
 	const data = await r.json().catch(() => ({}));
 	return { ok: r.ok, status: r.status, data };
 }

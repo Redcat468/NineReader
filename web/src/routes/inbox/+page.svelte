@@ -122,6 +122,9 @@
 		toasts.push('Fichier écarté (conservé dans les originaux jusqu\'à purge)');
 		invalidateAll();
 	}
+	// module Claude Code installé et connecté ? sinon l'inbox propose l'ingest manuel
+	const claudePret = $derived(!data.claude || (data.claude.installed && data.claude.logged_in));
+
 	// ---------------------------------------------------------------- ingest manuel (sans IA)
 	let manuelOuvert = $state(false);
 	let manuelFichier = $state('');
@@ -251,9 +254,18 @@
 			<p class="eyebrow">Inbox</p>
 			<h1 class="mt-1 text-4xl font-extrabold sm:text-5xl">Analyser & ranger</h1>
 			<p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-				Claude identifie chaque BD déposée, récupère ses infos, la convertit en CBZ et la range dans sa série.
-				Les cas douteux sont mis de côté pour vérification.
+				{#if claudePret}
+					Claude Code identifie chaque BD déposée, récupère ses infos, la convertit en CBZ et la range dans sa série.
+					Les cas douteux sont mis de côté pour vérification.
+				{:else}
+					Dépose tes BD ici puis renseigne série, tome et titre avec l'ingest manuel : NineReader les convertit en CBZ et les range dans leur série.
+				{/if}
 			</p>
+			{#if !claudePret}
+				<a href="/manage?t=settings" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline">
+					<Sparkles size={13} /> {data.claude?.installed ? 'Connecter Claude Code pour identifier automatiquement' : 'Installer le module Claude Code pour identifier automatiquement'}
+				</a>
+			{/if}
 		</div>
 		<div class="flex flex-wrap items-center gap-3 animate-fade-up" style="animation-delay: 60ms">
 			{#if enCours}
@@ -268,15 +280,17 @@
 					{/if}
 				</div>
 			{:else}
-				<button class="btn-ghost" onclick={() => ingestManuel()} title="Saisir les informations à la main, sans IA" disabled={!libres.length}>
+				<button class={claudePret ? 'btn-ghost' : 'btn-primary !px-7 !py-3.5 !text-base'} onclick={() => ingestManuel()} title="Saisir les informations à la main, sans IA" disabled={!libres.length}>
 					<PenLine size={17} /> Ingest manuel
 				</button>
+				{#if claudePret}
 				<button class="btn-ghost" onclick={() => lancer(true)} title="Identifie sans rien déplacer" disabled={!data.inbox.length}>
 					<FlaskConical size={17} /> Simulation
 				</button>
 				<button class="btn-primary group !px-7 !py-3.5 !text-base" onclick={() => lancer(false)}>
 					<Sparkles size={19} class="transition group-hover:rotate-12" /> Analyser l'inbox
 				</button>
+				{/if}
 			{/if}
 		</div>
 	</div>

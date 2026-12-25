@@ -78,11 +78,11 @@ def materiel() -> dict:
     elif not meilleur:
         reco, raison = False, "Aucune carte graphique NVIDIA détectée : le module d'amélioration a besoin de CUDA."
     elif meilleur["vram_mb"] < VRAM_MIN_MO:
-        reco, raison = False, f"{meilleur['name']} : {meilleur['vram_mb'] // 1024} Go de mémoire vidéo, il en faut au moins 4."
+        reco, raison = False, f"{meilleur['name']} : {round(meilleur['vram_mb'] / 1024)} Go de mémoire vidéo, il en faut au moins 4."
     elif libre.free < 8e9:
         reco, raison = False, "Il faut environ 8 Go d'espace libre pour le module d'amélioration."
     else:
-        reco, raison = True, f"{meilleur['name']} ({meilleur['vram_mb'] // 1024} Go) : compatible avec le module d'amélioration."
+        reco, raison = True, f"{meilleur['name']} ({round(meilleur['vram_mb'] / 1024)} Go) : compatible avec le module d'amélioration."
     return {"os": f"{platform.system()} {platform.release()}", "cpu": _processeur(), "cores": os.cpu_count(),
             "ram_gb": round(psutil.virtual_memory().total / 2**30, 1), "disk_free_gb": round(libre.free / 1e9, 1),
             "disk_path": str(disque), "gpus": gpus, "enhance_recommended": reco, "enhance_reason": raison}

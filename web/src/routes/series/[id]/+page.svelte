@@ -2,6 +2,7 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { BookOpen, Play, RotateCcw, Pencil, FileText, Trash2, Merge, BookX } from '@lucide/svelte';
 	import Menu from '$lib/Menu.svelte';
+	import { session } from '$lib/session.svelte';
 	import MenuItem from '$lib/MenuItem.svelte';
 	import Modal from '$lib/Modal.svelte';
 	import { arreterLecture, req } from '$lib/api';
@@ -109,15 +110,19 @@
 					<a href="/read/{suivant.id}" class="btn-primary">
 						{#if enCours}<Play size={18} fill="currentColor" /> Reprendre {nomCourt(suivant)}{:else}<BookOpen size={18} /> Lire {nomCourt(suivant)}{/if}
 					</a>
-					<a href="/series/{s.id}/edit" class="btn-ghost"><Pencil size={17} /> Modifier</a>
+					{#if session.admin}<a href="/series/{s.id}/edit" class="btn-ghost"><Pencil size={17} /> Modifier</a>{/if}
+					{#if session.admin || s.in_progress}
 					<Menu>
 						{#if s.in_progress}<MenuItem icon={BookX} label="Arrêter de lire" onclick={arreter} />{/if}
+						{#if session.admin}
 						<MenuItem icon={Pencil} label="Modifier la série et ses albums" onclick={() => goto(`/series/${s.id}/edit`)} />
 						<MenuItem icon={Pencil} label="Renommer la série" onclick={() => { nouveauNom = s.name; conflit = false; renommer = true; }} />
 						<MenuItem icon={Merge} label="Fusionner avec une autre série" onclick={() => { nouveauNom = ''; conflit = false; renommer = true; }} />
 						<MenuItem icon={FileText} label="Modifier le résumé" onclick={() => { resumeTexte = s.summary; resumeEdition = true; }} />
 						<MenuItem icon={Trash2} label="Mettre toute la série à la corbeille" danger onclick={() => (corbeille = true)} />
+						{/if}
 					</Menu>
+					{/if}
 					{#if s.read}
 						<span class="flex items-center gap-1.5 text-xs text-muted"><RotateCcw size={13} /> {s.read}/{s.count} lu{s.read > 1 ? 's' : ''}</span>
 					{/if}

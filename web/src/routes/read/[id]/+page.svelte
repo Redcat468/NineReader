@@ -4,6 +4,7 @@
 	import { toasts } from '$lib/toast.svelte';
 	import { fade } from 'svelte/transition';
 	import Cover from '$lib/Cover.svelte';
+	import { session } from '$lib/session.svelte';
 	import { get, nomCourt, pageUrl, send, type Book } from '$lib/api';
 
 	let { data } = $props();
@@ -228,8 +229,8 @@
 					<p class="truncate font-display font-bold">{b.series}</p>
 					<p class="truncate text-xs text-white/60">{[b.kind === 'oneshot' ? '' : b.label, b.title].filter(Boolean).join(' · ')}</p>
 				</div>
-				<button class="btn-icon" title="Utiliser cette page comme couverture" aria-label="Définir comme couverture"
-					onclick={async () => { await send(`/api/books/${b.id}/cover`, 'POST', { page: n }); toasts.push('Couverture mise à jour'); }}><ImageUp size={17} /></button>
+				{#if session.admin}<button class="btn-icon" title="Utiliser cette page comme couverture" aria-label="Définir comme couverture"
+					onclick={async () => { await send(`/api/books/${b.id}/cover`, 'POST', { page: n }); toasts.push('Couverture mise à jour'); }}><ImageUp size={17} /></button>{/if}
 				{#if b.enhanced}
 					<button class="btn-icon {versionOrigine ? '' : '!bg-gold !text-ink'}" onclick={basculerAmelioration}
 						title={versionOrigine ? 'Afficher la version améliorée (A)' : "Afficher la version d'origine (A)"}
