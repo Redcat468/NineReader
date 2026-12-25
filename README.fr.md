@@ -5,9 +5,9 @@
 <h1 align="center">NineReader</h1>
 
 <p align="center">
-  <strong>Le 9ᵉ art, chez toi.</strong><br>
-  Une vraie bibliothèque pour tes BD : un serveur pour la maison qui range tes albums et les présente avec soin,<br>
-  et une application Android pour les lire dans les meilleures conditions, chez toi comme en voyage.
+  <strong>Bibliothèque de BD pour le réseau local.</strong><br>
+  Un serveur Windows qui range tes albums numérisés et les présente (couvertures, séries, résumés, auteurs),<br>
+  et une application Android pour les lire, y compris hors ligne.
 </p>
 
 <p align="center">
@@ -34,18 +34,18 @@
 
 NineReader veut être une vraie bibliothèque, pas un dossier de fichiers. Les BD méritent d'être présentées comme dans une bonne librairie : les couvertures en avant, les séries dans l'ordre, un résumé et le nom des auteurs sur chaque album. Derrière, une idée simple : donner à tous accès à la richesse du 9ᵉ art, dans les meilleures conditions de lecture possibles. L'app fonctionne hors ligne : tes albums partent avec toi, comme une pile de livres glissée dans la valise. Et quand un scan a souffert, le module d'amélioration élimine les artefacts de compression en préservant au maximum le trait original de l'œuvre : il restaure, il ne repeint jamais.
 
-**Ce pour quoi NineReader existe**
+**Principes**
 
-1. **Une bibliothèque qui met les BD en valeur.** Couvertures, séries, tomes dans l'ordre, résumés, auteurs, genres : chaque album est présenté avec soin, sur le web comme sur la tablette.
-2. **Les meilleures conditions de lecture.** Net à tous les zooms, doubles pages, manga, webtoon, marges rognées automatiquement, filtre chaud pour le soir, une interface qui s'efface : la planche, rien d'autre.
-3. **Une pile de livres dans la valise.** Télécharge des albums ou des séries entières sur la tablette et lis-les partout, sans réseau. Ta progression se synchronise au retour à la maison.
-4. **Restaurer, pas repeindre.** L'amélioration des scans est conçue pour retrouver le trait d'origine en éliminant les blocs JPEG, le bruit autour des traits, les dégradés en escalier et le flou des scans basse définition. Aucun détail inventé, aucun « style IA ».
+1. **Présentation des albums.** Couvertures, séries, tomes dans l'ordre, résumés, auteurs, genres : chaque album est présenté avec soin, sur le web comme sur la tablette.
+2. **Confort de lecture.** Net à tous les zooms, doubles pages, manga, webtoon, marges rognées automatiquement, filtre chaud pour le soir, interface masquée pendant la lecture.
+3. **Lecture hors ligne.** Télécharge des albums ou des séries entières sur la tablette et lis-les partout, sans réseau. Ta progression se synchronise au retour à la maison.
+4. **Amélioration fidèle au trait.** L'amélioration des scans est conçue pour retrouver le trait d'origine en éliminant les blocs JPEG, le bruit autour des traits, les dégradés en escalier et le flou des scans basse définition. Aucun détail inventé, aucun « style IA ».
 
-**Ce qui la garde chez toi**
+**Données et fichiers**
 
-5. **Un serveur chez toi, pour ton réseau local uniquement.** Rien ne sort de la maison : pas de compte en ligne, pas de télémétrie. Le serveur n'est pas conçu pour être exposé sur Internet.
-6. **C'est l'app qui gère les fichiers.** Chaque album reçoit un identifiant stable inscrit dans l'archive ; NineReader range, renomme, met à la corbeille et garde les originaux. Tu ne touches plus aux dossiers à la main.
-7. **Deux façons de faire entrer un album :** l'ingest manuel (tu renseignes série, tome, titre) ou l'identification automatique par **Claude Code**, module complémentaire qui utilise ton propre abonnement Claude.
+5. **Serveur local.** Rien ne sort de la maison : pas de compte en ligne, pas de télémétrie. Le serveur n'est pas conçu pour être exposé sur Internet.
+6. **Gestion des fichiers.** Chaque album reçoit un identifiant stable inscrit dans l'archive ; NineReader range, renomme, met à la corbeille et garde les originaux. Tu ne touches plus aux dossiers à la main.
+7. **Import des albums :** l'ingest manuel (tu renseignes série, tome, titre) ou l'identification automatique par **Claude Code**, module complémentaire qui utilise ton propre abonnement Claude.
 8. **Copie privée.** NineReader ne fournit, ne cherche et ne télécharge aucune œuvre. Il sert à lire tes propres exemplaires numérisés, dans le cadre de l'exception de copie privée.
 
 ## En bref
@@ -111,7 +111,7 @@ Le serveur (port 8420) est le seul à toucher aux fichiers. Son interface prése
 - NineReader **ne voit ni ne stocke jamais** tes identifiants, et n'utilise **jamais de clé API** : les variables `ANTHROPIC_*` sont retirées de l'environnement des appels.
 - Sans lui, l'ingest manuel fait tout le reste.
 
-### Des fichiers qui ne se perdent jamais
+### Gestion des fichiers
 
 Chaque album porte un **identifiant unique** stocké dans le commentaire du zip : renommer ou déplacer un fichier ne fait perdre ni sa progression ni ses métadonnées. Toute suppression passe par une corbeille de 30 jours, et chaque opération est inscrite dans l'historique.
 

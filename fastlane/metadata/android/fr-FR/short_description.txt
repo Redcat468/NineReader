@@ -1,1 +1,1 @@
-Tes BD en vraie bibliothèque sur ta tablette, chez toi et hors ligne.
+Lecteur de BD pour ton serveur NineReader local, avec lecture hors ligne.

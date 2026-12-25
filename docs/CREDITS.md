@@ -4,7 +4,11 @@
 
 Les captures d'écran du README, du site et des fiches d'application montrent une **bibliothèque de démonstration composée uniquement d'œuvres du domaine public**, détaillées ci-dessous. L'avant/après de l'amélioration part de la planche 1 de *Little Nemo* (1907), volontairement réduite à 1000 px de haut et recompressée en JPEG pour imiter un scan trouvé en ligne, puis traitée par le module d'amélioration de NineReader.
 
+**Exception — comparateur du site.** Le curseur avant/après de la page d'accueil du site montre un court détail d'une case de *Transmetropolitan* (Warren Ellis, Darick Robertson, © DC Comics), cité à titre d'illustration du traitement. Il n'est pas dans le domaine public et n'est pas distribué avec NineReader.
+
 > **English.** The screenshots in the README, on the website and in the app listings show a **demo library made only of public-domain works**, listed below (authors died before 1956; first published before 1931). The enhancement before/after starts from page 1 of *Little Nemo* (1907), deliberately reduced to 1000 px high and re-compressed as JPEG to mimic a scan found online, then processed by NineReader's enhancement module.
+
+> **Exception — website slider.** The before/after slider on the website's home page shows a short detail of a *Transmetropolitan* panel (Warren Ellis, Darick Robertson, © DC Comics), quoted to illustrate the processing. It is not in the public domain and is not distributed with NineReader.
 
 ## Bibliothèque de démonstration
 

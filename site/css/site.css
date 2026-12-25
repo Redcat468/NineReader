@@ -129,10 +129,10 @@ sup { font-size: .5em; vertical-align: .75em; line-height: 0; }
 }
 .hero-copy { position: relative; z-index: 2; }
 .hero h1 {
-  font-size: clamp(4.3rem, 8.4vw, 8rem);
+  font-size: clamp(2.6rem, 4.6vw, 4.4rem);
   font-weight: 800;
   font-stretch: 80%;
-  line-height: .88;
+  line-height: .95;
   letter-spacing: -.012em;
   margin-bottom: 1.75rem;
 }

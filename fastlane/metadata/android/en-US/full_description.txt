@@ -1,22 +1,22 @@
-NineReader turns your digitized comics, graphic novels and manga into a real library, and lets you read them in the best possible conditions. The app is the tablet companion of the NineReader server, free software you install on your Windows PC.
+NineReader organizes your digitized comics, graphic novels and manga into a library and lets you read them on a tablet, including offline. The app is the tablet companion of the NineReader server, free software you install on your Windows PC.
 
-<b>A real library, at home</b>
+<b>Library</b>
 • Covers, series, volumes in order, summaries and authors: every book is presented with care.
 • The app connects to your own server on your local network: no online account, no ads, no telemetry.
 • It finds the server by itself on your Wi-Fi; a pairing code is all it takes.
 • Every family member has a PIN-protected profile with their own reading progress.
 
-<b>A reader built for comics</b>
+<b>Reader</b>
 • Pages, manga (right to left), vertical scrolling or webtoon.
 • Sharp at every zoom level: the visible area is re-read at full resolution.
 • Double pages in landscape, automatic margin cropping, warm filter for the evening.
 • Settings can be saved per series.
 
-<b>Offline, like a stack of books in your suitcase</b>
+<b>Offline reading</b>
 • Download books or whole series and read them anywhere, without a network.
 • Your progress syncs as soon as you're back home.
 
-<b>Faithful to the artwork</b>
+<b>Scan enhancement</b>
 On the server, the optional enhancement module removes compression artefacts from scans while preserving the original line work as faithfully as possible. The web reader lets you switch between the enhanced and original versions.
 
 <b>Important</b>

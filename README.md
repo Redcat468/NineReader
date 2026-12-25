@@ -5,9 +5,9 @@
 <h1 align="center">NineReader</h1>
 
 <p align="center">
-  <strong>Your comics, at home.</strong><br>
-  A real library for your comics: a home server that files your books and presents them with care,<br>
-  and an Android app to read them in the best possible conditions, at home or on the road.
+  <strong>A comics library for your home network.</strong><br>
+  A Windows server that organizes your digitized comics and presents them (covers, series, summaries, authors),<br>
+  and an Android app to read them, including offline.
 </p>
 
 <p align="center">
@@ -34,18 +34,18 @@
 
 NineReader sets out to be a real library, not a folder of files. Comics deserve to be shown the way a good bookshop shows them: covers up front, series in order, a summary and the authors' names on every book. Behind it lies a simple idea: everyone should have access to the richness of the ninth art, in the best reading conditions possible. The app works offline, so your books travel with you, like a stack of comics packed in your suitcase. And when a scan has suffered, the enhancement module removes compression artefacts while preserving the original line work as faithfully as possible: it restores, it never repaints.
 
-**What NineReader is for**
+**Principles**
 
-1. **A library that showcases comics.** Covers, series, volumes in order, summaries, authors, genres: every book is presented with care, on the web as on the tablet.
-2. **The best reading conditions.** Sharp at every zoom level, double pages, manga, webtoon, margins cropped automatically, warm filter for the evening, an interface that steps aside: just the page.
-3. **A stack of books in your suitcase.** Download books or whole series to the tablet and read them anywhere, without a network. Your progress syncs back home when you return.
-4. **Restore, don't repaint.** Scan enhancement is designed to bring back the original line work by removing JPEG blocks, mosquito noise, banding and the blur of low-resolution scans. No invented detail, no "AI style".
+1. **How books are presented.** Covers, series, volumes in order, summaries, authors, genres: every book is presented with care, on the web as on the tablet.
+2. **Reading comfort.** Sharp at every zoom level, double pages, manga, webtoon, margins cropped automatically, warm filter for the evening, interface hidden while reading.
+3. **Offline reading.** Download books or whole series to the tablet and read them anywhere, without a network. Your progress syncs back home when you return.
+4. **Enhancement that respects the line work.** Scan enhancement is designed to bring back the original line work by removing JPEG blocks, mosquito noise, banding and the blur of low-resolution scans. No invented detail, no "AI style".
 
-**How it stays yours**
+**Data and files**
 
-5. **A server at home, for your local network only.** Nothing leaves the house: no online account, no telemetry. The server is not designed to be exposed to the Internet.
-6. **The app manages the files.** Every book gets a stable identifier written inside the archive; NineReader files, renames, trashes and keeps originals. You never touch the folders by hand again.
-7. **Two ways to bring a book in:** manual import (you fill in series, volume, title) or automatic identification with **Claude Code**, an optional add-on that uses your own Claude subscription.
+5. **Local server.** Nothing leaves the house: no online account, no telemetry. The server is not designed to be exposed to the Internet.
+6. **File management.** Every book gets a stable identifier written inside the archive; NineReader files, renames, trashes and keeps originals. You never touch the folders by hand again.
+7. **Importing books:** manual import (you fill in series, volume, title) or automatic identification with **Claude Code**, an optional add-on that uses your own Claude subscription.
 8. **Private copy.** NineReader provides, searches for and downloads no works. It is meant for reading your own digitized copies, within the private-copy exception.
 
 ## At a glance
@@ -111,7 +111,7 @@ The server (port 8420) is the only one touching the files. Its interface present
 - NineReader **never sees or stores** your credentials and **never uses an API key**: `ANTHROPIC_*` variables are removed from the environment of every call.
 - Without it, manual import does everything else.
 
-### Files that never get lost
+### File management
 
 Every book carries a **unique identifier** stored in the zip comment: renaming or moving a file loses neither its progress nor its metadata. Every deletion goes through a 30-day trash, and every operation is logged in the history.
 

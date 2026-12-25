@@ -1,1 +1,1 @@
-Your comics as a real library on your tablet, at home and offline.
+Comics reader for your local NineReader server, with offline reading.
