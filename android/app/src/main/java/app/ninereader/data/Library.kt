@@ -320,7 +320,10 @@ class Library(private val context: Context, val db: NineDb, val settings: Settin
      */
     suspend fun signIn(pairing: Pairing, profile: UserProfile, pin: String) {
         val r = Http.api(pairing.url).login(bearer(pairing.deviceToken), LoginRequest(profile.id, pin))
-        if (settings.lastUser() != r.user.id.toLong()) {
+        // Profil différent du précédent : on efface la progression locale de l'autre profil.
+        // Premier login après la mise à jour (aucun profil précédent) : on la garde, elle part sur ce profil.
+        val precedent = settings.lastUser()
+        if (precedent != null && precedent != r.user.id.toLong()) {
             dao.clearProgress()
             dao.clearStops()
         }
