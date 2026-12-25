@@ -36,6 +36,16 @@ def test_sans_connexion_refuse():
     assert c.post("/api/setup/admin", json={"name": "Pirate", "pin": "0000"}).status_code == 409  # déjà installé
 
 
+def test_etat_des_taches_pour_l_icone_locale():
+    """L'icône de la barre des tâches (même PC, sans session) suit l'état du serveur via /api/jobs."""
+    with client_admin():
+        pass
+    local = TestClient(app)                                  # « testclient » compte comme local
+    assert local.get("/api/jobs").status_code == 200
+    distant = TestClient(app, client=("192.0.2.10", 50000))  # une autre machine du réseau
+    assert distant.get("/api/jobs").status_code == 401
+
+
 def test_droits_lecteur_et_progression_separee():
     with client_admin() as a:
         lec = _lecteur(a, "Lecteur droits")

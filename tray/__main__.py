@@ -23,6 +23,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 import webbrowser
 from pathlib import Path
@@ -198,6 +199,8 @@ def etat_http(chemin: str = "/api/jobs") -> dict | None:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port_web()}{chemin}", timeout=2) as r:
             return json.loads(r.read())
+    except urllib.error.HTTPError:
+        return {}                    # le serveur répond (refus, erreur) : il est bien en marche
     except Exception:
         return None
 

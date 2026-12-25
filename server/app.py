@@ -148,6 +148,8 @@ async def _controle_acces(request: Request, call_next):
     if any(p.match(chemin) for p in PUBLIQUES):
         return await call_next(request)
     local = request.client is not None and request.client.host in LOCAL
+    if local and request.method == "GET" and chemin == "/api/jobs":
+        return await call_next(request)   # l'icône de la barre des tâches (même PC) suit l'état et les tâches
     if not await run_in_threadpool(auth.admin_existe):
         if local and any(p.match(chemin) for p in INSTALLATION):
             return await call_next(request)
