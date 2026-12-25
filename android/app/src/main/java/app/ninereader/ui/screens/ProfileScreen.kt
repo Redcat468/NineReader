@@ -1,5 +1,8 @@
 package app.ninereader.ui.screens
 
+import androidx.compose.ui.platform.LocalResources
+import app.ninereader.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -71,6 +74,7 @@ fun couleurProfil(hex: String): Color = runCatching { Color(android.graphics.Col
 @Composable
 fun ProfileStep(pairing: Pairing) {
     val g = NineApp.graph
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     var profils by remember { mutableStateOf<List<UserProfile>?>(null) }
     var erreurReseau by remember { mutableStateOf<String?>(null) }
@@ -86,7 +90,7 @@ fun ProfileStep(pairing: Pairing) {
             }
             .onFailure { e ->
                 if (e is retrofit2.HttpException && e.code() == 401) g.library.disconnect()   // appareil révoqué : nouvel appairage
-                else erreurReseau = "Serveur injoignable. Vérifie que la tablette est sur le même réseau que le serveur."
+                else erreurReseau = res.getString(R.string.profile_server_unreachable)
             }
     }
     LaunchedEffect(pairing) { charger() }
@@ -95,12 +99,12 @@ fun ProfileStep(pairing: Pairing) {
         AnimatedContent(choisi, transitionSpec = { (fadeIn() + slideInVertically { it / 10 }) togetherWith fadeOut() }, label = "profil") { p ->
             if (p == null) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                    Text("QUI LIT ?", style = Eyebrow)
+                    Text(stringResource(R.string.profile_who_is_reading).uppercase(), style = Eyebrow)
                     Spacer(Modifier.height(20.dp))
                     when {
                         erreurReseau != null -> {
                             Text(erreurReseau!!, color = Bad, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClick = { scope.launch { charger() } }) { Text("Réessayer") }
+                            TextButton(onClick = { scope.launch { charger() } }) { Text(stringResource(R.string.action_retry)) }
                         }
                         profils == null -> CircularProgressIndicator(color = Gold)
                         else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(22.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -117,7 +121,7 @@ fun ProfileStep(pairing: Pairing) {
                         }
                     }
                     Spacer(Modifier.height(26.dp))
-                    TextButton(onClick = { scope.launch { g.library.disconnect() } }) { Text("Utiliser un autre serveur", color = Muted) }
+                    TextButton(onClick = { scope.launch { g.library.disconnect() } }) { Text(stringResource(R.string.profile_use_other_server), color = Muted) }
                 }
             } else {
                 PavePin(p, onBack = if ((profils?.size ?: 0) > 1) ({ choisi = null }) else null) { pin ->
@@ -138,6 +142,7 @@ private fun Pastille(u: UserProfile, taille: Int) {
 /** Pavé numérique : le PIN est vérifié par le serveur ; message clair si faux ou profil bloqué. */
 @Composable
 private fun PavePin(u: UserProfile, onBack: (() -> Unit)?, connecter: suspend (String) -> Unit) {
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     var pin by remember { mutableStateOf("") }
     var erreur by remember { mutableStateOf<String?>(null) }
@@ -153,14 +158,14 @@ private fun PavePin(u: UserProfile, onBack: (() -> Unit)?, connecter: suspend (S
             } catch (e: retrofit2.HttpException) {
                 val d = e.apiError()
                 erreur = when (e.code()) {
-                    429 -> "Trop d'essais : réessaie dans ${d.retry ?: 60} s"
-                    403 -> if ((d.remaining ?: 0) > 0) "PIN incorrect · encore ${d.remaining} essai(s) avant blocage" else "PIN incorrect"
-                    else -> d.error.ifBlank { "Connexion impossible" }
+                    429 -> res.getString(R.string.pin_too_many_attempts, d.retry ?: 60)
+                    403 -> if ((d.remaining ?: 0) > 0) res.getQuantityString(R.plurals.pin_wrong_remaining, d.remaining!!, d.remaining) else res.getString(R.string.pin_wrong)
+                    else -> d.error.ifBlank { res.getString(R.string.pin_sign_in_failed) }
                 }
                 pin = ""
                 for (x in listOf(-14f, 14f, -9f, 9f, -4f, 0f)) secousse.animateTo(x, androidx.compose.animation.core.tween(45))
             } catch (e: Exception) {
-                erreur = "Serveur injoignable"
+                erreur = res.getString(R.string.server_unreachable)
             } finally {
                 occupe = false
             }
@@ -176,7 +181,7 @@ private fun PavePin(u: UserProfile, onBack: (() -> Unit)?, connecter: suspend (S
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Lock, null, tint = Muted, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(5.dp))
-                    Text("Saisis ton PIN", color = Muted, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.pin_enter), color = Muted, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -208,7 +213,7 @@ private fun PavePin(u: UserProfile, onBack: (() -> Unit)?, connecter: suspend (S
                             contentAlignment = Alignment.Center,
                         ) {
                             when {
-                                t == "<" -> Icon(Icons.AutoMirrored.Rounded.Backspace, "Effacer", tint = Muted)
+                                t == "<" -> Icon(Icons.AutoMirrored.Rounded.Backspace, stringResource(R.string.action_delete), tint = Muted)
                                 ok && occupe -> CircularProgressIndicator(Modifier.size(22.dp), color = Ink, strokeWidth = 2.dp)
                                 else -> Text(t, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = if (ok) 18.sp else 26.sp, color = if (ok) Ink else Color.White)
                             }
@@ -220,7 +225,7 @@ private fun PavePin(u: UserProfile, onBack: (() -> Unit)?, connecter: suspend (S
         if (onBack != null) {
             Spacer(Modifier.height(18.dp))
             TextButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Changer de profil", color = Muted)
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.profile_switch), color = Muted)
             }
         }
     }

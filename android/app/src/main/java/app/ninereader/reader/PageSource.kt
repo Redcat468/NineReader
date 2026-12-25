@@ -84,6 +84,9 @@ class PageImage(val bitmap: Bitmap, val crop: Rect, val fullWidth: Int, val full
  * Décodage des pages : sous-échantillonnage à la taille de l'écran, rognage automatique des marges,
  * cache mémoire et préchargement autour de la page courante.
  */
+/** Image impossible à décoder : message traduit côté interface. */
+class PageIllisible(i: Int) : IllegalStateException("image illisible (page ${i + 1})")
+
 class PageLoader(private val source: PageSource, private val maxSide: Int) : Closeable {
     val count get() = source.count
     private val cache = object : LruCache<String, PageImage>((Runtime.getRuntime().maxMemory() / 4).toInt()) {
@@ -115,7 +118,7 @@ class PageLoader(private val source: PageSource, private val maxSide: Int) : Clo
         val bmp = BitmapFactory.decodeByteArray(data, 0, data.size, BitmapFactory.Options().apply {
             inSampleSize = sample
             inPreferredConfig = Bitmap.Config.ARGB_8888
-        }) ?: throw IllegalStateException("image illisible (page ${i + 1})")
+        }) ?: throw PageIllisible(i)
         // mipmaps : réduction propre (filtrage trilinéaire) quand la page est affichée plus petite
         // que le bitmap (paysage, double page) — évite les moirés sur les trames d'impression
         bmp.setHasMipMap(true)

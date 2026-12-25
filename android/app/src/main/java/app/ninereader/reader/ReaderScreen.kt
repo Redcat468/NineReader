@@ -1,5 +1,8 @@
 package app.ninereader.reader
 
+import androidx.compose.ui.platform.LocalResources
+import app.ninereader.R
+import androidx.compose.ui.res.stringResource
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -174,6 +177,7 @@ private sealed interface Ouverture {
 
 @Composable
 fun ReaderScreen(uuid: String) {
+    val res = LocalResources.current
     val g = NineApp.graph
     val lib = g.library
     val nav = LocalNav.current
@@ -204,16 +208,16 @@ fun ReaderScreen(uuid: String) {
         value = runCatching {
             val src = if (f.exists() && b.downloaded) PageSource.Local(f)
             else {
-                val c = conn ?: throw IllegalStateException("Album non téléchargé et aucun serveur configuré.")
-                if (b.pages <= 0) throw IllegalStateException("Nombre de pages inconnu.")
+                val c = conn ?: throw IllegalStateException(res.getString(R.string.reader_error_no_server))
+                if (b.pages <= 0) throw IllegalStateException(res.getString(R.string.reader_error_page_count))
                 PageSource.Remote(c.url, c.token, uuid, b.pages)
             }
-            if (src.count == 0) throw IllegalStateException("Aucune image dans l'archive.")
+            if (src.count == 0) throw IllegalStateException(res.getString(R.string.reader_error_no_images))
             val loader = PageLoader(src, maxSide)
             val p0 = (if (b.isRead) 0 else (b.page ?: 0)).coerceIn(0, src.count - 1)
             loader.load(p0, seriePrefs?.cropBorders ?: global?.cropBorders ?: true)   // vérifie l'accès à l'album
             Ouverture.Pret(loader)
-        }.getOrElse { Ouverture.Erreur(it.message ?: "Lecture impossible") }
+        }.getOrElse { Ouverture.Erreur(it.message ?: res.getString(R.string.reader_error_generic)) }
     }
     // ferme l'album quand on le quitte ou qu'il est rouvert. On capture la valeur : relire `ouverture`
     // dans onDispose donnerait déjà le NOUVEL état (et fermerait l'album qu'on vient d'ouvrir).
@@ -227,13 +231,13 @@ fun ReaderScreen(uuid: String) {
             b == null || s == null || !prefsChargees -> {}
             o is Ouverture.Chargement -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = Gold)
             o is Ouverture.Erreur -> Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Impossible d'ouvrir l'album", style = MaterialTheme.typography.titleLarge, color = Color.White)
+                Text(stringResource(R.string.reader_error_title), style = MaterialTheme.typography.titleLarge, color = Color.White)
                 Spacer(Modifier.height(8.dp))
-                Text(o.message + if (!b.downloaded) "\nTélécharge-le pour le lire hors ligne." else "", color = Muted)
+                Text(o.message + if (!b.downloaded) "\n" + stringResource(R.string.reader_error_download_hint) else "", color = Muted)
                 Spacer(Modifier.height(20.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TextButton(onClick = { nav.back() }) { Text("Retour") }
-                    Button(onClick = { reloadKey++ }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Text("Réessayer") }
+                    TextButton(onClick = { nav.back() }) { Text(stringResource(R.string.action_back)) }
+                    Button(onClick = { reloadKey++ }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Text(stringResource(R.string.action_retry)) }
                 }
             }
             o is Ouverture.Pret -> Lecteur(
@@ -418,7 +422,7 @@ private fun Lecteur(
                     .statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp).padding(bottom = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = { nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour", tint = Color.White) }
+                IconButton(onClick = { nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), tint = Color.White) }
                 Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                     Text(b.seriesName, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -427,9 +431,9 @@ private fun Lecteur(
                     )
                 }
                 IconButton(onClick = { onSettings(s.copy(cropBorders = !s.cropBorders), pourSerie) }) {
-                    Icon(if (s.cropBorders) Icons.Rounded.Crop else Icons.Rounded.CropFree, "Rognage des marges", tint = if (s.cropBorders) Gold else Color.White)
+                    Icon(if (s.cropBorders) Icons.Rounded.Crop else Icons.Rounded.CropFree, stringResource(R.string.reader_crop_margins), tint = if (s.cropBorders) Gold else Color.White)
                 }
-                IconButton(onClick = { panneau = true }) { Icon(Icons.Rounded.Tune, "Réglages du lecteur", tint = Color.White) }
+                IconButton(onClick = { panneau = true }) { Icon(Icons.Rounded.Tune, stringResource(R.string.reader_settings), tint = Color.White) }
             }
         }
         AnimatedVisibility(ui, enter = fadeIn() + slideInVertically { it / 3 }, exit = fadeOut() + slideOutVertically { it / 3 }, modifier = Modifier.align(Alignment.BottomCenter)) {
@@ -445,9 +449,9 @@ private fun Lecteur(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Réglages propres à cette série", style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.reader_series_settings_title), style = MaterialTheme.typography.titleSmall)
                         Text(
-                            if (pourSerie) "« ${b.seriesName} » garde ses propres réglages." else "Sinon, les réglages s'appliquent à toute la bibliothèque.",
+                            if (pourSerie) stringResource(R.string.reader_series_settings_on, b.seriesName) else stringResource(R.string.reader_series_settings_off),
                             color = Muted, style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -463,6 +467,7 @@ private class EtatPage(val image: PageImage?, val erreur: String?, val reessayer
 
 @Composable
 private fun rememberPage(loader: PageLoader, i: Int, crop: Boolean): EtatPage {
+    val res = LocalResources.current
     var essai by remember(i, crop) { mutableIntStateOf(0) }
     var erreur by remember(i, crop) { mutableStateOf<String?>(null) }
     val image by produceState(loader.cached(i, crop), loader, i, crop, essai) {
@@ -476,7 +481,7 @@ private fun rememberPage(loader: PageLoader, i: Int, crop: Boolean): EtatPage {
             } catch (e: Throwable) {
                 android.util.Log.w("NineReader", "page ${i + 1} : échec du chargement (tentative ${tentative + 1})", e)
                 if (tentative < 2) kotlinx.coroutines.delay(400L * (tentative + 1) * (tentative + 1))
-                else erreur = e.message ?: e.javaClass.simpleName
+                else erreur = if (e is PageIllisible) res.getString(R.string.reader_image_unreadable) else e.message ?: e.javaClass.simpleName
             }
         }
     }
@@ -486,10 +491,10 @@ private fun rememberPage(loader: PageLoader, i: Int, crop: Boolean): EtatPage {
 @Composable
 private fun PageEnErreur(i: Int, message: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("Page ${i + 1} illisible", color = Color.White, style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.reader_page_unreadable, i + 1), color = Color.White, style = MaterialTheme.typography.titleSmall)
         Text(message, color = Muted, style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 3)
         Spacer(Modifier.height(10.dp))
-        Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Text("Réessayer") }
+        Button(onClick = onRetry, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Text(stringResource(R.string.action_retry)) }
     }
 }
 
@@ -781,24 +786,24 @@ private fun BarreBas(loader: PageLoader, page: Int, count: Int, rtl: Boolean, al
 private fun FinAlbum(b: BookRow, suivant: BookRow?, onNext: (BookRow) -> Unit, onBack: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Ink), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
-            Text("FIN DE L'ALBUM", style = Eyebrow)
+            Text(stringResource(R.string.reader_end_of_book).uppercase(), style = Eyebrow)
             Spacer(Modifier.height(8.dp))
             Text(b.seriesName + if (b.kind != "oneshot") " — ${b.displayName}" else "", style = MaterialTheme.typography.headlineSmall, color = Color.White)
             Spacer(Modifier.height(32.dp))
             if (suivant != null) {
-                Text("À suivre", color = Muted, style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.reader_up_next), color = Muted, style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(12.dp))
                 Cover(suivant.uuid, suivant.coverRev, suivant.color, Modifier.width(150.dp).aspectRatio(2f / 3f), RoundedCornerShape(12.dp))
                 Spacer(Modifier.height(12.dp))
                 Text(listOfNotNull(suivant.displayName, suivant.cleanTitle?.takeIf { suivant.kind != "oneshot" }).joinToString(" — "), color = Color.White, style = MaterialTheme.typography.titleMedium)
-                if (!suivant.downloaded) Text("Lecture en ligne (non téléchargé)", color = Muted, style = MaterialTheme.typography.bodySmall)
+                if (!suivant.downloaded) Text(stringResource(R.string.reader_streaming), color = Muted, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(18.dp))
                 Button(onClick = { onNext(suivant) }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink), contentPadding = PaddingValues(horizontal = 26.dp, vertical = 14.dp)) {
-                    Icon(Icons.Rounded.SkipNext, null); Spacer(Modifier.width(8.dp)); Text("Lire la suite")
+                    Icon(Icons.Rounded.SkipNext, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.reader_read_next))
                 }
                 Spacer(Modifier.height(8.dp))
             }
-            TextButton(onClick = onBack) { Text("Retour", color = Color.White.copy(alpha = 0.8f)) }
+            TextButton(onClick = onBack) { Text(stringResource(R.string.action_back), color = Color.White.copy(alpha = 0.8f)) }
         }
     }
 }

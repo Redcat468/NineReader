@@ -1,5 +1,8 @@
 package app.ninereader.ui.screens
 
+import app.ninereader.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -115,21 +118,21 @@ fun SeriesScreen(uuid: String) {
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Ink.copy(alpha = 0.2f), 1f to Ink)))
                     Column(Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
+                            IconButton(onClick = { nav.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
                             Spacer(Modifier.weight(1f))
                             Box {
                                 IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, null) }
                                 DropdownMenu(menu, { menu = false }) {
-                                    if (enCoursDeLecture) DropdownMenuItem(text = { Text("Arrêter de lire") }, leadingIcon = { Icon(Icons.Rounded.Close, null) }, onClick = {
+                                    if (enCoursDeLecture) DropdownMenuItem(text = { Text(stringResource(R.string.series_stop_reading)) }, leadingIcon = { Icon(Icons.Rounded.Close, null) }, onClick = {
                                         menu = false; scope.launch { lib.stopReading(uuid) }
                                     })
-                                    DropdownMenuItem(text = { Text("Tout marquer comme lu") }, leadingIcon = { Icon(Icons.Rounded.DoneAll, null) }, onClick = {
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.series_mark_all_read)) }, leadingIcon = { Icon(Icons.Rounded.DoneAll, null) }, onClick = {
                                         menu = false; scope.launch { livres.forEach { lib.saveProgress(it.uuid, (it.pages - 1).coerceAtLeast(0), it.pages, true) }; lib.pushProgressSoon() }
                                     })
-                                    DropdownMenuItem(text = { Text("Tout marquer comme non lu") }, leadingIcon = { Icon(Icons.Rounded.RemoveDone, null) }, onClick = {
+                                    DropdownMenuItem(text = { Text(stringResource(R.string.series_mark_all_unread)) }, leadingIcon = { Icon(Icons.Rounded.RemoveDone, null) }, onClick = {
                                         menu = false; scope.launch { livres.forEach { lib.resetProgress(it.uuid, it.pages) }; lib.pushProgressSoon() }
                                     })
-                                    if (livres.any { it.dlState != null }) DropdownMenuItem(text = { Text("Retirer de la tablette") }, leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null) }, onClick = {
+                                    if (livres.any { it.dlState != null }) DropdownMenuItem(text = { Text(stringResource(R.string.series_remove_from_device)) }, leadingIcon = { Icon(Icons.Rounded.DeleteOutline, null) }, onClick = {
                                         menu = false; scope.launch { lib.deleteLocal(livres.filter { it.pinned != true }.map { it.uuid }) }
                                     })
                                 }
@@ -140,7 +143,7 @@ fun SeriesScreen(uuid: String) {
                             Spacer(Modifier.width(24.dp))
                             Column(Modifier.weight(1f)) {
                                 val annees = livres.mapNotNull { it.year }.let { if (it.isEmpty()) null else if (it.min() == it.max()) "${it.min()}" else "${it.min()} – ${it.max()}" }
-                                Text(listOfNotNull("SÉRIE", annees).joinToString(" · "), style = Eyebrow.copy(color = cs.primary))
+                                Text(listOfNotNull(stringResource(R.string.series_eyebrow).uppercase(), annees).joinToString(" · "), style = Eyebrow.copy(color = cs.primary))
                                 Spacer(Modifier.height(6.dp))
                                 Text(serie?.name ?: tete?.seriesName ?: "", style = if (wide) MaterialTheme.typography.displayMedium else MaterialTheme.typography.headlineLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
                                 val auteurs = livres.flatMap { listOfNotNull(it.writer, it.penciller) }.flatMap { it.split(",") }.map(String::trim).distinct().take(4)
@@ -148,9 +151,9 @@ fun SeriesScreen(uuid: String) {
                                 val lus = livres.count { it.isRead }; val dl = livres.filter { it.downloaded }
                                 Text(
                                     buildList {
-                                        add("${livres.size} album${if (livres.size > 1) "s" else ""}")
-                                        if (lus > 0) add("$lus lu${if (lus > 1) "s" else ""}")
-                                        if (dl.isNotEmpty()) add("${dl.size} sur la tablette (${humanSize(dl.sumOf { it.size })})")
+                                        add(pluralStringResource(R.plurals.books_count, livres.size, livres.size))
+                                        if (lus > 0) add(pluralStringResource(R.plurals.series_read_count, lus, lus))
+                                        if (dl.isNotEmpty()) add(stringResource(R.string.series_on_device, dl.size, humanSize(dl.sumOf { it.size })))
                                     }.joinToString(" · "),
                                     color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp),
                                 )
@@ -159,12 +162,12 @@ fun SeriesScreen(uuid: String) {
                                     val p = livres.prochain()
                                     if (p != null) Button(onClick = { nav.open(ReaderKey(p.uuid)) }, colors = ButtonDefaults.buttonColors(containerColor = cs.primary, contentColor = cs.onPrimary)) {
                                         Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(6.dp))
-                                        Text(if (p.page != null && p.page > 0 && !p.isRead) "Reprendre ${p.displayName}" else "Lire ${if (livres.size > 1) p.displayName else ""}".trim(), maxLines = 1)
+                                        Text(if (p.page != null && p.page > 0 && !p.isRead) stringResource(R.string.action_continue_book, p.displayName) else if (livres.size > 1) stringResource(R.string.action_read_book, p.displayName) else stringResource(R.string.action_read), maxLines = 1)
                                     }
                                     val manquants = livres.filter { it.dlState == null }
                                     if (manquants.isNotEmpty()) FilledTonalButton(onClick = { scope.launch { lib.enqueue(manquants.map { it.uuid }) } }) {
                                         Icon(Icons.Rounded.CloudDownload, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                                        Text(if (manquants.size == livres.size) "Tout télécharger · ${humanSize(manquants.sumOf { it.size })}" else "Télécharger le reste (${manquants.size})")
+                                        Text(if (manquants.size == livres.size) stringResource(R.string.download_all, humanSize(manquants.sumOf { it.size })) else stringResource(R.string.download_rest, manquants.size))
                                     }
                                 }
                             }

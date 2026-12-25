@@ -1,5 +1,8 @@
 package app.ninereader.ui.screens
 
+import app.ninereader.R
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,7 +91,7 @@ fun SettingsScreen() {
     LaunchedEffect(conn?.url) { conn?.url?.let { maj = Updater.check(it) } }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 28.dp).padding(top = 24.dp, bottom = 60.dp)) {
-        Text("Réglages", style = MaterialTheme.typography.displaySmall)
+        Text(stringResource(R.string.tab_settings), style = MaterialTheme.typography.displaySmall)
         Spacer(Modifier.height(24.dp))
         Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Carte {
@@ -96,13 +99,13 @@ fun SettingsScreen() {
                     Icon(Icons.Rounded.Dns, null, tint = Gold)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(conn?.name ?: "Serveur", style = MaterialTheme.typography.titleMedium)
+                        Text(conn?.name ?: stringResource(R.string.settings_server), style = MaterialTheme.typography.titleMedium)
                         Text(conn?.url?.removePrefix("http://") ?: "", color = Muted, style = MaterialTheme.typography.bodySmall)
                     }
                     val (c, t) = when (server) {
-                        ServerState.ONLINE -> Ok to "Connecté"
-                        ServerState.OFFLINE -> Bad to "Injoignable"
-                        ServerState.UNAUTHORIZED -> Bad to "Session expirée"
+                        ServerState.ONLINE -> Ok to stringResource(R.string.settings_state_connected)
+                        ServerState.OFFLINE -> Bad to stringResource(R.string.settings_state_unreachable)
+                        ServerState.UNAUTHORIZED -> Bad to stringResource(R.string.settings_state_expired)
                         ServerState.UNKNOWN -> Muted to "…"
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -111,13 +114,13 @@ fun SettingsScreen() {
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                Text(if (last > 0) "Dernière synchronisation ${relativeTime(last / 1000.0)}" else "Jamais synchronisé", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text(if (last > 0) stringResource(R.string.settings_last_sync, relativeTime(last / 1000.0)) else stringResource(R.string.settings_never_synced), color = Muted, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    FilledTonalButton(onClick = { scope.launch { lib.sync() } }, enabled = !syncing) { Text(if (syncing) "Synchronisation…" else "Synchroniser maintenant") }
-                    TextButton(onClick = { deconnexion = true }) { Text("Changer de serveur", color = Bad) }
+                    FilledTonalButton(onClick = { scope.launch { lib.sync() } }, enabled = !syncing) { Text(stringResource(if (syncing) R.string.settings_syncing else R.string.settings_sync_now)) }
+                    TextButton(onClick = { deconnexion = true }) { Text(stringResource(R.string.settings_change_server), color = Bad) }
                 }
-                if (server == ServerState.UNAUTHORIZED) Text("La session a expiré ou l'appareil a été révoqué : choisis à nouveau ton profil.", color = Bad, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
+                if (server == ServerState.UNAUTHORIZED) Text(stringResource(R.string.settings_session_expired), color = Bad, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 10.dp))
             }
             conn?.profile?.let { u ->
                 Row(
@@ -130,40 +133,41 @@ fun SettingsScreen() {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(u.name, style = MaterialTheme.typography.titleMedium)
-                        Text(if (u.role == "admin") "Administrateur" else "Lecteur", color = Muted, style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(if (u.role == "admin") R.string.role_admin else R.string.role_reader), color = Muted, style = MaterialTheme.typography.bodySmall)
                     }
-                    FilledTonalButton(onClick = { scope.launch { lib.signOutProfile() } }) { Text("Changer de profil") }
+                    FilledTonalButton(onClick = { scope.launch { lib.signOutProfile() } }) { Text(stringResource(R.string.profile_switch)) }
                 }
             }
-            Ligne("Lecteur", "${modeLabel(reader)} · ${if (reader.cropBorders) "rognage auto" else "sans rognage"}") { panneauLecteur = true }
-            Ligne("Stockage et téléchargements", if (rules.wifiOnly) "Wi-Fi uniquement" else "Tout réseau") { panneauStockage = true }
+            Ligne(stringResource(R.string.settings_reader), modeLabel(reader) + " · " + stringResource(if (reader.cropBorders) R.string.settings_crop_auto else R.string.settings_crop_none)) { panneauLecteur = true }
+            Ligne(stringResource(R.string.settings_storage), stringResource(if (rules.wifiOnly) R.string.rules_wifi_only else R.string.rules_any_network)) { panneauStockage = true }
             if (BuildConfig.SELF_UPDATE) {
                 Carte {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.SystemUpdate, null, tint = if (maj != null) Gold else Muted)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(if (maj != null) "Mise à jour disponible : ${maj!!.versionName}" else "NineReader est à jour", style = MaterialTheme.typography.titleMedium)
-                            Text("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = Muted, style = MaterialTheme.typography.bodySmall)
+                            Text(if (maj != null) stringResource(R.string.update_available, maj!!.versionName) else stringResource(R.string.update_up_to_date), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.version_with_code, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), color = Muted, style = MaterialTheme.typography.bodySmall)
                             maj?.notes?.takeIf { it.isNotBlank() }?.let { Text(it, color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
                         }
                         if (maj != null && majProgres == null) Button(onClick = {
                             val u = conn?.url ?: return@Button
                             majProgres = 0f
                             scope.launch { runCatching { Updater.downloadAndInstall(ctx, u) { majProgres = it } }; majProgres = null }
-                        }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Text("Installer") }
+                        }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Text(stringResource(R.string.update_install)) }
                     }
                     majProgres?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp), color = Gold) }
                 }
             } else {
-                Text("Version ${BuildConfig.VERSION_NAME}", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.version_name, BuildConfig.VERSION_NAME), color = Muted, style = MaterialTheme.typography.bodySmall)
             }
-            Text("NineReader — le 9ᵉ art, chez toi.", color = Muted.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 20.dp))
+            APropos()
+            Text(stringResource(R.string.settings_tagline), color = Muted.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 20.dp))
         }
     }
 
     if (panneauLecteur) ModalBottomSheet(onDismissRequest = { panneauLecteur = false }, containerColor = Panel) {
-        Text("LECTEUR — RÉGLAGES PAR DÉFAUT", style = Eyebrow, modifier = Modifier.padding(horizontal = 28.dp))
+        Text(stringResource(R.string.settings_reader_defaults).uppercase(), style = Eyebrow, modifier = Modifier.padding(horizontal = 28.dp))
         ReaderSettingsPanel(reader, landscape = false) { s -> scope.launch { g.settings.saveReader(s) } }
     }
     if (panneauStockage) ModalBottomSheet(onDismissRequest = { panneauStockage = false }, containerColor = Panel) {
@@ -171,18 +175,41 @@ fun SettingsScreen() {
     }
     if (deconnexion) AlertDialog(
         onDismissRequest = { deconnexion = false },
-        title = { Text("Changer de serveur ?") },
-        text = { Text("Les albums téléchargés restent sur la tablette ; la progression non synchronisée est conservée et sera envoyée au prochain serveur appairé.") },
-        confirmButton = { TextButton(onClick = { deconnexion = false; scope.launch { lib.disconnect() } }) { Text("Continuer", color = Bad) } },
-        dismissButton = { TextButton(onClick = { deconnexion = false }) { Text("Annuler") } },
+        title = { Text(stringResource(R.string.settings_change_server_title)) },
+        text = { Text(stringResource(R.string.settings_change_server_body)) },
+        confirmButton = { TextButton(onClick = { deconnexion = false; scope.launch { lib.disconnect() } }) { Text(stringResource(R.string.action_next), color = Bad) } },
+        dismissButton = { TextButton(onClick = { deconnexion = false }) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
-fun modeLabel(s: ReaderSettings) = when (s.mode) {
-    app.ninereader.data.ReadingMode.PAGED_LTR -> "Pages, gauche → droite"
-    app.ninereader.data.ReadingMode.PAGED_RTL -> "Pages, droite → gauche (manga)"
-    app.ninereader.data.ReadingMode.VERTICAL -> "Défilement vertical continu"
-    app.ninereader.data.ReadingMode.WEBTOON -> "Webtoon"
+@Composable
+fun modeLabel(s: ReaderSettings) = stringResource(when (s.mode) {
+    app.ninereader.data.ReadingMode.PAGED_LTR -> R.string.mode_paged_ltr
+    app.ninereader.data.ReadingMode.PAGED_RTL -> R.string.mode_paged_rtl
+    app.ninereader.data.ReadingMode.VERTICAL -> R.string.mode_vertical
+    app.ninereader.data.ReadingMode.WEBTOON -> R.string.mode_webtoon
+})
+
+/** À propos : licence, rappel copie privée, liens site et confidentialité (page adaptée à la langue). */
+@Composable
+private fun APropos() {
+    val uri = LocalUriHandler.current
+    Column(Modifier.padding(top = 20.dp)) {
+        Text(stringResource(R.string.about_title).uppercase(), style = Eyebrow)
+        Spacer(Modifier.height(10.dp))
+        Carte {
+            Text(stringResource(R.string.about_license), style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.about_private_copy), color = Muted, style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                val site = stringResource(R.string.about_website_url)
+                val confidentialite = stringResource(R.string.about_privacy_url)
+                TextButton(onClick = { runCatching { uri.openUri(site) } }) { Text(stringResource(R.string.about_website), color = Gold) }
+                TextButton(onClick = { runCatching { uri.openUri(confidentialite) } }) { Text(stringResource(R.string.about_privacy), color = Gold) }
+            }
+        }
+    }
 }
 
 @Composable

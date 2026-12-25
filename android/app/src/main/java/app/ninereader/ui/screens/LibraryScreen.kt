@@ -1,5 +1,9 @@
 package app.ninereader.ui.screens
 
+import app.ninereader.R
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,8 +65,9 @@ import app.ninereader.ui.theme.Gold
 import app.ninereader.ui.theme.Muted
 import java.text.Normalizer
 
-private enum class Tri(val label: String) { NOM("Nom"), AJOUT("Ajout récent"), ANNEE("Année"), TAILLE("Nombre d'albums") }
-private enum class Filtre(val label: String) { TOUT("Tout"), NON_LUS("Non lus"), EN_COURS("En cours"), LUS("Lus"), HORS_LIGNE("Sur la tablette") }
+// libellés résolus à la composition (langue courante)
+private enum class Tri(@StringRes val label: Int) { NOM(R.string.sort_name), AJOUT(R.string.sort_recent), ANNEE(R.string.sort_year), TAILLE(R.string.sort_book_count) }
+private enum class Filtre(@StringRes val label: Int) { TOUT(R.string.filter_all), NON_LUS(R.string.filter_unread), EN_COURS(R.string.filter_in_progress), LUS(R.string.filter_read), HORS_LIGNE(R.string.tab_on_device) }
 
 fun sansAccents(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase()
 
@@ -119,8 +124,8 @@ fun LibraryScreen(openSearch: Boolean) {
         item(span = { GridItemSpan(maxLineSpan) }, key = "entete") {
             Column(Modifier.statusBarsPadding().padding(top = 24.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Bibliothèque", style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
-                    Text("${series.size} séries · ${series.sumOf { it.count }} albums", color = Muted, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.tab_library), style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
+                    Text(pluralStringResource(R.plurals.series_count, series.size, series.size) + " · " + series.sumOf { it.count }.let { pluralStringResource(R.plurals.books_count, it, it) }, color = Muted, style = MaterialTheme.typography.bodySmall)
                 }
                 Spacer(Modifier.height(20.dp))
                 Row(
@@ -134,21 +139,21 @@ fun LibraryScreen(openSearch: Boolean) {
                         textStyle = TextStyle(color = Color.White, fontSize = 16.sp, fontFamily = Body),
                         cursorBrush = SolidColor(Gold),
                         modifier = Modifier.weight(1f).padding(vertical = 12.dp).focusRequester(focus),
-                        decorationBox = { inner -> if (q.isEmpty()) Text("Série, titre, auteur…", color = Muted, fontSize = 16.sp); inner() },
+                        decorationBox = { inner -> if (q.isEmpty()) Text(stringResource(R.string.library_search_hint), color = Muted, fontSize = 16.sp); inner() },
                     )
                     if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, null, tint = Muted) }
                     Box {
-                        IconButton(onClick = { menuTri = true }) { Icon(Icons.AutoMirrored.Rounded.Sort, "Trier", tint = Muted) }
+                        IconButton(onClick = { menuTri = true }) { Icon(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.action_sort), tint = Muted) }
                         DropdownMenu(menuTri, { menuTri = false }) {
                             Tri.entries.forEach { t ->
-                                DropdownMenuItem(text = { Text(t.label, color = if (t == tri) Gold else Color.Unspecified) }, onClick = { tri = t; menuTri = false })
+                                DropdownMenuItem(text = { Text(stringResource(t.label), color = if (t == tri) Gold else Color.Unspecified) }, onClick = { tri = t; menuTri = false })
                             }
                         }
                     }
                 }
                 Spacer(Modifier.height(14.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(Filtre.entries) { f -> Pill(f.label, filtre == f) { filtre = f } }
+                    items(Filtre.entries) { f -> Pill(stringResource(f.label), filtre == f) { filtre = f } }
                 }
                 if (genres.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
@@ -160,14 +165,14 @@ fun LibraryScreen(openSearch: Boolean) {
             }
         }
         if (livresTrouves.isNotEmpty()) {
-            item(span = { GridItemSpan(maxLineSpan) }, key = "t-albums") { Text("Albums", style = MaterialTheme.typography.titleLarge) }
+            item(span = { GridItemSpan(maxLineSpan) }, key = "t-albums") { Text(stringResource(R.string.library_books), style = MaterialTheme.typography.titleLarge) }
             items(livresTrouves, key = { "b" + it.uuid }) { b -> BookCard(b, showSeries = true) { nav.open(BookKey(b.uuid)) } }
-            item(span = { GridItemSpan(maxLineSpan) }, key = "t-series") { Text("Séries", style = MaterialTheme.typography.titleLarge) }
+            item(span = { GridItemSpan(maxLineSpan) }, key = "t-series") { Text(stringResource(R.string.home_series), style = MaterialTheme.typography.titleLarge) }
         }
         items(liste, key = { it.uuid }) { s -> SeriesCard(s, Modifier.animateItem()) { nav.open(SeriesKey(s.uuid)) } }
         if (liste.isEmpty() && livresTrouves.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text("Aucun résultat.", color = Muted, modifier = Modifier.padding(top = 40.dp), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.library_no_results), color = Muted, modifier = Modifier.padding(top = 40.dp), style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

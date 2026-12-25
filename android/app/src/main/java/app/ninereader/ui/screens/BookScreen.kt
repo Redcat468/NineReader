@@ -1,5 +1,8 @@
 package app.ninereader.ui.screens
 
+import app.ninereader.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -94,7 +97,7 @@ fun BookScreen(uuid: String) {
             Cover(livre.uuid, livre.coverRev, livre.color, Modifier.fillMaxWidth().height(520.dp).blur(70.dp).graphicsLayer { alpha = 0.5f; scaleX = 1.4f; scaleY = 1.4f }, RoundedCornerShape(0.dp))
             Box(Modifier.fillMaxWidth().height(520.dp).background(Brush.verticalGradient(0f to Ink.copy(alpha = 0.1f), 1f to Ink)))
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(bottom = 48.dp)) {
-                IconButton(onClick = { nav.back() }, modifier = Modifier.padding(start = 12.dp, top = 4.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
+                IconButton(onClick = { nav.back() }, modifier = Modifier.padding(start = 12.dp, top = 4.dp)) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back)) }
                 val contenu: @Composable () -> Unit = {
                     Column(Modifier.padding(horizontal = 28.dp)) {
                         Text(
@@ -105,7 +108,7 @@ fun BookScreen(uuid: String) {
                         Text(if (livre.kind == "oneshot") livre.displayName else listOfNotNull(livre.displayName, livre.cleanTitle).filter { it.isNotBlank() }.joinToString(" — "), style = if (wide) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            listOfNotNull(livre.year?.toString(), livre.publisher, "${livre.pages} pages", humanSize(livre.size), livre.lang?.uppercase()).joinToString(" · "),
+                            listOfNotNull(livre.year?.toString(), livre.publisher, pluralStringResource(R.plurals.pages_count, livre.pages, livre.pages), humanSize(livre.size), livre.lang?.uppercase()).joinToString(" · "),
                             color = Muted, style = MaterialTheme.typography.bodyMedium,
                         )
                         if (livre.page != null && livre.page > 0) {
@@ -113,23 +116,23 @@ fun BookScreen(uuid: String) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 ProgressLine(if (livre.isRead) 1f else livre.progressFraction, Modifier.width(180.dp), 4.dp)
                                 Spacer(Modifier.width(12.dp))
-                                Text(if (livre.isRead) "Lu ${relativeTime(livre.progressUpdated)}" else "Page ${livre.page + 1} / ${livre.pages} · ${relativeTime(livre.progressUpdated)}", color = Muted, style = MaterialTheme.typography.bodySmall)
+                                Text(if (livre.isRead) stringResource(R.string.book_read_ago, relativeTime(livre.progressUpdated)) else stringResource(R.string.page_of, livre.page + 1, livre.pages) + " · " + relativeTime(livre.progressUpdated), color = Muted, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                         Spacer(Modifier.height(20.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             val enCours = livre.page != null && livre.page > 0 && !livre.isRead
                             Button(onClick = { nav.open(ReaderKey(livre.uuid)) }, colors = ButtonDefaults.buttonColors(containerColor = cs.primary, contentColor = cs.onPrimary), contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)) {
-                                Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text(if (enCours) "Reprendre" else if (livre.isRead) "Relire" else "Lire")
+                                Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(6.dp)); Text(stringResource(if (enCours) R.string.action_continue else if (livre.isRead) R.string.action_read_again else R.string.action_read))
                             }
                             Telechargement(livre)
                             if (livre.isRead || (livre.page ?: 0) > 0) {
                                 OutlinedButton(onClick = { scope.launch { lib.resetProgress(livre.uuid, livre.pages); lib.pushProgressSoon() } }) {
-                                    Icon(Icons.Rounded.Replay, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Non lu")
+                                    Icon(Icons.Rounded.Replay, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.action_mark_unread))
                                 }
                             }
                             if (!livre.isRead) OutlinedButton(onClick = { scope.launch { lib.saveProgress(livre.uuid, (livre.pages - 1).coerceAtLeast(0), livre.pages, true); lib.pushProgressSoon() } }) {
-                                Icon(Icons.Rounded.Done, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Marquer comme lu")
+                                Icon(Icons.Rounded.Done, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.action_mark_read))
                             }
                         }
                         if (!livre.summary.isNullOrBlank()) {
@@ -151,7 +154,7 @@ fun BookScreen(uuid: String) {
                     contenu()
                 }
                 if (serie.size > 1) {
-                    Text("Dans la série", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 28.dp, top = 36.dp, bottom = 14.dp))
+                    Text(stringResource(R.string.book_in_series), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 28.dp, top = 36.dp, bottom = 14.dp))
                     LazyRow(contentPadding = PaddingValues(horizontal = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         items(serie, key = { it.uuid }) { x ->
                             BookCard(x, Modifier.width(120.dp).graphicsLayer { alpha = if (x.uuid == livre.uuid) 0.45f else 1f }) { if (x.uuid != livre.uuid) nav.replace(BookKey(x.uuid)) }
@@ -170,7 +173,7 @@ private fun Telechargement(livre: BookRow) {
     when (livre.dlState) {
         null, DlState.FAILED -> FilledTonalButton(onClick = { scope.launch { lib.enqueue(listOf(livre.uuid)) } }) {
             Icon(Icons.Rounded.CloudDownload, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-            Text(if (livre.dlState == DlState.FAILED) "Réessayer le téléchargement" else "Télécharger · ${humanSize(livre.size)}")
+            Text(if (livre.dlState == DlState.FAILED) stringResource(R.string.download_retry) else stringResource(R.string.download_with_size, humanSize(livre.size)))
         }
         DlState.QUEUED, DlState.RUNNING, DlState.PAUSED -> FilledTonalButton(onClick = { scope.launch { lib.cancelDownload(livre.uuid) } }) {
             val f = if ((livre.dlTotal ?: 0) > 0) (livre.dlBytes ?: 0).toFloat() / livre.dlTotal!! else 0f
@@ -178,16 +181,16 @@ private fun Telechargement(livre: BookRow) {
                 androidx.compose.material3.CircularProgressIndicator(progress = { f }, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.width(8.dp))
-            Text(if (livre.dlState == DlState.QUEUED) "En attente…" else "${(f * 100).toInt()} %")
-            Spacer(Modifier.width(6.dp)); Icon(Icons.Rounded.Close, "Annuler", Modifier.size(16.dp))
+            Text(if (livre.dlState == DlState.QUEUED) stringResource(R.string.download_queued) else stringResource(R.string.percent, (f * 100).toInt()))
+            Spacer(Modifier.width(6.dp)); Icon(Icons.Rounded.Close, stringResource(R.string.action_cancel), Modifier.size(16.dp))
         }
         DlState.DONE -> {
             FilledTonalButton(onClick = { scope.launch { lib.setPinned(livre.uuid, livre.pinned != true) } }) {
                 Icon(if (livre.pinned == true) Icons.Rounded.PushPin else Icons.Outlined.PushPin, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                Text(if (livre.pinned == true) "Épinglé" else "Sur la tablette")
+                Text(stringResource(if (livre.pinned == true) R.string.book_pinned else R.string.tab_on_device))
             }
             OutlinedButton(onClick = { scope.launch { lib.cancelDownload(livre.uuid) } }) {
-                Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Retirer")
+                Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.action_remove))
             }
         }
     }
@@ -196,8 +199,8 @@ private fun Telechargement(livre: BookRow) {
 @Composable
 private fun Credits(b: BookRow) {
     val lignes = listOfNotNull(
-        b.writer?.let { "Scénario" to it }, b.penciller?.let { "Dessin" to it }, b.colorist?.let { "Couleurs" to it },
-        b.publisher?.let { "Éditeur" to it }, b.genre?.let { "Genre" to it },
+        b.writer?.let { stringResource(R.string.credit_writer) to it }, b.penciller?.let { stringResource(R.string.credit_artist) to it }, b.colorist?.let { stringResource(R.string.credit_colors) to it },
+        b.publisher?.let { stringResource(R.string.credit_publisher) to it }, b.genre?.let { stringResource(R.string.credit_genre) to it },
     )
     if (lignes.isEmpty()) return
     Column(Modifier.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.04f)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

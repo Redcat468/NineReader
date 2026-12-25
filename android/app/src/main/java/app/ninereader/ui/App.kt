@@ -2,6 +2,8 @@ package app.ninereader.ui
 
 import app.ninereader.R
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -148,13 +150,14 @@ val LocalNav = compositionLocalOf<Nav> { error("Nav absente") }
 @OptIn(ExperimentalSharedTransitionApi::class)
 val LocalShared = compositionLocalOf<SharedTransitionScope?> { null }
 
-private data class Tab(val key: NavKey, val label: String, val icon: ImageVector)
+// libellé résolu à la composition (langue courante)
+private data class Tab(val key: NavKey, @StringRes val label: Int, val icon: ImageVector)
 
 private val tabs = listOf(
-    Tab(HomeKey, "Accueil", Icons.Rounded.Home),
-    Tab(LibraryKey(), "Bibliothèque", Icons.Rounded.GridView),
-    Tab(DownloadsKey, "Sur la tablette", Icons.Rounded.DownloadForOffline),
-    Tab(SettingsKey, "Réglages", Icons.Rounded.Settings),
+    Tab(HomeKey, R.string.tab_home, Icons.Rounded.Home),
+    Tab(LibraryKey(), R.string.tab_library, Icons.Rounded.GridView),
+    Tab(DownloadsKey, R.string.tab_on_device, Icons.Rounded.DownloadForOffline),
+    Tab(SettingsKey, R.string.tab_settings, Icons.Rounded.Settings),
 )
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -181,7 +184,7 @@ fun NineApp() {
             Row(Modifier.fillMaxSize().background(Ink)) {
                 AnimatedVisibility(wide && topLevel, enter = fadeIn(), exit = fadeOut()) {
                     NavigationRail(containerColor = Ink, modifier = Modifier.fillMaxHeight().padding(top = 12.dp, start = 16.dp, end = 8.dp), header = {
-                        Image(painterResource(R.drawable.logo_mark), contentDescription = "NineReader", modifier = Modifier.padding(vertical = 18.dp).size(40.dp))
+                        Image(painterResource(R.drawable.logo_mark), contentDescription = stringResource(R.string.app_name), modifier = Modifier.padding(vertical = 18.dp).size(40.dp))
                     }) {
                         Spacer(Modifier.weight(1f))
                         tabs.forEach { t ->
@@ -189,7 +192,7 @@ fun NineApp() {
                                 selected = current?.let { it::class == t.key::class } == true,
                                 onClick = { if (current?.let { it::class == t.key::class } != true) nav.root(t.key) },
                                 icon = { Icon(t.icon, null) },
-                                label = { Text(t.label, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2) },
+                                label = { Text(stringResource(t.label), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2) },
                                 colors = NavigationRailItemDefaults.colors(indicatorColor = Gold.copy(alpha = 0.18f), selectedIconColor = Gold, selectedTextColor = Gold, unselectedIconColor = Muted, unselectedTextColor = Muted),
                                 modifier = Modifier.padding(vertical = 6.dp).width(96.dp),
                             )
@@ -202,7 +205,7 @@ fun NineApp() {
                         Row(Modifier.fillMaxWidth().background(Color(0xFF2A2212)).statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Rounded.CloudOff, null, tint = Gold, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text("Serveur injoignable — lecture hors ligne. La progression sera synchronisée au retour.", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f))
+                            Text(stringResource(R.string.offline_banner), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f))
                         }
                     }
                     Box(Modifier.weight(1f)) {
@@ -231,7 +234,7 @@ fun NineApp() {
                                     selected = current?.let { it::class == t.key::class } == true,
                                     onClick = { nav.root(t.key) },
                                     icon = { Icon(t.icon, null) },
-                                    label = { Text(t.label, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2) },
+                                    label = { Text(stringResource(t.label), textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2) },
                                     colors = NavigationBarItemDefaults.colors(indicatorColor = Gold.copy(alpha = 0.18f), selectedIconColor = Gold, selectedTextColor = Gold),
                                 )
                             }

@@ -1,5 +1,7 @@
 package app.ninereader.ui.screens
 
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.width
 import app.ninereader.R
 import androidx.compose.ui.res.painterResource
@@ -96,6 +98,7 @@ private const val LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
 @Composable
 fun ConnectScreen() {
     val ctx = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     var permis by remember {
         mutableStateOf(Build.VERSION.SDK_INT < 37 || ContextCompat.checkSelfPermission(ctx, LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED)
@@ -133,7 +136,7 @@ fun ConnectScreen() {
         val u = (if (url.startsWith("http")) url else "http://$url").let { if (Regex(":\\d+").containsMatchIn(it.substringAfter("://"))) it else "$it:8420" }
         runCatching { Http.api(u).info("${u.trimEnd('/')}/api/v1/info") }
             .onSuccess { cible = FoundServer(it.name, u) }
-            .onFailure { erreur = "Aucun serveur NineReader à cette adresse." }
+            .onFailure { erreur = res.getString(R.string.connect_no_server) }
         occupe = false
     }
 
@@ -151,7 +154,7 @@ fun ConnectScreen() {
                 pushStyle(androidx.compose.ui.text.SpanStyle(color = Gold)); append("Reader"); pop()
             }, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(6.dp))
-            Text("Ta bibliothèque de BD, partout dans la maison — et hors ligne.", color = Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.connect_tagline), color = Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(40.dp))
 
             val appaire by NineApp.graph.pairing.collectAsState()
@@ -163,7 +166,7 @@ fun ConnectScreen() {
                 if (c == null) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                         if (!manuel) {
-                            Text("SERVEURS SUR LE RÉSEAU", style = Eyebrow)
+                            Text(stringResource(R.string.connect_servers_on_network).uppercase(), style = Eyebrow)
                             Spacer(Modifier.height(14.dp))
                             if (trouves.isEmpty()) Recherche()
                             trouves.forEach { s ->
@@ -182,23 +185,23 @@ fun ConnectScreen() {
                                 }
                             }
                             Spacer(Modifier.height(18.dp))
-                            TextButton(onClick = { manuel = true }) { Icon(Icons.Rounded.Edit, null, Modifier.size(16.dp)); Spacer(Modifier.width(8.dp)); Text("Saisir l'adresse manuellement") }
+                            TextButton(onClick = { manuel = true }) { Icon(Icons.Rounded.Edit, null, Modifier.size(16.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.connect_enter_address)) }
                         } else {
                             OutlinedTextField(
-                                adresse, { adresse = it; erreur = null }, label = { Text("Adresse du serveur") },
+                                adresse, { adresse = it; erreur = null }, label = { Text(stringResource(R.string.connect_server_address)) },
                                 placeholder = { Text("192.168.1.20:8420") }, singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
                             )
                             Spacer(Modifier.height(16.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                TextButton(onClick = { manuel = false }) { Text("Retour") }
+                                TextButton(onClick = { manuel = false }) { Text(stringResource(R.string.action_back)) }
                                 Button(onClick = { verifier(adresse.trim()) }, enabled = adresse.isNotBlank() && !occupe) {
-                                    if (occupe) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text("Continuer")
+                                    if (occupe) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.action_next))
                                 }
                             }
                         }
-                        if (!permis) Text("Autorise l'accès au réseau local pour détecter le serveur automatiquement.", color = Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
+                        if (!permis) Text(stringResource(R.string.connect_allow_local_network), color = Muted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
                         erreur?.let { Text(it, color = Bad, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp)) }
                     }
                 } else {
@@ -218,11 +221,12 @@ private fun Recherche() {
         Box(Modifier.size(90.dp).scale(s).alpha(a).clip(CircleShape).border(2.dp, Gold, CircleShape))
         Box(Modifier.size(14.dp).clip(CircleShape).background(Gold))
     }
-    Text("Recherche en cours…", color = Muted, style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(R.string.connect_searching), color = Muted, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
 private fun Appairage(s: FoundServer, onBack: () -> Unit) {
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     var code by remember { mutableStateOf("") }
     var erreur by remember { mutableStateOf<String?>(null) }
@@ -238,7 +242,7 @@ private fun Appairage(s: FoundServer, onBack: () -> Unit) {
                 val g = NineApp.graph
                 g.settings.saveConnection(s.url, r.token, s.name)   // étape suivante : choix du profil
             }
-            .onFailure { erreur = "Code invalide ou expiré."; code = "" }
+            .onFailure { erreur = res.getString(R.string.connect_invalid_code); code = "" }
         occupe = false
     }
 
@@ -248,7 +252,7 @@ private fun Appairage(s: FoundServer, onBack: () -> Unit) {
             Text(s.name, style = MaterialTheme.typography.titleMedium)
         }
         Spacer(Modifier.height(10.dp))
-        Text("Dans l'interface web, ouvre Gestion › Appareils et génère un code.", color = Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.connect_pair_instructions), color = Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(26.dp))
         BasicTextField(
             value = code,
@@ -276,6 +280,6 @@ private fun Appairage(s: FoundServer, onBack: () -> Unit) {
         if (occupe) CircularProgressIndicator(color = Gold)
         erreur?.let { Text(it, color = Bad) }
         Spacer(Modifier.height(12.dp))
-        Button(onClick = { valider() }, enabled = code.length == 6 && !occupe, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Text("Associer cette tablette") }
+        Button(onClick = { valider() }, enabled = code.length == 6 && !occupe, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink)) { Text(stringResource(R.string.connect_pair_button)) }
     }
 }

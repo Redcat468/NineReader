@@ -1,5 +1,7 @@
 package app.ninereader.reader
 
+import app.ninereader.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -57,67 +59,67 @@ fun ReaderSettingsPanel(
     val paged = s.mode == ReadingMode.PAGED_LTR || s.mode == ReadingMode.PAGED_RTL
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp).padding(bottom = 32.dp).navigationBarsPadding()) {
         header?.invoke()
-        Titre("MODE DE LECTURE")
+        Titre(stringResource(R.string.reader_section_mode).uppercase())
         Choix(
             listOf(
-                Triple(ReadingMode.PAGED_LTR, "Pages", Icons.AutoMirrored.Rounded.MenuBook),
-                Triple(ReadingMode.PAGED_RTL, "Manga", Icons.Rounded.AutoStories),
-                Triple(ReadingMode.VERTICAL, "Vertical", Icons.Rounded.ViewDay),
-                Triple(ReadingMode.WEBTOON, "Webtoon", Icons.Rounded.ViewStream),
+                Triple(ReadingMode.PAGED_LTR, stringResource(R.string.reader_mode_pages), Icons.AutoMirrored.Rounded.MenuBook),
+                Triple(ReadingMode.PAGED_RTL, stringResource(R.string.reader_mode_manga), Icons.Rounded.AutoStories),
+                Triple(ReadingMode.VERTICAL, stringResource(R.string.reader_mode_vertical), Icons.Rounded.ViewDay),
+                Triple(ReadingMode.WEBTOON, stringResource(R.string.mode_webtoon), Icons.Rounded.ViewStream),
             ), s.mode,
         ) { onChange(s.copy(mode = it)) }
 
-        Titre("AJUSTEMENT")
+        Titre(stringResource(R.string.reader_section_fit).uppercase())
         Choix(
             listOf(
-                Triple(FitMode.SCREEN, "Écran", null),
-                Triple(FitMode.WIDTH, "Largeur", null),
-                Triple(FitMode.HEIGHT, "Hauteur", null),
+                Triple(FitMode.SCREEN, stringResource(R.string.reader_fit_screen), null),
+                Triple(FitMode.WIDTH, stringResource(R.string.reader_fit_width), null),
+                Triple(FitMode.HEIGHT, stringResource(R.string.reader_fit_height), null),
             ), s.fit,
         ) { onChange(s.copy(fit = it)) }
-        Interrupteur("Rogner les marges automatiquement", "Supprime les bords blancs ou noirs autour des planches.", s.cropBorders) { onChange(s.copy(cropBorders = it)) }
+        Interrupteur(stringResource(R.string.reader_crop_title), stringResource(R.string.reader_crop_desc), s.cropBorders) { onChange(s.copy(cropBorders = it)) }
         if (paged) {
-            Interrupteur("Double page en paysage", "Affiche deux pages côte à côte, comme un album ouvert.", s.spreadsInLandscape) { onChange(s.copy(spreadsInLandscape = it)) }
-            if (s.spreadsInLandscape) Interrupteur("Décaler d'une page", "Corrige l'appariement si les doubles pages sont décalées.", s.spreadOffset) { onChange(s.copy(spreadOffset = it)) }
-            Interrupteur("Couper les doubles pages en portrait", "Une planche panoramique est affichée en deux moitiés.", s.splitSpreadsInPortrait) { onChange(s.copy(splitSpreadsInPortrait = it)) }
-            Interrupteur("Animation de page", null, s.pageAnimation) { onChange(s.copy(pageAnimation = it)) }
+            Interrupteur(stringResource(R.string.reader_spreads_title), stringResource(R.string.reader_spreads_desc), s.spreadsInLandscape) { onChange(s.copy(spreadsInLandscape = it)) }
+            if (s.spreadsInLandscape) Interrupteur(stringResource(R.string.reader_spread_offset_title), stringResource(R.string.reader_spread_offset_desc), s.spreadOffset) { onChange(s.copy(spreadOffset = it)) }
+            Interrupteur(stringResource(R.string.reader_split_title), stringResource(R.string.reader_split_desc), s.splitSpreadsInPortrait) { onChange(s.copy(splitSpreadsInPortrait = it)) }
+            Interrupteur(stringResource(R.string.reader_page_animation), null, s.pageAnimation) { onChange(s.copy(pageAnimation = it)) }
         } else {
-            Curseur("Espace entre les pages", s.verticalGap.toFloat(), 0f..48f, "${s.verticalGap} dp") { onChange(s.copy(verticalGap = it.toInt())) }
+            Curseur(stringResource(R.string.reader_vertical_gap), s.verticalGap.toFloat(), 0f..48f, "${s.verticalGap} dp") { onChange(s.copy(verticalGap = it.toInt())) }
         }
 
-        Titre("NAVIGATION")
+        Titre(stringResource(R.string.reader_section_navigation).uppercase())
         Choix(
             listOf(
-                Triple(TapLayout.SIDES, "Côtés", null),
-                Triple(TapLayout.EDGES, "Bords", null),
-                Triple(TapLayout.L_SHAPE, "En L", null),
-                Triple(TapLayout.OFF, "Aucune", null),
+                Triple(TapLayout.SIDES, stringResource(R.string.reader_tap_sides), null),
+                Triple(TapLayout.EDGES, stringResource(R.string.reader_tap_edges), null),
+                Triple(TapLayout.L_SHAPE, stringResource(R.string.reader_tap_l_shape), null),
+                Triple(TapLayout.OFF, stringResource(R.string.reader_tap_off), null),
             ), s.tapLayout,
         ) { onChange(s.copy(tapLayout = it)) }
-        if (s.tapLayout != TapLayout.OFF) Interrupteur("Inverser les zones de toucher", null, s.invertTaps) { onChange(s.copy(invertTaps = it)) }
-        Interrupteur("Tourner les pages avec le volume", null, s.volumeKeys) { onChange(s.copy(volumeKeys = it)) }
-        Curseur("Zoom du double-toucher", s.doubleTapZoom, 1.5f..5f, "×${"%.1f".format(s.doubleTapZoom)}") { onChange(s.copy(doubleTapZoom = it)) }
+        if (s.tapLayout != TapLayout.OFF) Interrupteur(stringResource(R.string.reader_invert_taps), null, s.invertTaps) { onChange(s.copy(invertTaps = it)) }
+        Interrupteur(stringResource(R.string.reader_volume_keys), null, s.volumeKeys) { onChange(s.copy(volumeKeys = it)) }
+        Curseur(stringResource(R.string.reader_double_tap_zoom), s.doubleTapZoom, 1.5f..5f, "×${"%.1f".format(s.doubleTapZoom)}") { onChange(s.copy(doubleTapZoom = it)) }
 
-        Titre("AFFICHAGE")
+        Titre(stringResource(R.string.reader_section_display).uppercase())
         Choix(
             listOf(
-                Triple(PageBackground.BLACK, "Noir", null),
-                Triple(PageBackground.GRAY, "Gris", null),
-                Triple(PageBackground.WHITE, "Blanc", null),
-                Triple(PageBackground.AUTO, "Auto", null),
+                Triple(PageBackground.BLACK, stringResource(R.string.reader_bg_black), null),
+                Triple(PageBackground.GRAY, stringResource(R.string.reader_bg_gray), null),
+                Triple(PageBackground.WHITE, stringResource(R.string.reader_bg_white), null),
+                Triple(PageBackground.AUTO, stringResource(R.string.reader_bg_auto), null),
             ), s.background,
         ) { onChange(s.copy(background = it)) }
         Choix(
-            listOf(Triple(0, "Rotation auto", null), Triple(1, "Portrait", null), Triple(2, "Paysage", null)),
+            listOf(Triple(0, stringResource(R.string.reader_orientation_auto), null), Triple(1, stringResource(R.string.reader_orientation_portrait), null), Triple(2, stringResource(R.string.reader_orientation_landscape), null)),
             s.lockOrientation,
         ) { onChange(s.copy(lockOrientation = it)) }
-        Interrupteur("Luminosité du système", null, s.brightness < 0) { onChange(s.copy(brightness = if (it) -1f else 0.5f)) }
-        if (s.brightness >= 0) Curseur("Luminosité", s.brightness, 0.01f..1f, "${(s.brightness * 100).toInt()} %") { onChange(s.copy(brightness = it)) }
-        Curseur("Filtre chaud (lecture du soir)", s.warmth, 0f..1f, if (s.warmth == 0f) "désactivé" else "${(s.warmth * 100).toInt()} %") { onChange(s.copy(warmth = it)) }
-        Interrupteur("Niveaux de gris", null, s.grayscale) { onChange(s.copy(grayscale = it)) }
-        Interrupteur("Plein écran", "Masque les barres système pendant la lecture.", s.fullscreen) { onChange(s.copy(fullscreen = it)) }
-        Interrupteur("Garder l'écran allumé", null, s.keepScreenOn) { onChange(s.copy(keepScreenOn = it)) }
-        Interrupteur("Afficher le numéro de page", null, s.showPageNumber) { onChange(s.copy(showPageNumber = it)) }
+        Interrupteur(stringResource(R.string.reader_system_brightness), null, s.brightness < 0) { onChange(s.copy(brightness = if (it) -1f else 0.5f)) }
+        if (s.brightness >= 0) Curseur(stringResource(R.string.reader_brightness), s.brightness, 0.01f..1f, stringResource(R.string.percent, (s.brightness * 100).toInt())) { onChange(s.copy(brightness = it)) }
+        Curseur(stringResource(R.string.reader_warmth), s.warmth, 0f..1f, if (s.warmth == 0f) stringResource(R.string.reader_warmth_off) else stringResource(R.string.percent, (s.warmth * 100).toInt())) { onChange(s.copy(warmth = it)) }
+        Interrupteur(stringResource(R.string.reader_grayscale), null, s.grayscale) { onChange(s.copy(grayscale = it)) }
+        Interrupteur(stringResource(R.string.reader_fullscreen_title), stringResource(R.string.reader_fullscreen_desc), s.fullscreen) { onChange(s.copy(fullscreen = it)) }
+        Interrupteur(stringResource(R.string.reader_keep_screen_on), null, s.keepScreenOn) { onChange(s.copy(keepScreenOn = it)) }
+        Interrupteur(stringResource(R.string.reader_show_page_number), null, s.showPageNumber) { onChange(s.copy(showPageNumber = it)) }
     }
 }
 

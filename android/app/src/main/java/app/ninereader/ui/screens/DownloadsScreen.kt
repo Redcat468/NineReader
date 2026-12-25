@@ -1,5 +1,8 @@
 package app.ninereader.ui.screens
 
+import app.ninereader.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -104,8 +107,8 @@ fun DownloadsScreen() {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 28.dp, end = 28.dp, bottom = 120.dp)) {
             item(key = "head") {
                 Row(Modifier.statusBarsPadding().padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Sur la tablette", style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { reglages = true }) { Icon(Icons.Rounded.Tune, "Règles de stockage") }
+                    Text(stringResource(R.string.tab_on_device), style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
+                    IconButton(onClick = { reglages = true }) { Icon(Icons.Rounded.Tune, stringResource(R.string.storage_rules)) }
                 }
                 Spacer(Modifier.height(20.dp))
                 Jauge(stats.usedBytes, stats.freeBytes, stats.totalBytes, faits.size, rules)
@@ -115,8 +118,8 @@ fun DownloadsScreen() {
             if (file.isNotEmpty()) {
                 item(key = "t-file") {
                     Row(Modifier.padding(top = 30.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("File de téléchargement", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                        if (file.any { it.dlState == DlState.FAILED }) TextButton(onClick = { scope.launch { lib.enqueue(file.map { it.uuid }) } }) { Icon(Icons.Rounded.Refresh, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Tout relancer") }
+                        Text(stringResource(R.string.downloads_queue), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        if (file.any { it.dlState == DlState.FAILED }) TextButton(onClick = { scope.launch { lib.enqueue(file.map { it.uuid }) } }) { Icon(Icons.Rounded.Refresh, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.downloads_retry_all)) }
                     }
                 }
                 items(file, key = { "q" + it.uuid }) { b -> LigneFile(b, Modifier.animateItem()) }
@@ -124,9 +127,9 @@ fun DownloadsScreen() {
             if (parSerie.isEmpty() && file.isEmpty()) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(top = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Rien sur la tablette pour l'instant", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.downloads_empty_title), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(6.dp))
-                        Text("Télécharge un album ou une série entière pour la lire sans réseau.", color = Muted, style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.downloads_empty_body), color = Muted, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -138,7 +141,7 @@ fun DownloadsScreen() {
                         Spacer(Modifier.width(8.dp))
                         val tous = livres.all { it.uuid in selection }
                         TextButton(onClick = { if (tous) selection.removeAll(livres.map { it.uuid }.toSet()) else selection.addAll(livres.map { it.uuid }.filterNot { it in selection }) }) {
-                            Text(if (tous) "Désélectionner" else "Sélectionner")
+                            Text(stringResource(if (tous) R.string.action_deselect else R.string.action_select))
                         }
                     }
                 }
@@ -155,11 +158,11 @@ fun DownloadsScreen() {
                 Modifier.clip(CircleShape).background(Panel).padding(start = 22.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("${selection.size} sélectionné${if (selection.size > 1) "s" else ""} · ${humanSize(total)}", style = MaterialTheme.typography.titleSmall)
+                Text(pluralStringResource(R.plurals.selected_count, selection.size, selection.size) + " · " + humanSize(total), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.width(16.dp))
-                TextButton(onClick = { selection.clear() }) { Text("Annuler") }
+                TextButton(onClick = { selection.clear() }) { Text(stringResource(R.string.action_cancel)) }
                 Button(onClick = { val l = selection.toList(); selection.clear(); scope.launch { lib.deleteLocal(l) } }, colors = ButtonDefaults.buttonColors(containerColor = Bad, contentColor = Color.White)) {
-                    Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Retirer")
+                    Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.action_remove))
                 }
             }
         }
@@ -184,14 +187,14 @@ private fun Jauge(used: Long, free: Long, total: Long, count: Int, rules: Storag
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("$count", fontFamily = Display, style = MaterialTheme.typography.headlineMedium)
-                Text("albums", color = Muted, style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.storage_books_label), color = Muted, style = MaterialTheme.typography.labelSmall)
             }
         }
         Spacer(Modifier.width(24.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Legende(Gold, "NineReader", humanSize(used) + if (rules.maxStorageGb > 0) " / ${rules.maxStorageGb} Go max" else "")
-            Legende(Color.White.copy(alpha = 0.3f), "Autres données", humanSize(autres))
-            Legende(Color.White.copy(alpha = 0.08f), "Libre", humanSize(free))
+            Legende(Gold, "NineReader", humanSize(used) + if (rules.maxStorageGb > 0) " / " + stringResource(R.string.storage_gb_max, rules.maxStorageGb) else "")
+            Legende(Color.White.copy(alpha = 0.3f), stringResource(R.string.storage_other_data), humanSize(autres))
+            Legende(Color.White.copy(alpha = 0.08f), stringResource(R.string.storage_free), humanSize(free))
         }
     }
 }
@@ -209,10 +212,10 @@ private fun Legende(c: Color, k: String, v: String) {
 @Composable
 private fun ReglesResume(r: StorageRules, onClick: () -> Unit) {
     val items = buildList {
-        add(if (r.wifiOnly) "Wi-Fi uniquement" else "Tout réseau")
-        if (r.autoDownloadNext && r.keepAhead > 0) add("${r.keepAhead} tome${if (r.keepAhead > 1) "s" else ""} d'avance")
-        if (r.deleteAfterReadDays > 0) add("suppression ${r.deleteAfterReadDays} j après lecture")
-        if (r.maxStorageGb > 0) add("plafond ${r.maxStorageGb} Go")
+        add(stringResource(if (r.wifiOnly) R.string.rules_wifi_only else R.string.rules_any_network))
+        if (r.autoDownloadNext && r.keepAhead > 0) add(pluralStringResource(R.plurals.rules_keep_ahead, r.keepAhead, r.keepAhead))
+        if (r.deleteAfterReadDays > 0) add(stringResource(R.string.rules_delete_after, r.deleteAfterReadDays))
+        if (r.maxStorageGb > 0) add(stringResource(R.string.rules_cap, r.maxStorageGb))
     }
     Text(
         items.joinToString(" · "), color = Muted, style = MaterialTheme.typography.bodySmall,
@@ -238,12 +241,12 @@ private fun LigneFile(b: BookRow, modifier: Modifier) {
                 }
                 DlState.FAILED -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.ErrorOutline, null, tint = Bad, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(6.dp))
-                    Text("Échec — nouvelle tentative au retour du réseau", color = Bad, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.download_failed_retry), color = Bad, style = MaterialTheme.typography.bodySmall)
                 }
-                else -> Text("En attente · ${humanSize(b.size)}", color = Muted, style = MaterialTheme.typography.bodySmall)
+                else -> Text(stringResource(R.string.download_waiting, humanSize(b.size)), color = Muted, style = MaterialTheme.typography.bodySmall)
             }
         }
-        IconButton(onClick = { scope.launch { lib.cancelDownload(b.uuid) } }) { Icon(Icons.Rounded.Close, "Annuler", tint = Muted) }
+        IconButton(onClick = { scope.launch { lib.cancelDownload(b.uuid) } }) { Icon(Icons.Rounded.Close, stringResource(R.string.action_cancel), tint = Muted) }
     }
 }
 
@@ -267,12 +270,12 @@ private fun LigneLocale(b: BookRow, selected: Boolean, selecting: Boolean, modif
         Column(Modifier.weight(1f)) {
             Text(b.displayName + (b.cleanTitle?.takeIf { b.kind != "oneshot" }?.let { " — $it" } ?: ""), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                listOfNotNull(humanSize(b.size), if (b.isRead) "lu" else if ((b.page ?: 0) > 0) "page ${b.page!! + 1}/${b.pages}" else null).joinToString(" · "),
+                listOfNotNull(humanSize(b.size), if (b.isRead) stringResource(R.string.series_all_read) else if ((b.page ?: 0) > 0) stringResource(R.string.page_short, b.page!! + 1, b.pages) else null).joinToString(" · "),
                 color = Muted, style = MaterialTheme.typography.bodySmall,
             )
         }
         IconButton(onClick = { scope.launch { lib.setPinned(b.uuid, b.pinned != true) } }) {
-            Icon(Icons.Rounded.PushPin, if (b.pinned == true) "Désépingler" else "Épingler", tint = if (b.pinned == true) Gold else Color.White.copy(alpha = 0.25f))
+            Icon(Icons.Rounded.PushPin, stringResource(if (b.pinned == true) R.string.action_unpin else R.string.action_pin), tint = if (b.pinned == true) Gold else Color.White.copy(alpha = 0.25f))
         }
     }
 }
@@ -280,14 +283,14 @@ private fun LigneLocale(b: BookRow, selected: Boolean, selecting: Boolean, modif
 @Composable
 fun ReglesStockage(r: StorageRules, onChange: (StorageRules) -> Unit) {
     Column(Modifier.padding(horizontal = 28.dp).padding(bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("RÈGLES DE STOCKAGE", style = Eyebrow)
+        Text(stringResource(R.string.storage_rules).uppercase(), style = Eyebrow)
         Spacer(Modifier.height(8.dp))
-        Interrupteur("Télécharger uniquement en Wi-Fi", "Évite d'utiliser les données mobiles.", r.wifiOnly) { onChange(r.copy(wifiOnly = it)) }
-        Interrupteur("Préparer la suite automatiquement", "Télécharge les tomes suivants des séries en cours.", r.autoDownloadNext) { onChange(r.copy(autoDownloadNext = it)) }
-        if (r.autoDownloadNext) Curseur("Tomes d'avance", r.keepAhead.toFloat(), 1f..5f, 3, "${r.keepAhead}") { onChange(r.copy(keepAhead = it.toInt())) }
-        Curseur("Retirer les albums lus après", r.deleteAfterReadDays.toFloat(), 0f..60f, 11, if (r.deleteAfterReadDays == 0) "jamais" else "${r.deleteAfterReadDays} jours") { onChange(r.copy(deleteAfterReadDays = (it / 5).toInt() * 5)) }
-        Curseur("Espace maximum", r.maxStorageGb.toFloat(), 0f..100f, 19, if (r.maxStorageGb == 0) "illimité" else "${r.maxStorageGb} Go") { onChange(r.copy(maxStorageGb = (it / 5).toInt() * 5)) }
-        Text("Les albums épinglés ne sont jamais retirés automatiquement. Les albums lus sont libérés en premier.", color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+        Interrupteur(stringResource(R.string.rules_wifi_only_title), stringResource(R.string.rules_wifi_only_desc), r.wifiOnly) { onChange(r.copy(wifiOnly = it)) }
+        Interrupteur(stringResource(R.string.rules_auto_next_title), stringResource(R.string.rules_auto_next_desc), r.autoDownloadNext) { onChange(r.copy(autoDownloadNext = it)) }
+        if (r.autoDownloadNext) Curseur(stringResource(R.string.rules_keep_ahead_title), r.keepAhead.toFloat(), 1f..5f, 3, "${r.keepAhead}") { onChange(r.copy(keepAhead = it.toInt())) }
+        Curseur(stringResource(R.string.rules_delete_after_title), r.deleteAfterReadDays.toFloat(), 0f..60f, 11, if (r.deleteAfterReadDays == 0) stringResource(R.string.rules_never) else pluralStringResource(R.plurals.days_count, r.deleteAfterReadDays, r.deleteAfterReadDays)) { onChange(r.copy(deleteAfterReadDays = (it / 5).toInt() * 5)) }
+        Curseur(stringResource(R.string.rules_max_space_title), r.maxStorageGb.toFloat(), 0f..100f, 19, if (r.maxStorageGb == 0) stringResource(R.string.rules_unlimited) else stringResource(R.string.size_gb, r.maxStorageGb)) { onChange(r.copy(maxStorageGb = (it / 5).toInt() * 5)) }
+        Text(stringResource(R.string.rules_footer), color = Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

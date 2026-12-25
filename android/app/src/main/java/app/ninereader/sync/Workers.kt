@@ -41,14 +41,14 @@ private const val NOTIF = 9
 class DownloadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     private val lib = NineApp.graph.library
 
-    override suspend fun getForegroundInfo(): ForegroundInfo = info("Préparation…", 0, 0)
+    override suspend fun getForegroundInfo(): ForegroundInfo = info(applicationContext.getString(R.string.notif_download_preparing), 0, 0)
 
     private fun info(texte: String, fait: Long, total: Long): ForegroundInfo {
         val nm = applicationContext.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CANAL, "Téléchargements", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CANAL, applicationContext.getString(R.string.notif_channel_downloads), NotificationManager.IMPORTANCE_LOW))
         val n = NotificationCompat.Builder(applicationContext, CANAL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Téléchargement des albums")
+            .setContentTitle(applicationContext.getString(R.string.notif_download_title))
             .setContentText(texte)
             .setOngoing(true)
             .setSilent(true)

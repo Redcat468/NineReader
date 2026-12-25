@@ -1,5 +1,7 @@
 package app.ninereader.ui.screens
 
+import app.ninereader.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -105,7 +107,7 @@ fun HomeScreen() {
                 else Spacer(Modifier.statusBarsPadding().height(80.dp))
             }
             if (enCours.isNotEmpty()) {
-                item(key = "t-encours") { SectionTitle("Reprendre la lecture", Modifier.padding(start = 28.dp, end = 28.dp, top = 28.dp, bottom = 14.dp)) }
+                item(key = "t-encours") { SectionTitle(stringResource(R.string.home_continue_reading), Modifier.padding(start = 28.dp, end = 28.dp, top = 28.dp, bottom = 14.dp)) }
                 item(key = "encours") {
                     LazyRow(contentPadding = PaddingValues(horizontal = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         items(enCours, key = { it.uuid }) { b -> ResumeCard(b, if (wide) 300.dp else 250.dp, onStop = { scope.launch { lib.stopReading(b.seriesUuid) } }) { nav.open(ReaderKey(b.uuid)) } }
@@ -113,7 +115,7 @@ fun HomeScreen() {
                 }
             }
             if (recents.isNotEmpty()) {
-                item(key = "t-recents") { SectionTitle("Ajoutés récemment", Modifier.padding(start = 28.dp, end = 28.dp, top = 32.dp, bottom = 14.dp)) }
+                item(key = "t-recents") { SectionTitle(stringResource(R.string.home_recently_added), Modifier.padding(start = 28.dp, end = 28.dp, top = 32.dp, bottom = 14.dp)) }
                 item(key = "recents") {
                     LazyRow(contentPadding = PaddingValues(horizontal = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         items(recents, key = { it.uuid }) { b -> BookCard(b, Modifier.width(cardW), showSeries = true) { nav.open(BookKey(b.uuid)) } }
@@ -123,8 +125,8 @@ fun HomeScreen() {
             val ser = series.orEmpty()
             if (ser.isNotEmpty()) {
                 item(key = "t-series") {
-                    SectionTitle("Séries", Modifier.padding(start = 28.dp, end = 20.dp, top = 32.dp, bottom = 14.dp)) {
-                        IconButton(onClick = { nav.root(LibraryKey(search = true)) }) { Icon(Icons.Rounded.Search, "Rechercher", tint = Muted) }
+                    SectionTitle(stringResource(R.string.home_series), Modifier.padding(start = 28.dp, end = 20.dp, top = 32.dp, bottom = 14.dp)) {
+                        IconButton(onClick = { nav.root(LibraryKey(search = true)) }) { Icon(Icons.Rounded.Search, stringResource(R.string.action_search), tint = Muted) }
                     }
                 }
                 item(key = "series") {
@@ -134,7 +136,7 @@ fun HomeScreen() {
                 }
                 val horsLigne = ser.filter { it.downloadedCount > 0 }
                 if (horsLigne.isNotEmpty()) {
-                    item(key = "t-offline") { SectionTitle("Disponibles hors ligne", Modifier.padding(start = 28.dp, end = 28.dp, top = 32.dp, bottom = 14.dp)) }
+                    item(key = "t-offline") { SectionTitle(stringResource(R.string.home_available_offline), Modifier.padding(start = 28.dp, end = 28.dp, top = 32.dp, bottom = 14.dp)) }
                     item(key = "offline") {
                         LazyRow(contentPadding = PaddingValues(horizontal = 28.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             items(horsLigne, key = { "o" + it.uuid }) { s -> SeriesCard(s, Modifier.width(cardW)) { nav.open(SeriesKey(s.uuid)) } }
@@ -168,7 +170,7 @@ private fun Hero(items: List<BookRow>, wide: Boolean) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column(Modifier.weight(1f).padding(end = 24.dp)) {
-                        Text(if (b.page != null && b.page > 0 && !b.isRead) "EN COURS DE LECTURE" else "À DÉCOUVRIR", style = Eyebrow)
+                        Text(stringResource(if (b.page != null && b.page > 0 && !b.isRead) R.string.home_hero_reading else R.string.home_hero_discover).uppercase(), style = Eyebrow)
                         Spacer(Modifier.height(8.dp))
                         Text(b.seriesName, style = if (wide) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(6.dp))
@@ -181,9 +183,9 @@ private fun Hero(items: List<BookRow>, wide: Boolean) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Button(onClick = { nav.open(ReaderKey(b.uuid)) }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Ink), contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp)) {
                                 Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(6.dp))
-                                Text(if (b.page != null && b.page > 0 && !b.isRead) "Reprendre p. ${b.page + 1}" else "Lire")
+                                Text(if (b.page != null && b.page > 0 && !b.isRead) stringResource(R.string.action_continue_page, b.page + 1) else stringResource(R.string.action_read))
                             }
-                            Button(onClick = { nav.open(SeriesKey(b.seriesUuid)) }, colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.1f), contentColor = Color.White), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) { Text("La série") }
+                            Button(onClick = { nav.open(SeriesKey(b.seriesUuid)) }, colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = 0.1f), contentColor = Color.White), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)) { Text(stringResource(R.string.home_the_series)) }
                         }
                     }
                     Cover(b.uuid, b.coverRev, b.color, Modifier.width(if (wide) 230.dp else 130.dp).aspectRatio(2f / 3f).graphicsLayer { shadowElevation = 40f; shape = RoundedCornerShape(14.dp); clip = true }, RoundedCornerShape(14.dp))
@@ -224,11 +226,11 @@ private fun ResumeCard(b: BookRow, width: androidx.compose.ui.unit.Dp, onStop: (
             Spacer(Modifier.height(10.dp))
             ProgressLine(b.progressFraction, Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
-            Text("Page ${(b.page ?: 0) + 1} / ${b.pages} · ${relativeTime(b.progressUpdated)}", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = MaterialTheme.typography.bodySmall.letterSpacing), color = Muted)
+            Text(stringResource(R.string.page_of, (b.page ?: 0) + 1, b.pages) + " · " + relativeTime(b.progressUpdated), style = MaterialTheme.typography.labelSmall.copy(letterSpacing = MaterialTheme.typography.bodySmall.letterSpacing), color = Muted)
         }
     }
     DropdownMenu(menu, { menu = false }) {
-        DropdownMenuItem(text = { Text("Arrêter de lire « ${b.seriesName} »") }, leadingIcon = { Icon(Icons.Rounded.Close, null) }, onClick = { menu = false; onStop() })
+        DropdownMenuItem(text = { Text(stringResource(R.string.home_stop_reading, b.seriesName)) }, leadingIcon = { Icon(Icons.Rounded.Close, null) }, onClick = { menu = false; onStop() })
     }
     }
 }
@@ -236,12 +238,12 @@ private fun ResumeCard(b: BookRow, width: androidx.compose.ui.unit.Dp, onStop: (
 @Composable
 private fun Vide(syncing: Boolean) {
     Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 120.dp, start = 32.dp, end = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (syncing) { CircularProgressIndicator(color = Gold); Spacer(Modifier.height(16.dp)); Text("Synchronisation de la bibliothèque…", color = Muted) }
+        if (syncing) { CircularProgressIndicator(color = Gold); Spacer(Modifier.height(16.dp)); Text(stringResource(R.string.home_syncing_library), color = Muted) }
         else {
             Icon(Icons.Rounded.Sync, null, tint = Muted, modifier = Modifier.size(40.dp))
             Spacer(Modifier.height(12.dp))
-            Text("Bibliothèque vide", style = MaterialTheme.typography.titleLarge)
-            Text("Tire vers le bas pour synchroniser avec le serveur.", color = Muted)
+            Text(stringResource(R.string.home_empty_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.home_empty_body), color = Muted)
         }
     }
 }

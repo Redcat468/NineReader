@@ -44,6 +44,10 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import app.ninereader.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -173,8 +177,8 @@ fun SeriesCard(s: SeriesRow, modifier: Modifier = Modifier, onClick: () -> Unit)
         Spacer(Modifier.height(8.dp))
         Text(s.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val sous = buildList {
-            if (s.count > 1) add("${s.count} albums")
-            if (s.readCount > 0) add(if (s.readCount == s.count) "lu" else "${s.readCount} lu${if (s.readCount > 1) "s" else ""}")
+            if (s.count > 1) add(pluralStringResource(R.plurals.books_count, s.count, s.count))
+            if (s.readCount > 0) add(if (s.readCount == s.count) stringResource(R.string.series_all_read) else pluralStringResource(R.plurals.series_read_count, s.readCount, s.readCount))
         }.joinToString(" · ")
         if (sous.isNotEmpty()) Text(sous, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1)
     }
@@ -201,24 +205,27 @@ fun Pill(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick
 /** Dégradé pour fondre une image dans le fond. */
 fun fadeToInk(alphaTop: Float = 0f) = Brush.verticalGradient(0f to Ink.copy(alpha = alphaTop), 0.55f to Ink.copy(alpha = 0.55f), 1f to Ink)
 
+@Composable
 fun humanSize(bytes: Long): String {
-    if (bytes <= 0) return "0 o"
-    val u = arrayOf("o", "Ko", "Mo", "Go", "To")
+    // unités traduites (o/Ko/Mo… en français, B/KB/MB… en anglais)
+    val u = stringArrayResource(R.array.size_units)
+    if (bytes <= 0) return "0 " + u[0]
     val e = (ln(bytes.toDouble()) / ln(1024.0)).toInt().coerceIn(0, 4)
     return DecimalFormat(if (e >= 3) "#,##0.0" else "#,##0").format(bytes / 1024.0.pow(e)) + " " + u[e]
 }
 
+@Composable
 fun relativeTime(epochSeconds: Double?): String {
     if (epochSeconds == null || epochSeconds <= 0) return ""
     val d = System.currentTimeMillis() / 1000.0 - epochSeconds
     return when {
-        d < 60 -> "à l'instant"
-        d < 3600 -> "il y a ${(d / 60).toInt()} min"
-        d < 86400 -> "il y a ${(d / 3600).toInt()} h"
-        d < 86400 * 2 -> "hier"
-        d < 86400 * 30 -> "il y a ${(d / 86400).toInt()} jours"
-        d < 86400 * 365 -> "il y a ${(d / 86400 / 30).toInt()} mois"
-        else -> "il y a ${(d / 86400 / 365).toInt()} an(s)"
+        d < 60 -> stringResource(R.string.time_just_now)
+        d < 3600 -> stringResource(R.string.time_minutes_ago, (d / 60).toInt())
+        d < 86400 -> stringResource(R.string.time_hours_ago, (d / 3600).toInt())
+        d < 86400 * 2 -> stringResource(R.string.time_yesterday)
+        d < 86400 * 30 -> (d / 86400).toInt().let { pluralStringResource(R.plurals.time_days_ago, it, it) }
+        d < 86400 * 365 -> (d / 86400 / 30).toInt().let { pluralStringResource(R.plurals.time_months_ago, it, it) }
+        else -> (d / 86400 / 365).toInt().let { pluralStringResource(R.plurals.time_years_ago, it, it) }
     }
 }
 
