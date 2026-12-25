@@ -240,7 +240,7 @@ async def api_modifier_utilisateur(u: int, request: Request):
 @app.delete("/api/users/{u}")
 def api_supprimer_utilisateur(u: int, request: Request):
     if u == uid(request):
-        raise HTTPException(409, "Tu ne peux pas supprimer ton propre profil")
+        raise HTTPException(409, "Le profil connecté ne peut pas être supprimé")
     auth.supprimer(u)
     return {"ok": True}
 
@@ -577,7 +577,7 @@ def api_verifier_biblio(corps: dict):
 @app.post("/api/settings/library")
 def api_changer_biblio(corps: dict):
     if tri.en_cours or jobs.file.occupe() or media.scan.en_cours or amelioration.file.occupe():
-        raise HTTPException(409, "Un tri, un scan ou une tâche est en cours : réessaie quand ils sont terminés.")
+        raise HTTPException(409, "Un tri, un scan ou une tâche est en cours : réessayer une fois ceux-ci terminés.")
     res = reglages.enregistrer(str(corps.get("path", "")))
     if not res["ok"]:
         raise HTTPException(409, res["message"])
@@ -830,8 +830,8 @@ def lecteur_app(request: Request) -> dict:
     if u:
         return u
     if token and q.appareil(token):   # app d'avant les profils : jeton d'appareil seul
-        raise HTTPException(426, "Mets à jour l'application NineReader (profils et PIN)")
-    raise HTTPException(401, "Session expirée : choisis ton profil")
+        raise HTTPException(426, "Mise à jour de l'application NineReader requise (profils et PIN)")
+    raise HTTPException(401, "Session expirée : choisir un profil")
 
 
 def nom_serveur() -> str:
@@ -947,5 +947,5 @@ def spa(chemin: str):
         return FileResponse(f)
     index = WEB_BUILD / "index.html"
     if not index.exists():
-        return Response("Interface non compilée : lance « npm run build » dans le dossier web.", 503)
+        return Response("Interface non compilée : lancer « npm run build » dans le dossier web.", 503)
     return FileResponse(index, headers={"Cache-Control": "no-cache"})

@@ -54,7 +54,7 @@
 		pin = '';
 		secoue = true;
 		setTimeout(() => (secoue = false), 450);
-		if (r.status === 429) erreur = t('Trop d’essais : réessaie dans {n} s', { n: d.retry ?? 60 });
+		if (r.status === 429) erreur = t('Trop d’essais : nouvel essai possible dans {n} s', { n: d.retry ?? 60 });
 		else if (r.status === 403)
 			erreur = d.remaining ? t('PIN incorrect · encore {n} essai(s) avant blocage', { n: d.remaining }) : t('PIN incorrect');
 		else erreur = d.error ? t(d.error) : t('Connexion impossible');
@@ -103,12 +103,12 @@
 					</li>
 				{/each}
 			</ul>
-			{#if !profils.length}<p class="mt-10 text-sm text-muted">{t('Aucun profil : termine l’installation sur le PC serveur.')}</p>{/if}
+			{#if !profils.length}<p class="mt-10 text-sm text-muted">{t('Aucun profil : l’installation est à terminer sur le PC serveur.')}</p>{/if}
 		{:else}
 			<div class="mx-auto mt-10 w-72" in:fly={{ y: 12, duration: 200 }}>
 				<div class="flex items-center justify-center gap-3">
 					<span class="grid size-12 place-items-center rounded-2xl font-display text-xl font-extrabold text-ink" style="background: {choisi.color}">{initiale(choisi.name)}</span>
-					<span class="flex items-center gap-1.5 text-sm text-muted"><Lock size={14} /> {t('Saisis ton PIN')}</span>
+					<span class="flex items-center gap-1.5 text-sm text-muted"><Lock size={14} /> {t('Saisir le PIN')}</span>
 				</div>
 
 				<div class="mt-7 flex h-5 justify-center gap-3 {secoue ? 'animate-shake' : ''}" aria-live="polite" aria-label={t('{n} chiffre(s) saisi(s)', { n: pin.length })}>

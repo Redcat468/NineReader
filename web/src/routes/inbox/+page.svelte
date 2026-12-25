@@ -240,7 +240,7 @@
 	<div class="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-ink/85 backdrop-blur-md" transition:fade={{ duration: 120 }}>
 		<div class="rounded-3xl border-2 border-dashed border-gold/70 px-16 py-14 text-center">
 			<Upload size={40} class="mx-auto text-gold" />
-			<p class="mt-4 font-display text-2xl font-bold">{t('Lâche pour déposer dans l’inbox')}</p>
+			<p class="mt-4 font-display text-2xl font-bold">{t('Relâcher pour déposer dans l’inbox')}</p>
 			<p class="mt-1 text-sm text-muted">CBZ, CBR, PDF, ZIP, RAR, 7Z</p>
 		</div>
 	</div>
@@ -258,7 +258,7 @@
 				{#if claudePret}
 					{t('Claude Code identifie chaque BD déposée, récupère ses infos, la convertit en CBZ et la range dans sa série. Les cas douteux sont mis de côté pour vérification.')}
 				{:else}
-					{t('Dépose tes BD ici puis renseigne série, tome et titre avec l’ingest manuel : NineReader les convertit en CBZ et les range dans leur série.')}
+					{t('Déposer les BD ici puis renseigner série, tome et titre avec l’ingest manuel : NineReader les convertit en CBZ et les range dans leur série.')}
 				{/if}
 			</p>
 			{#if !claudePret}
@@ -306,7 +306,7 @@
 				<span class="grid size-12 shrink-0 place-items-center rounded-xl bg-white/5 text-muted transition group-hover:bg-gold group-hover:text-ink"><Upload size={20} /></span>
 				<span>
 					<span class="block text-sm font-semibold">{t('Déposer des BD')}</span>
-					<span class="block text-xs text-muted">{t('Glisse des fichiers n’importe où sur la page, ou clique ici')}</span>
+					<span class="block text-xs text-muted">{t('Glisser des fichiers n’importe où sur la page, ou cliquer ici')}</span>
 				</span>
 			</button>
 			<input bind:this={selecteur} type="file" multiple accept={EXT.join(',')} class="hidden" onchange={(e) => deposer((e.target as HTMLInputElement).files ?? [])} />
@@ -350,7 +350,7 @@
 					<div class="px-5 py-12 text-center">
 						<CheckCircle2 size={28} class="mx-auto text-ok/70" />
 						<p class="mt-3 text-sm font-semibold">{t('Inbox vide')}</p>
-						<p class="mt-1 text-xs text-muted">{t('Tout est rangé. Dépose de nouvelles BD pour les analyser.')}</p>
+						<p class="mt-1 text-xs text-muted">{t('Tout est rangé. Déposer de nouvelles BD pour les analyser.')}</p>
 					</div>
 				{/if}
 			</div>
@@ -434,7 +434,7 @@
 	{#if data.review.length || data.overlaps}
 		<section class="mt-12">
 			<h2 class="flex items-center gap-2.5 text-xl font-bold"><AlertTriangle size={20} class="text-warn" /> {t('À vérifier')} <span class="text-sm font-medium text-dim">{data.review.length}</span></h2>
-			<p class="mt-1 text-sm text-muted">{t('Ces fichiers n’ont pas pu être rangés automatiquement. Valide la proposition de Claude, corrige-la, ou relance l’identification avec un indice.')}</p>
+			<p class="mt-1 text-sm text-muted">{t('Ces fichiers n’ont pas pu être rangés automatiquement. Valider la proposition de Claude, la corriger, ou relancer l’identification avec un indice.')}</p>
 			<div class="mt-5 grid gap-3 xl:grid-cols-2">
 				{#each data.review as r (r.id)}
 					<div class="rounded-2xl border border-line bg-panel/60 p-4" transition:slide>

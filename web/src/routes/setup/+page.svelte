@@ -127,7 +127,7 @@
 		<div class="relative mx-auto max-w-md pt-24 text-center">
 			<img src="/logo-mark.png" alt="" class="mx-auto size-16" />
 			<h1 class="mt-5 font-display text-2xl font-extrabold">{t('Installation en cours')}</h1>
-			<p class="mt-3 text-sm leading-relaxed text-muted">{t('Pour des raisons de sécurité, l’installation de NineReader se termine sur le PC serveur : ouvre http://localhost:8420 sur ce PC.')}</p>
+			<p class="mt-3 text-sm leading-relaxed text-muted">{t('Pour des raisons de sécurité, l’installation de NineReader se termine sur le PC serveur : ouvrir http://localhost:8420 sur ce PC.')}</p>
 		</div>
 	{:else if etat}
 		<div class="relative mx-auto max-w-3xl">
@@ -151,9 +151,9 @@
 				<section class="mt-10" in:fly={{ x: 24, duration: 260 }}>
 					{#if ETAPES[etape].k === 'bienvenue'}
 						<p class="eyebrow">{t('Premier lancement')}</p>
-						<h1 class="mt-2 font-display text-4xl font-extrabold sm:text-5xl">{t('Ta bibliothèque de BD, chez toi.')}</h1>
+						<h1 class="mt-2 font-display text-4xl font-extrabold sm:text-5xl">{t('Une bibliothèque de BD, chez soi.')}</h1>
 						<p class="mt-4 max-w-xl leading-relaxed text-muted">
-							{t('NineReader range tes BD numériques, les sert sur ton réseau local et les synchronise avec tes tablettes. Quelques questions et c’est parti.')}
+							{t('NineReader range les BD numériques, les sert sur le réseau local et les synchronise avec les tablettes. Quelques questions et c’est parti.')}
 						</p>
 						<p class="mt-8 text-sm font-semibold">{t('Langue')}</p>
 						<div class="mt-3 flex gap-3">
@@ -162,39 +162,39 @@
 							{/each}
 						</div>
 						<p class="mt-10 max-w-xl text-xs leading-relaxed text-dim">
-							{t('NineReader ne fournit aucune œuvre : il sert à lire tes propres exemplaires numérisés, dans le cadre de la copie privée.')}
+							{t('NineReader ne fournit aucune œuvre : il sert à lire des exemplaires numérisés personnels, dans le cadre de la copie privée.')}
 						</p>
 					{:else if ETAPES[etape].k === 'bibliotheque'}
-						<h2 class="font-display text-3xl font-extrabold">{t('Où sont tes BD ?')}</h2>
+						<h2 class="font-display text-3xl font-extrabold">{t('Où sont les BD ?')}</h2>
 						<p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-							{t('Choisis le dossier de ta bibliothèque (un disque externe convient très bien). NineReader y rangera les albums par série et y créera une inbox pour les nouveaux fichiers.')}
+							{t('Choisir le dossier de la bibliothèque (un disque externe convient très bien). NineReader y rangera les albums par série et y créera une inbox pour les nouveaux fichiers.')}
 						</p>
 						<div class="mt-6"><ReglagesBibliotheque /></div>
 						{#if etat.library_ok}<p class="mt-4 flex items-center gap-2 text-sm text-ok"><Check size={16} /> {etat.library_path}</p>{/if}
 					{:else if ETAPES[etape].k === 'admin'}
-						<h2 class="font-display text-3xl font-extrabold">{t('Ton profil administrateur')}</h2>
+						<h2 class="font-display text-3xl font-extrabold">{t('Profil administrateur')}</h2>
 						<p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">
 							{t('L’administrateur gère la bibliothèque, l’inbox, les réglages et les autres profils. Chaque profil se connecte avec un code PIN, sur le web comme sur la tablette.')}
 						</p>
 						{#if etat.needed}
 							<div class="mt-6 grid max-w-md gap-4">
-								<label class="block text-sm"><span class="text-muted">{t('Ton prénom')}</span>
+								<label class="block text-sm"><span class="text-muted">{t('Prénom')}</span>
 									<input class="input mt-1 w-full" maxlength="40" bind:value={nom} /></label>
 								<label class="block text-sm"><span class="text-muted">{t('PIN (4 à 8 chiffres)')}</span>
 									<input class="input mt-1 w-full tracking-[0.4em]" type="password" inputmode="numeric" maxlength="8" bind:value={pin} /></label>
-								<label class="block text-sm"><span class="text-muted">{t('Confirme le PIN')}</span>
+								<label class="block text-sm"><span class="text-muted">{t('Confirmer le PIN')}</span>
 									<input class="input mt-1 w-full tracking-[0.4em]" type="password" inputmode="numeric" maxlength="8" bind:value={pin2}
 										onkeydown={(e) => e.key === 'Enter' && pinValide && creerAdmin()} /></label>
 								{#if erreur}<p class="text-xs text-bad">{erreur}</p>{/if}
 								<button class="btn-primary justify-self-start" disabled={!pinValide || envoi} onclick={creerAdmin}>
-									{#if envoi}<LoaderCircle size={16} class="animate-spin" />{:else}<Check size={16} />{/if} {t('Créer mon profil')}
+									{#if envoi}<LoaderCircle size={16} class="animate-spin" />{:else}<Check size={16} />{/if} {t('Créer le profil')}
 								</button>
 							</div>
 						{:else}
 							<p class="mt-6 flex items-center gap-2 text-sm text-ok"><Check size={16} /> {t('Profil créé : {nom}', { nom: session.user?.name ?? '' })}</p>
 						{/if}
 					{:else if ETAPES[etape].k === 'materiel'}
-						<h2 class="font-display text-3xl font-extrabold">{t('Ton PC')}</h2>
+						<h2 class="font-display text-3xl font-extrabold">{t('Le PC serveur')}</h2>
 						<p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">{t('NineReader tourne sur n’importe quel PC. Une carte graphique NVIDIA permet en plus d’améliorer les scans basse définition.')}</p>
 						{#if !materiel}
 							<p class="mt-6 flex items-center gap-2 text-sm text-muted"><LoaderCircle size={15} class="animate-spin" /> {t('Analyse du matériel…')}</p>
@@ -211,13 +211,13 @@
 					{:else if ETAPES[etape].k === 'ingest'}
 						<h2 class="font-display text-3xl font-extrabold">{t('Faire entrer des albums')}</h2>
 						<p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-							{t('Dépose tes fichiers (CBZ, CBR, PDF…) dans l’inbox. Tu peux renseigner série, tome et titre à la main, ou laisser Claude Code les identifier pour toi. Ce module est facultatif et activable plus tard dans Gestion → Réglages.')}
+							{t('Les fichiers (CBZ, CBR, PDF…) se déposent dans l’inbox. Il est possible de renseigner série, tome et titre à la main, ou de laisser Claude Code les identifier. Ce module est facultatif et activable plus tard dans Gestion → Réglages.')}
 						</p>
 						<div class="mt-6"><ModuleClaude /></div>
 					{:else if ETAPES[etape].k === 'tablettes'}
-						<h2 class="font-display text-3xl font-extrabold">{t('Tes tablettes')}</h2>
+						<h2 class="font-display text-3xl font-extrabold">{t('Les tablettes')}</h2>
 						<p class="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-							{t('Installe l’app NineReader sur ta tablette Android. Sur le même Wi-Fi, elle trouve le serveur toute seule ; il ne reste qu’à saisir un code d’appairage puis choisir son profil.')}
+							{t('Installer l’app NineReader sur la tablette Android. Sur le même Wi-Fi, elle trouve le serveur toute seule ; il ne reste qu’à saisir un code d’appairage puis choisir son profil.')}
 						</p>
 						{#if !reseau}
 							<p class="mt-6 flex items-center gap-2 text-sm text-muted"><LoaderCircle size={15} class="animate-spin" /> {t('Analyse du réseau…')}</p>
@@ -227,7 +227,7 @@
 									<p class="flex items-center gap-2 text-sm font-semibold"><Wifi size={16} class="text-gold" /> {t('Adresse du serveur')}</p>
 									{#each reseau.urls as u (u)}<p class="mt-2 font-mono text-sm text-gold">{u}</p>{/each}
 									{#if reseau.firewall_rule === false}
-										<p class="mt-4 flex items-start gap-2 text-xs text-warn"><ShieldAlert size={14} class="mt-0.5 shrink-0" /> {t('Le pare-feu Windows peut bloquer les tablettes. Relance l’installeur en cochant « Autoriser sur le réseau privé », ou autorise NineReader quand Windows le demande.')}</p>
+										<p class="mt-4 flex items-start gap-2 text-xs text-warn"><ShieldAlert size={14} class="mt-0.5 shrink-0" /> {t('Le pare-feu Windows peut bloquer les tablettes. Relancer l’installeur en cochant « Autoriser sur le réseau privé », ou autoriser NineReader quand Windows le demande.')}</p>
 									{:else if reseau.firewall_rule}
 										<p class="mt-4 flex items-center gap-2 text-xs text-ok"><ShieldCheck size={14} /> {t('Pare-feu configuré pour le réseau privé')}</p>
 									{/if}
@@ -238,9 +238,9 @@
 									<p class="text-sm font-semibold">{t('Télécharger l’app')}</p>
 									{#if reseau.apk && urlApk}
 										<div class="mt-4"><QR texte={urlApk} /></div>
-										<p class="mt-3 text-xs text-muted">{t('Scanne ce code avec la tablette pour télécharger l’APK depuis ce serveur. Android te demandera d’autoriser l’installation d’applications inconnues : c’est normal hors Play Store.')}</p>
+										<p class="mt-3 text-xs text-muted">{t('Scanner ce code avec la tablette pour télécharger l’APK depuis ce serveur. Android demandera d’autoriser l’installation d’applications inconnues : c’est normal hors Play Store.')}</p>
 									{:else}
-										<p class="mt-4 text-xs text-muted">{t('Télécharge l’APK depuis la page des versions GitHub, ou ajoute le dépôt dans Obtainium.')}</p>
+										<p class="mt-4 text-xs text-muted">{t('Télécharger l’APK depuis la page des versions GitHub, ou ajouter le dépôt dans Obtainium.')}</p>
 									{/if}
 								</div>
 							</div>
@@ -254,7 +254,7 @@
 				{#if etape < ETAPES.length - 1}
 					<button class="btn-primary" disabled={!peutSuivre} onclick={() => etape++}>{t('Continuer')} <ArrowRight size={16} /></button>
 				{:else}
-					<button class="btn-primary" onclick={terminer}><Check size={16} /> {t('Ouvrir ma bibliothèque')}</button>
+					<button class="btn-primary" onclick={terminer}><Check size={16} /> {t('Ouvrir la bibliothèque')}</button>
 				{/if}
 			</div>
 		</div>

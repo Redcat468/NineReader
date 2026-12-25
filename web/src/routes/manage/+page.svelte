@@ -108,7 +108,7 @@
 	<div class="animate-fade-up">
 		<p class="eyebrow">{t('Gestion')}</p>
 		<h1 class="mt-1 text-4xl font-extrabold sm:text-5xl">{t('La bibliothèque, sous contrôle')}</h1>
-		<p class="mt-2 max-w-2xl text-sm text-muted">{t('Toutes les opérations sur les fichiers passent par ici : NineReader range, renomme et supprime pour toi. Rien n’est jamais détruit sans passer par la corbeille.')}</p>
+		<p class="mt-2 max-w-2xl text-sm text-muted">{t('Toutes les opérations sur les fichiers passent par ici : NineReader range, renomme et supprime les fichiers. Rien n’est jamais détruit sans passer par la corbeille.')}</p>
 	</div>
 
 	<div class="no-scrollbar mt-8 flex gap-1 overflow-x-auto border-b border-line">
@@ -169,7 +169,7 @@
 			</ul>
 		{:else if onglet === 'originals'}
 			<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-				<p class="max-w-2xl text-sm text-muted">{t('Fichiers d’origine conservés après conversion en CBZ ({taille}). Une fois les albums vérifiés, tu peux les supprimer pour libérer de la place.', { taille: taille(totalOriginaux) })}</p>
+				<p class="max-w-2xl text-sm text-muted">{t('Fichiers d’origine conservés après conversion en CBZ ({taille}). Une fois les albums vérifiés, ils peuvent être supprimés pour libérer de la place.', { taille: taille(totalOriginaux) })}</p>
 				{#if originaux.length}
 					<button class="btn bg-bad/90 text-white hover:bg-bad" onclick={() => demander(t('Supprimer tous les originaux ?'), t('{taille} seront libérés. Les CBZ de la bibliothèque ne sont pas touchés.', { taille: taille(totalOriginaux) }), () => lancer('/api/originals', t('Suppression des originaux…'), 'DELETE'))}><Trash2 size={16} /> {t('Tout supprimer')}</button>
 				{/if}
@@ -249,7 +249,7 @@
 				<div class="rounded-2xl border border-gold/25 bg-gold/[0.05] p-6 text-center">
 					<Smartphone size={26} class="mx-auto text-gold" />
 					<h3 class="mt-3 font-bold">{t('Ajouter un appareil')}</h3>
-					<p class="mt-1 text-xs leading-relaxed text-muted">{t('Installe l’app sur une tablette Android et associe-la à ce serveur, en quatre étapes guidées.')}</p>
+					<p class="mt-1 text-xs leading-relaxed text-muted">{t('Installer l’app sur une tablette Android et l’associer à ce serveur, en quatre étapes guidées.')}</p>
 					<button class="btn-primary mt-5" onclick={() => (ajout = true)}><Plus size={16} /> {t('Ajouter un appareil')}</button>
 				</div>
 			</div>

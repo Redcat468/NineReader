@@ -67,7 +67,7 @@ class Tri:
             if self.en_cours:
                 return {"ok": False, "error": "Un tri est déjà en cours."}
             if not fichiers and self.file_manuelle:
-                return {"ok": False, "error": "Des ingests manuels sont en attente : attends qu'ils soient terminés."}
+                return {"ok": False, "error": "Des ingests manuels sont en attente : attendre qu'ils soient terminés."}
             self.lignes.clear()
             self.debut, self.fin, self.code, self.resume = time.time(), None, None, ""
             self.mode = mode or ("simulation" if simulation else "inbox")

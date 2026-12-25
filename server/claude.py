@@ -167,7 +167,7 @@ def ouvrir_connexion() -> None:
     if not exe:
         raise RuntimeError("Claude Code n'est pas installé")
     titre = "Connexion a Claude Code (NineReader)"
-    commande = f'title {titre} && echo Connecte-toi a ton compte Claude dans le navigateur qui s\'ouvre. && "{exe}" auth login && echo. && echo Connexion terminee : tu peux fermer cette fenetre. && pause'
+    commande = f'title {titre} && echo Connexion au compte Claude dans le navigateur qui s\'ouvre. && "{exe}" auth login && echo. && echo Connexion terminee : cette fenetre peut etre fermee. && pause'
     subprocess.Popen(["cmd", "/c", commande], env=env_abonnement(), creationflags=NOUVELLE_CONSOLE)
     _cache.clear()
 

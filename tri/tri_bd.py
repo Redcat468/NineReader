@@ -413,7 +413,7 @@ def signaler_chevauchements(cible: Path, serie: str) -> None:
     if not autres:
         return
     msg = (f"{serie} : « {cible.name} » recouvre {len(autres)} fichier(s) déjà présent(s) : "
-           + " ; ".join(autres) + ". Les deux sont gardés, supprime ce dont tu n'as pas besoin.")
+           + " ; ".join(autres) + ". Les deux sont gardés : supprimer ce qui n'est pas utile.")
     log(f"  !! chevauchement : {msg}")
     with open(A_VERIFIER / "CHEVAUCHEMENTS.A_LIRE.txt", "a", encoding="utf-8") as f:
         f.write(f"[{dt.date.today():%d/%m/%Y}] {msg}\n")
@@ -436,8 +436,8 @@ def mettre_de_cote(src: Path, raison: str, m: dict | None = None, sous_dossier: 
     texte = f"Fichier : {cible.name}\nRaison : {raison}\n"
     if m:
         texte += f"\nProposition de Claude (nom : {nom_fichier(m)}) :\n" + json.dumps(m, ensure_ascii=False, indent=2)
-    texte += ("\n\nQue faire : renomme le fichier plus clairement (ex. « Série - T01 - Titre.cbz ») "
-              "puis remets-le dans _INBOX, ou range-le à la main.\n")
+    texte += ("\n\nQue faire : renommer le fichier plus clairement (ex. « Série - T01 - Titre.cbz ») "
+              "puis le remettre dans _INBOX, ou le ranger à la main.\n")
     rapport.write_text(texte, encoding="utf-8")
     cible.with_name(cible.name + ".A_LIRE.json").write_text(json.dumps(
         {"raison": raison, "proposition": {k: v for k, v in (m or {}).items() if not k.startswith("_")} or None},
@@ -667,7 +667,7 @@ def main():
             restants = len(elements_inbox()) if not args.fichier else len([f for f in args.fichier if Path(f).exists()])
             log(f"!! Claude indisponible : {suspendu}")
             log(f"Tri suspendu : {restants} fichier(s) laissé(s) dans l'inbox, rien n'a été mis de côté. "
-                "Vérifie la connexion de Claude Code (commande « claude », puis /login) et relance l'analyse.")
+                "Vérifier la connexion de Claude Code (commande « claude », puis /login) et relancer l'analyse.")
         if not args.simulation:
             nettoyer_dossiers_vides(INBOX)
             if args.bibliotheque:

@@ -99,7 +99,7 @@
 		{:else if q.trim()}
 			<p class="p-8 text-center text-sm text-muted">{t('Aucun résultat pour « {q} »', { q })}</p>
 		{:else}
-			<p class="p-6 text-center text-xs text-dim">{t('Tape pour chercher dans toute la bibliothèque')}</p>
+			<p class="p-6 text-center text-xs text-dim">{t('Saisir un terme pour chercher dans toute la bibliothèque')}</p>
 
 		{/if}
 	</div>

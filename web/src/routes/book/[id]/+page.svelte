@@ -244,7 +244,7 @@
 {#if session.admin}<PanneauAmelioration bind:open={ameliorationOuverte} book={b} onchange={() => invalidateAll()} />{/if}
 
 <Modal bind:open={identOuverte} title={t('Réidentifier avec Claude')}>
-	<p class="text-sm leading-relaxed text-muted">{t('Claude va réexaminer la couverture et chercher les informations en ligne. Rien n’est modifié tant que tu n’as pas validé sa proposition.')}</p>
+	<p class="text-sm leading-relaxed text-muted">{t('Claude va réexaminer la couverture et chercher les informations en ligne. Rien n’est modifié avant la validation de sa proposition.')}</p>
 	<label class="mt-5 block text-sm">
 		<span class="mb-1.5 block text-xs font-semibold tracking-wide text-muted uppercase">{t('Indice (facultatif)')}</span>
 		<input class="w-full rounded-xl border border-line bg-white/5 px-3 py-2.5 outline-none focus:border-gold/60" bind:value={indice} placeholder={t('ex. « c’est le tome 3 de la série Bouncer, édition Glénat »')} />

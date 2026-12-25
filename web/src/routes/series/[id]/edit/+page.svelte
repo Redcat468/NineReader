@@ -112,7 +112,7 @@
 
 	<section class="card mt-6">
 		<h2 class="sec">{t('Appliquer à tous les albums')}</h2>
-		<p class="-mt-2 mb-5 text-xs text-muted">{t('Seuls les champs que tu modifies sont appliqués. « Valeurs différentes » : laisse vide pour garder la valeur de chaque album.')}</p>
+		<p class="-mt-2 mb-5 text-xs text-muted">{t('Seuls les champs modifiés sont appliqués. « Valeurs différentes » : laisser vide pour garder la valeur de chaque album.')}</p>
 		<div class="grid gap-4 sm:grid-cols-3">
 			{#each COMMUNS as [k, l, ph] (k)}
 				<label>

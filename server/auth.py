@@ -191,7 +191,7 @@ def connecter(uid, pin, kind: str = "web", appareil: str | None = None) -> tuple
             raise ErreurAuth("Utilisateur introuvable", 404)
         if (r["locked_until"] or 0) > maintenant:
             attente = int(r["locked_until"] - maintenant) + 1
-            raise ErreurAuth(f"Trop d'essais : réessaie dans {attente} s", 429, retry=attente)
+            raise ErreurAuth(f"Trop d'essais : nouvel essai possible dans {attente} s", 429, retry=attente)
         if not verifier_pin(str(pin or ""), r["pin_hash"]):
             # l'échec est enregistré (commit) avant de lever l'erreur
             fails = (r["fails"] or 0) + 1

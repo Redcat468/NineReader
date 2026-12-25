@@ -1,1 +1,1 @@
-Lecteur de BD pour ton serveur NineReader local, avec lecture hors ligne.
+Lecteur de BD pour serveur NineReader local, avec lecture hors ligne.

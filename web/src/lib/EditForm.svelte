@@ -25,7 +25,7 @@
 		<legend class="sec">{t('Identification')}</legend>
 		<label class="col-span-6 sm:col-span-4">
 			<span class="lbl">{t('Série')}</span>
-			<input class="inp" list="nr-series" bind:value={champs.series} required placeholder={t('Choisis une série existante ou tape un nouveau nom')} />
+			<input class="inp" list="nr-series" bind:value={champs.series} required placeholder={t('Choisir une série existante ou saisir un nouveau nom')} />
 			<datalist id="nr-series">{#each series as s (s)}<option value={s}></option>{/each}</datalist>
 			{#if champs.series.trim()}
 				{#if existante}

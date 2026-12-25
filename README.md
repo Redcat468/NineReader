@@ -5,8 +5,8 @@
 <h1 align="center">NineReader</h1>
 
 <p align="center">
-  <strong>A comics library and reader for your home network.</strong><br>
-  A Windows server that organizes your digitized comics and presents them (covers, series, summaries, authors),<br>
+  <strong>A comics library and reader for the home network.</strong><br>
+  A Windows server that organizes digitized comics and presents them (covers, series, summaries, authors),<br>
   and an Android app to read them, including offline.
 </p>
 
@@ -32,21 +32,21 @@
 
 ## Philosophy
 
-NineReader sets out to be a real library, not a folder of files. Comics deserve to be shown the way a good bookshop shows them: covers up front, series in order, a summary and the authors' names on every book. Behind it lies a simple idea: everyone should have access to the richness of the ninth art, in the best reading conditions possible. The app works offline, so your books travel with you, like a stack of comics packed in your suitcase. And when a scan has suffered, the enhancement module removes compression artefacts while preserving the original line work as faithfully as possible: it restores, it never repaints.
+NineReader sets out to be a real library, not a folder of files. Comics deserve to be shown the way a good bookshop shows them: covers up front, series in order, a summary and the authors' names on every book. Behind it lies a simple idea: everyone should have access to the richness of the ninth art, in the best reading conditions possible. The app works offline, so downloaded books travel with the tablet, like a stack of comics packed in a suitcase. And when a scan has suffered, the enhancement module removes compression artefacts while preserving the original line work as faithfully as possible: it restores, it never repaints.
 
 **Principles**
 
 1. **How books are presented.** Covers, series, volumes in order, summaries, authors, genres: every book is presented with care, on the web as on the tablet.
 2. **Reading comfort.** Sharp at every zoom level, double pages, manga, webtoon, margins cropped automatically, warm filter for the evening, interface hidden while reading.
-3. **Offline reading.** Download books or whole series to the tablet and read them anywhere, without a network. Your progress syncs back home when you return.
+3. **Offline reading.** Download books or whole series to the tablet and read them anywhere, without a network. Reading progress syncs once back home.
 4. **Enhancement that respects the line work.** Scan enhancement is designed to bring back the original line work by removing JPEG blocks, mosquito noise, banding and the blur of low-resolution scans. No invented detail, no "AI style".
 
 **Data and files**
 
 5. **Local server.** Nothing leaves the house: no online account, no telemetry. The server is not designed to be exposed to the Internet.
-6. **File management.** Every book gets a stable identifier written inside the archive; NineReader files, renames, trashes and keeps originals. You never touch the folders by hand again.
-7. **Importing books:** manual import (you fill in series, volume, title) or automatic identification with **Claude Code**, an optional add-on that uses your own Claude subscription.
-8. **Private copy.** NineReader provides, searches for and downloads no works. It is meant for reading your own digitized copies, within the private-copy exception.
+6. **File management.** Every book gets a stable identifier written inside the archive; NineReader files, renames, trashes and keeps originals. No more sorting folders by hand.
+7. **Importing books:** manual import (series, volume and title entered by hand) or automatic identification with **Claude Code**, an optional add-on that relies on a personal Claude subscription.
+8. **Private copy.** NineReader provides, searches for and downloads no works. It is meant for reading one's own digitized copies, within the private-copy exception.
 
 ## At a glance
 
@@ -61,33 +61,33 @@ NineReader sets out to be a real library, not a folder of files. Comics deserve 
 
 ## Install
 
-1. **Download** `NineReader-Setup-1.0.0.exe` from the [latest release](https://github.com/Redcat468/NineReader/releases/latest) and run it. It installs for your account, without admin rights (Windows SmartScreen may warn you: the installer is not signed).
-2. **The first-launch wizard** opens in your browser: language, library folder, your administrator profile and PIN, PC check (and enhancement-module install if your GPU allows it), Claude Code add-on, tablets.
-3. **On the tablet**, scan the QR code shown by the wizard to install the app straight from your server, then pair it (details below).
+1. **Download** `NineReader-Setup-1.0.0.exe` from the [latest release](https://github.com/Redcat468/NineReader/releases/latest) and run it. It installs for the current Windows account, without admin rights (Windows SmartScreen may show a warning: the installer is not signed).
+2. **The first-launch wizard** opens in the browser: language, library folder, administrator profile and PIN, PC check (and enhancement-module install if the GPU allows it), Claude Code add-on, tablets.
+3. **On the tablet**, scan the QR code shown by the wizard to install the app straight from the server, then pair it (details below).
 
-NineReader then lives in the **system tray**: the icon starts the server with Windows, restarts it if it stops, and lets you open, restart or stop it. Your settings and database live in `%LOCALAPPDATA%\NineReader` and survive updates; your library stays where you put it.
+NineReader then lives in the **system tray**: the icon starts the server with Windows, restarts it if it stops, and offers open, restart and stop commands. Settings and database live in `%LOCALAPPDATA%\NineReader` and survive updates; the library stays where it was placed.
 
 ### Get the Android app
 
-NineReader is not on the Play Store: the app is distributed as an APK, straight from your server or from GitHub. Pick one of these:
+NineReader is not on the Play Store: the app is distributed as an APK, straight from the server or from GitHub. Three options:
 
-1. **Easiest: from your server.** The first-launch wizard, and **Manage → Devices** afterwards, show a **QR code**. Scan it with the tablet: the APK downloads straight from your NineReader server, over your local network.
+1. **Easiest: from the server.** The first-launch wizard, and **Manage → Devices** afterwards, show a **QR code**. Scan it with the tablet: the APK downloads straight from the NineReader server, over the local network.
 2. **From GitHub.** Download `NineReader-<version>.apk` from the [latest release](https://github.com/Redcat468/NineReader/releases/latest).
 3. **With [Obtainium](https://github.com/ImranR98/Obtainium)** (optional, automatic updates from GitHub releases): add `https://github.com/Redcat468/NineReader`.
 
 Then:
 
-1. When Android asks, allow **"Install unknown apps"** for your browser or file manager. This is normal for any app installed outside the Play Store; you can turn the permission off again afterwards.
+1. When Android asks, allow **"Install unknown apps"** for the browser or file manager. This is normal for any app installed outside the Play Store; the permission can be turned off again afterwards.
 2. Open NineReader on the same Wi-Fi as the server: it finds the server by itself.
 3. Enter the **6-digit pairing code** generated in **Manage → Devices**.
-4. Pick your profile and enter your PIN. That's it.
+4. Pick a profile and enter its PIN. That's it.
 
-**Updates:** the app updates itself from your server (**Settings → update available**); the server ships the APK that matches its own version.
+**Updates:** the app updates itself from the server (**Settings → update available**); the server ships the APK that matches its own version.
 **Requirements:** Android 10 or newer. Designed for tablets, works on phones too.
 
 ## Server side: the web interface
 
-The server (port 8420) is the only one touching the files. Its interface presents your library the way a bookshop would; it is for reading and, for administrators, managing.
+The server (port 8420) is the only one touching the files. Its interface presents the library the way a bookshop would; it is for reading and, for administrators, managing.
 
 <table>
   <tr>
@@ -107,8 +107,8 @@ The server (port 8420) is the only one touching the files. Its interface present
 ### The Claude Code add-on (optional)
 
 - Every file dropped in the inbox is identified: series, volume, title, authors, publisher, year, genres, summary; doubtful cases are set aside for review.
-- It uses the **official Claude Code** program, installed and signed in by you with **your own Claude subscription** (Pro or Max). Manage → Settings → Import detects it, installs it (Anthropic's official installer) and opens the sign-in window on the server PC.
-- NineReader **never sees or stores** your credentials and **never uses an API key**: `ANTHROPIC_*` variables are removed from the environment of every call.
+- It uses the **official Claude Code** program, installed and signed in by the user with **their own Claude subscription** (Pro or Max). Manage → Settings → Import detects it, installs it (Anthropic's official installer) and opens the sign-in window on the server PC.
+- NineReader **never sees or stores** the user's credentials and **never uses an API key**: `ANTHROPIC_*` variables are removed from the environment of every call.
 - Without it, manual import does everything else.
 
 ### File management
@@ -117,7 +117,7 @@ Every book carries a **unique identifier** stored in the zip comment: renaming o
 
 ## Client side: the Android app
 
-Designed for tablets, in Kotlin and Jetpack Compose, with one aim: the best possible reading conditions. Pair it with the server using a code, pick your profile, then take your books anywhere.
+Designed for tablets, in Kotlin and Jetpack Compose, with one aim: the best possible reading conditions. It pairs with the server using a code; once a profile is chosen, the books can go anywhere.
 
 <table>
   <tr>
@@ -139,20 +139,20 @@ Designed for tablets, in Kotlin and Jetpack Compose, with one aim: the best poss
 
 - **Sharp at every zoom level** (up to ×6): the visible area is re-read at full resolution from the original file.
 - **Less moiré** on print screens when the page is scaled down.
-- **Offline, like a stack of books in your suitcase**: downloaded books read without any network; progress syncs when you're back home.
+- **Offline, like a stack of books in a suitcase**: downloaded books read without any network; progress syncs once back home.
 
 ## The scan-enhancement module
 
 Optional, for an NVIDIA GPU (4 GB of video memory or more). Many digitized comics carry the scars of compression: JPEG blocks, mosquito noise around the lines, banding in flat colours and gradients, the blur of low-resolution scans. The module is designed to **preserve the original line work as faithfully as possible while removing those artefacts**. It restores; it does not repaint, redraw or apply an "AI style".
 
-It blends two models, **IllustrationJaNai V3** (faithful to the drawing) and **Real-ESRGAN animevideov3** (bolder lines), and a strength slider lets you decide how far to go.
+It blends two models, **IllustrationJaNai V3** (faithful to the drawing) and **Real-ESRGAN animevideov3** (bolder lines), and a strength slider sets how far to go.
 
 <p align="center">
   <img src="docs/captures/before-after.jpg" alt="Before / after enhancement" width="900"><br>
   <sub>Detail of a <i>Little Nemo</i> page (1907): low-resolution, compressed scan on the left (reduced for the example), restored version on the right.</sub>
 </p>
 
-- **Install**: offered by the wizard if your PC is compatible, or from Manage → Settings (≈ 4 GB: PyTorch CUDA + SHA-256-verified models).
+- **Install**: offered by the wizard if the PC is compatible, or from Manage → Settings (≈ 4 GB: PyTorch CUDA + SHA-256-verified models).
 - **Use**: a few test pages to choose the strength, then the book is processed in the background (≈ 2–3 s per page on an RTX 4060).
 - **Undo**: the original is kept; the web reader can switch between both versions, and "Remove enhancement" puts the original back.
 - **Licences**: IllustrationJaNai is non-commercial (CC BY-NC-SA 4.0), Real-ESRGAN is BSD-3. Models are downloaded at install time, not distributed with NineReader.
@@ -217,6 +217,6 @@ docs/        screenshots, specification
 ## License
 
 NineReader is free software under the **GNU GPL v3.0** (see [LICENSE](LICENSE)); third-party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
-NineReader provides no works: it is meant for reading your own digitized copies, within the private-copy exception.
+NineReader provides no works: it is meant for reading one's own digitized copies, within the private-copy exception.
 
 <p align="center"><sub>The comics shown in the screenshots are public-domain works; credits in <a href="docs/CREDITS.md">docs/CREDITS.md</a>.</sub></p>

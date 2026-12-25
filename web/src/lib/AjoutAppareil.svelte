@@ -87,30 +87,30 @@
 					<p class="flex items-center gap-2 font-semibold"><span class="etape">1</span> {t('Installer l’app sur la tablette')}</p>
 					<ul class="mt-2 space-y-1.5 text-sm leading-relaxed text-muted">
 						{#if reseau?.apk}
-							<li>{t('Scanne ce QR code avec l’appareil photo de la tablette : l’APK se télécharge directement depuis ce serveur, sur ton réseau.')}</li>
+							<li>{t('Scanner ce QR code avec l’appareil photo de la tablette : l’APK se télécharge directement depuis ce serveur, sur le réseau local.')}</li>
 						{:else if reseau}
-							<li>{t('Scanne ce QR code avec la tablette pour ouvrir la page de téléchargement et récupère le fichier NineReader-….apk.')}</li>
+							<li>{t('Scanner ce QR code avec la tablette pour ouvrir la page de téléchargement et récupérer le fichier NineReader-….apk.')}</li>
 						{/if}
-						<li>{t('Ouvre le fichier téléchargé. Android demande d’autoriser l’installation d’applications inconnues pour ton navigateur : c’est normal pour une app installée hors Play Store, accepte pour cette source.')}</li>
+						<li>{t('Ouvrir le fichier téléchargé. Android demande d’autoriser l’installation d’applications inconnues pour le navigateur : c’est normal pour une app installée hors Play Store, accepter pour cette source.')}</li>
 						<li>
-							{t('Sinon, télécharge l’APK depuis les versions GitHub, ou ajoute le dépôt dans Obtainium pour des mises à jour automatiques.')}
+							{t('Sinon, télécharger l’APK depuis les versions GitHub, ou ajouter le dépôt dans Obtainium pour des mises à jour automatiques.')}
 							<a class="ml-1 inline-flex items-center gap-1 text-gold hover:underline" href={RELEASES} target="_blank" rel="noreferrer"><Download size={13} /> GitHub <ExternalLink size={11} /></a>
 						</li>
-						<li class="text-dim">{t('Android 10 ou plus récent. L’app déjà installée ? Passe à l’étape 2.')}</li>
+						<li class="text-dim">{t('Android 10 ou plus récent. L’app déjà installée ? Passer à l’étape 2.')}</li>
 					</ul>
 				</div>
 			</li>
 
 			<li>
 				<p class="flex items-center gap-2 font-semibold"><span class="etape">2</span> {t('Ouvrir NineReader sur le même Wi-Fi')}</p>
-				<p class="mt-2 text-sm leading-relaxed text-muted">{t('La tablette détecte le serveur toute seule. Si elle ne le trouve pas, choisis « Saisir l’adresse manuellement » :')}</p>
+				<p class="mt-2 text-sm leading-relaxed text-muted">{t('La tablette détecte le serveur toute seule. Si elle ne le trouve pas, choisir « Saisir l’adresse manuellement » :')}</p>
 				{#if reseau}
 					<p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
 						<Wifi size={15} class="text-gold" />
 						{#each reseau.urls as u (u)}<span class="font-mono text-sm text-gold">{u.replace('http://', '')}</span>{/each}
 					</p>
 					{#if reseau.firewall_rule === false}
-						<p class="mt-3 flex items-start gap-2 text-xs text-warn"><ShieldAlert size={14} class="mt-0.5 shrink-0" /> {t('Le pare-feu Windows peut bloquer les tablettes. Relance l’installeur en cochant « Autoriser sur le réseau privé », ou autorise NineReader quand Windows le demande.')}</p>
+						<p class="mt-3 flex items-start gap-2 text-xs text-warn"><ShieldAlert size={14} class="mt-0.5 shrink-0" /> {t('Le pare-feu Windows peut bloquer les tablettes. Relancer l’installeur en cochant « Autoriser sur le réseau privé », ou autoriser NineReader quand Windows le demande.')}</p>
 					{/if}
 				{/if}
 			</li>

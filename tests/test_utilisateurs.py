@@ -118,7 +118,7 @@ def test_messages_traduits():
     """Les messages d'erreur suivent la langue du navigateur (ou du profil)."""
     from server.i18n import tr
     assert tr("PIN incorrect", "en") == "Wrong PIN"
-    assert tr("Trop d'essais : réessaie dans 120 s", "en") == "Too many attempts: try again in 120 s"
+    assert tr("Trop d'essais : nouvel essai possible dans 120 s", "en") == "Too many attempts: try again in 120 s"
     assert tr("Amélioration : Blacksad - T01", "en") == "Enhancement: Blacksad - T01"
     assert tr("PIN incorrect", "fr") == "PIN incorrect"
     with client_admin() as adm:

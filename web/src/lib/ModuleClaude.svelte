@@ -77,7 +77,7 @@
 		<div class="min-w-0 flex-1">
 			<h3 class="font-display font-bold">{t('Identification par Claude Code')}</h3>
 			<p class="mt-1 text-xs leading-relaxed text-muted">
-				{t('Module complémentaire : Claude Code reconnaît chaque album déposé dans l’inbox (série, tome, auteurs, résumé) en cherchant sur le web. Il utilise ton propre abonnement Claude (Pro ou Max), jamais une clé API. Sans lui, l’ingest manuel reste disponible.')}
+				{t('Module complémentaire : Claude Code reconnaît chaque album déposé dans l’inbox (série, tome, auteurs, résumé) en cherchant sur le web. Il utilise un abonnement Claude personnel (Pro ou Max), jamais une clé API. Sans lui, l’ingest manuel reste disponible.')}
 			</p>
 
 			{#if !e}
@@ -95,13 +95,13 @@
 			{:else if !e.logged_in}
 				<p class="mt-4 flex items-center gap-1.5 text-sm text-warn"><AlertTriangle size={15} /> {t('Installé (version {v}), mais pas connecté.', { v: e.version ?? '?' })}</p>
 				{#if local}
-					<p class="mt-2 text-xs text-muted">{t('Clique sur « Se connecter » : une fenêtre s’ouvre et ton navigateur te demande de te connecter à ton compte Claude.')}</p>
+					<p class="mt-2 text-xs text-muted">{t('« Se connecter » ouvre une fenêtre, puis le navigateur demande la connexion au compte Claude.')}</p>
 					<button class="btn-primary mt-3 !px-4 !py-2 !text-sm" onclick={connecter} disabled={attente}>
 						{#if attente}<LoaderCircle size={15} class="animate-spin" /> {t('En attente de la connexion…')}{:else}<LogIn size={15} /> {t('Se connecter')}{/if}
 					</button>
 				{:else}
 					<p class="mt-2 text-xs leading-relaxed text-muted">
-						{t('La connexion se fait sur le PC serveur : ouvre NineReader sur ce PC (http://localhost:8420) et clique sur « Se connecter », ou tape « claude auth login » dans un terminal.')}
+						{t('La connexion se fait sur le PC serveur : ouvrir NineReader sur ce PC (http://localhost:8420) et cliquer sur « Se connecter », ou taper « claude auth login » dans un terminal.')}
 					</p>
 				{/if}
 			{:else}
@@ -122,9 +122,9 @@
 
 			{#if e?.api_key_in_env}
 				<p class="mt-3 flex items-start gap-2 text-xs text-warn"><AlertTriangle size={14} class="mt-0.5 shrink-0" />
-					{t('Une clé API Anthropic est définie dans l’environnement : NineReader l’ignore volontairement et passe par ton abonnement.')}</p>
+					{t('Une clé API Anthropic est définie dans l’environnement : NineReader l’ignore volontairement et passe par l’abonnement.')}</p>
 			{/if}
-			<p class="mt-4 flex items-center gap-1.5 text-[11px] text-dim"><PenLine size={12} /> {t('NineReader ne voit ni ne stocke jamais tes identifiants Claude.')}</p>
+			<p class="mt-4 flex items-center gap-1.5 text-[11px] text-dim"><PenLine size={12} /> {t('NineReader ne voit ni ne stocke jamais les identifiants Claude.')}</p>
 		</div>
 	</div>
 </div>

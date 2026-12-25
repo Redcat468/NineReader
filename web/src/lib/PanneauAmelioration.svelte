@@ -208,7 +208,7 @@
 	{#if !etat}
 		<p class="flex items-center gap-2 text-sm text-muted"><LoaderCircle size={16} class="animate-spin" /> {t('Vérification du module…')}</p>
 	{:else if !pret}
-		<p class="mb-4 text-sm leading-relaxed text-muted">{t('L’amélioration passe par un module complémentaire qui n’est pas encore installé. Une fois installé, ce panneau te montrera quelques planches de l’album avant/après pour choisir le réglage.')}</p>
+		<p class="mb-4 text-sm leading-relaxed text-muted">{t('L’amélioration passe par un module complémentaire qui n’est pas encore installé. Une fois installé, ce panneau montrera quelques planches de l’album avant/après pour choisir le réglage.')}</p>
 		<ModuleAmelioration compact />
 	{:else if chargement}
 		<div class="grid min-h-[50vh] place-items-center">
@@ -300,7 +300,7 @@
 					{/if}
 					<p class="mt-1">{t('Album : {n} planches', { n: nombre(apercu.total) })} · ≈ <span class="text-fg">{duree(apercu.estimate)}</span></p>
 					<p class="mt-1">{t('Taille : {taille} → environ ×2 à ×3', { taille: taille(apercu.size) })}</p>
-					<p class="mt-2 text-dim">{t('Maintiens')} <kbd class="rounded bg-white/10 px-1">{t('Espace')}</kbd> {t('ou l’œil pour comparer avec l’original.')}</p>
+					<p class="mt-2 text-dim">{t('Maintenir')} <kbd class="rounded bg-white/10 px-1">{t('Espace')}</kbd> {t('ou l’œil pour comparer avec l’original.')}</p>
 				</div>
 			</div>
 		</div>

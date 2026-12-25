@@ -73,7 +73,7 @@
 				<div class="min-w-0 flex-1">
 					<p class="flex items-center gap-2 text-sm font-semibold">
 						<span class="truncate">{u.name}</span>
-						{#if u.id === session.user?.id}<span class="chip !py-0 !text-[10px]">{t('toi')}</span>{/if}
+						{#if u.id === session.user?.id}<span class="chip !py-0 !text-[10px]">{t('session en cours')}</span>{/if}
 					</p>
 					<p class="flex items-center gap-1.5 text-xs text-muted">
 						{#if u.role === 'admin'}<Shield size={12} /> {t('Administrateur')}{:else}<BookOpen size={12} /> {t('Lecteur')}{/if}

@@ -63,13 +63,13 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 english.GroupStartup=Startup and network:
 english.TaskAutostart=Start NineReader with Windows
 english.TaskFirewall=Allow tablets on the private network (firewall rule for port {#Port}, asks for administrator approval)
-english.FirewallFailed=The firewall rule was not created. Tablets may not be able to reach the server.%n%nYou can add it later from an administrator command prompt:%nnetsh advfirewall firewall add rule name="NineReader" dir=in action=allow protocol=TCP localport={#Port} profile=private
-english.DeleteData=Also delete NineReader's data?%n%n%1%n%nSettings, database, covers and the enhancement module will be removed. Your comics library is never touched.
+english.FirewallFailed=The firewall rule was not created. Tablets may not be able to reach the server.%n%nIt can be added later from an administrator command prompt:%nnetsh advfirewall firewall add rule name="NineReader" dir=in action=allow protocol=TCP localport={#Port} profile=private
+english.DeleteData=Also delete NineReader's data?%n%n%1%n%nSettings, database, covers and the enhancement module will be removed. The comics library is never touched.
 french.GroupStartup=Démarrage et réseau :
 french.TaskAutostart=Lancer NineReader avec Windows
 french.TaskFirewall=Autoriser les tablettes du réseau privé (règle de pare-feu pour le port {#Port}, demande une autorisation administrateur)
-french.FirewallFailed=La règle de pare-feu n'a pas été créée. Les tablettes risquent de ne pas pouvoir joindre le serveur.%n%nVous pourrez l'ajouter plus tard depuis une invite de commandes administrateur :%nnetsh advfirewall firewall add rule name="NineReader" dir=in action=allow protocol=TCP localport={#Port} profile=private
-french.DeleteData=Supprimer aussi les données de NineReader ?%n%n%1%n%nRéglages, base de données, couvertures et module d'amélioration seront effacés. Votre bibliothèque de BD n'est jamais touchée.
+french.FirewallFailed=La règle de pare-feu n'a pas été créée. Les tablettes risquent de ne pas pouvoir joindre le serveur.%n%nElle peut être ajoutée plus tard depuis une invite de commandes administrateur :%nnetsh advfirewall firewall add rule name="NineReader" dir=in action=allow protocol=TCP localport={#Port} profile=private
+french.DeleteData=Supprimer aussi les données de NineReader ?%n%n%1%n%nRéglages, base de données, couvertures et module d'amélioration seront effacés. La bibliothèque de BD n'est jamais touchée.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

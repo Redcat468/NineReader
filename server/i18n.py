@@ -26,13 +26,13 @@ EN: dict[str, str] = {
     "remplacement du fichier": "replacing the file",
     # droits, installation
     "Réservé aux administrateurs": "Administrators only",
-    "Tu ne peux pas supprimer ton propre profil": "You can't delete your own profile",
+    "Le profil connecté ne peut pas être supprimé": "The signed-in profile cannot be deleted",
     "L'installation se fait depuis le PC serveur (http://localhost)": "Setup must be done on the server PC (http://localhost)",
     "NineReader est déjà installé": "NineReader is already set up",
     "La connexion à Claude Code se fait sur le PC serveur": "Claude Code sign-in must be done on the server PC",
     "Appareil non appairé": "Device not paired",
-    "Mets à jour l'application NineReader (profils et PIN)": "Please update the NineReader app (profiles and PIN)",
-    "Session expirée : choisis ton profil": "Session expired: choose your profile",
+    "Mise à jour de l'application NineReader requise (profils et PIN)": "NineReader app update required (profiles and PIN)",
+    "Session expirée : choisir un profil": "Session expired: choose a profile",
     "Code invalide ou expiré": "Invalid or expired code",
     # profils
     "Le PIN doit contenir de 4 à 8 chiffres": "The PIN must have 4 to 8 digits",
@@ -46,7 +46,7 @@ EN: dict[str, str] = {
     # bibliothèque
     "Série introuvable": "Series not found",
     "Album introuvable": "Book not found",
-    "Un tri, un scan ou une tâche est en cours : réessaie quand ils sont terminés.":
+    "Un tri, un scan ou une tâche est en cours : réessayer une fois ceux-ci terminés.":
         "Sorting, a scan or a task is running: try again when they are done.",
     # Claude Code
     "Installation automatique disponible sous Windows uniquement": "Automatic installation is only available on Windows",
@@ -57,7 +57,7 @@ EN: dict[str, str] = {
 MOTIFS_EN: list[tuple[re.Pattern, str]] = [
     (re.compile(r"^Amélioration : (.+)$"), r"Enhancement: \1"),
     (re.compile(r"^Mise à jour de la série « (.+) »$"), r'Updating series "\1"'),
-    (re.compile(r"^Trop d'essais : réessaie dans (\d+) s$"), r"Too many attempts: try again in \1 s"),
+    (re.compile(r"^Trop d'essais : nouvel essai possible dans (\d+) s$"), r"Too many attempts: try again in \1 s"),
     (re.compile(r"^planche (\d+) / (\d+)$"), r"page \1 / \2"),
 ]
 

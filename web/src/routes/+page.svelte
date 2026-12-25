@@ -48,10 +48,10 @@
 	<div class="grid min-h-dvh place-items-center px-6 text-center">
 		<div class="animate-fade-up">
 			<img src="/logo-mark.png" alt="" class="mx-auto mb-6 size-20" />
-			<h1 class="text-3xl font-extrabold">{t('Ta bibliothèque est vide… pour l’instant')}</h1>
+			<h1 class="text-3xl font-extrabold">{t('La bibliothèque est vide… pour l’instant')}</h1>
 			{#if session.admin}
 				<p class="mx-auto mt-3 max-w-md text-muted">
-					{t('Dépose des BD dans l’inbox : identifie-les avec Claude Code ou saisis leurs informations, elles seront converties et rangées.')}
+					{t('Les BD déposées dans l’inbox sont identifiées par Claude Code ou renseignées à la main, puis converties et rangées.')}
 				</p>
 				<a href="/inbox" class="btn-primary mt-8"><Inbox size={18} /> {t('Aller à l’inbox')}</a>
 			{:else}

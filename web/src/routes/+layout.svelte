@@ -133,7 +133,7 @@
 			</a>
 			{/if}
 			{#if moi}
-				<Menu label={t('Mon profil')} classe="grid size-10 shrink-0 place-items-center rounded-full font-display text-sm font-extrabold text-ink ring-white/60 transition hover:ring-2">
+				<Menu label={t('Profil')} classe="grid size-10 shrink-0 place-items-center rounded-full font-display text-sm font-extrabold text-ink ring-white/60 transition hover:ring-2">
 					{#snippet declencheur()}
 						<span class="grid size-10 place-items-center rounded-full" style="background: {moi.color}">{moi.name.charAt(0).toUpperCase()}</span>
 					{/snippet}
@@ -142,7 +142,7 @@
 						<p class="text-xs text-muted">{moi.role === 'admin' ? t('Administrateur') : t('Lecteur')}</p>
 					</div>
 					<MenuItem icon={Languages} label={i18n.lang === 'fr' ? 'English' : 'Français'} onclick={() => session.langue(i18n.lang === 'fr' ? 'en' : 'fr')} />
-					<MenuItem icon={KeyRound} label={t('Changer mon PIN')} onclick={() => (pinOuvert = true)} />
+					<MenuItem icon={KeyRound} label={t('Changer le PIN')} onclick={() => (pinOuvert = true)} />
 					<MenuItem icon={Users} label={t('Changer de profil')} onclick={() => session.deconnecter()} />
 					<MenuItem icon={LogOut} label={t('Se déconnecter')} onclick={() => session.deconnecter()} />
 				</Menu>
@@ -157,7 +157,7 @@
 
 {#if moi}<Search bind:open={recherche} />{/if}
 
-<Modal bind:open={pinOuvert} title={t('Changer mon PIN')}>
+<Modal bind:open={pinOuvert} title={t('Changer le PIN')}>
 	<div class="space-y-3">
 		<label class="block text-sm"><span class="text-muted">{t('PIN actuel')}</span>
 			<input class="input mt-1 w-full tracking-[0.4em]" type="password" inputmode="numeric" maxlength="8" bind:value={pinActuel} /></label>

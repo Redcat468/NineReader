@@ -417,7 +417,7 @@ class Scan:
         actifs = sum(1 for b in par_uuid.values() if b["status"] == "active")
         if absents and len(absents) > 5 and len(absents) > 0.3 * actifs:
             self.alerte = (f"{len(absents)} albums introuvables d'un coup sur {actifs} : par sécurité, "
-                           "rien n'a été marqué comme disparu. Vérifie le disque.")
+                           "rien n'a été marqué comme disparu. Vérifier le disque.")
         else:
             self.alerte = ""
             if absents:

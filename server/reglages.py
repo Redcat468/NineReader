@@ -35,7 +35,7 @@ def _norm(p: Path) -> Path:
 def _interdit(p: Path) -> str | None:
     """Dossiers où NineReader ne doit jamais ranger ni renommer de fichiers."""
     if p.parent == p:
-        return "La racine d'un disque ne peut pas servir de bibliothèque : choisis un dossier (ex. D:\\COMICS)."
+        return "La racine d'un disque ne peut pas servir de bibliothèque : choisir un dossier (ex. D:\\COMICS)."
     sensibles = [BASE, DATA, Path(os.environ.get("SystemRoot", r"C:\Windows")),
                  Path(os.environ.get("ProgramFiles", r"C:\Program Files")),
                  Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")), Path.home()]
@@ -44,7 +44,7 @@ def _interdit(p: Path) -> str | None:
         if p == s or s in p.parents:
             if s == _norm(Path.home()) and p != s:
                 continue            # un sous-dossier du profil (Documents\BD…) est permis, pas le profil lui-même
-            return f"Dossier réservé ({s}) : choisis un dossier dédié aux BD."
+            return f"Dossier réservé ({s}) : choisir un dossier dédié aux BD."
     return None
 
 
@@ -66,7 +66,7 @@ def verifier(chemin: str) -> dict:
     """Diagnostic d'un dossier candidat, sans rien y écrire."""
     brut = (chemin or "").strip().strip('"')
     if not brut:
-        return {"ok": False, "verdict": "invalide", "message": "Indique un dossier."}
+        return {"ok": False, "verdict": "invalide", "message": "Indiquer un dossier."}
     p = Path(os.path.expandvars(brut)).expanduser()
     if not p.is_absolute():
         return {"ok": False, "verdict": "invalide", "message": "Le chemin doit être complet (ex. D:\\COMICS)."}
@@ -107,7 +107,7 @@ def verifier(chemin: str) -> dict:
     if not fichiers:
         return {**res, "ok": False, "verdict": "vide",
                 "message": f"Ce dossier ne contient aucune BD, alors que la bibliothèque actuelle compte {len(actifs)} "
-                           "album(s). Copie d'abord ta collection dedans, puis reviens choisir ce dossier."}
+                           "album(s). Copier d'abord la collection dedans, puis choisir à nouveau ce dossier."}
     return {**res, "ok": False, "verdict": "autre",
             "message": f"Ce dossier contient une autre collection ({fichiers} fichier(s), seulement {trouves} album(s) "
                        f"sur {len(ech)} en commun) : la mélanger à la bibliothèque actuelle n'est pas pris en charge."}

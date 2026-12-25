@@ -34,7 +34,7 @@
 	async function arreter() {
 		const r = await arreterLecture(s.id);
 		if (r.ok) {
-			toasts.push(t('« {nom} » retirée de « Reprendre la lecture ». Relis un album pour l’y remettre.', { nom: s.name }), 'info');
+			toasts.push(t('« {nom} » retirée de « Reprendre la lecture ». Relire un album l’y remet.', { nom: s.name }), 'info');
 			invalidateAll();
 		} else toasts.push(t('Impossible de modifier la série'), 'error');
 	}
@@ -151,7 +151,7 @@
 </div>
 
 <Modal bind:open={renommer} title={t('Renommer ou fusionner')}>
-	<p class="text-sm text-muted">{t('Le dossier, les noms de fichiers et les métadonnées de chaque album sont mis à jour automatiquement. Indique le nom d’une série existante pour fusionner les deux.')}</p>
+	<p class="text-sm text-muted">{t('Le dossier, les noms de fichiers et les métadonnées de chaque album sont mis à jour automatiquement. Saisir le nom d’une série existante pour fusionner les deux.')}</p>
 	<input class="mt-4 w-full rounded-xl border border-line bg-white/5 px-3 py-2.5 outline-none focus:border-gold/60" bind:value={nouveauNom} list="nr-noms" placeholder={t('Nom de la série')} />
 	<datalist id="nr-noms">{#await fetch('/api/series-names').then((r) => r.json()) then noms}{#each noms as n (n)}<option value={n}></option>{/each}{/await}</datalist>
 	{#if conflit}

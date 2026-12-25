@@ -50,10 +50,10 @@ const en: Record<string, string> = {
 	Inbox: 'Inbox',
 	'NineReader — accueil': 'NineReader — home',
 	'Tri en cours…': 'Sorting…',
-	'Mon profil': 'My profile',
+	'Profil': 'Profile',
 	Administrateur: 'Administrator',
 	Lecteur: 'Reader',
-	'Changer mon PIN': 'Change my PIN',
+	'Changer le PIN': 'Change the PIN',
 	'Changer de profil': 'Switch profile',
 	'Se déconnecter': 'Sign out',
 	'Se connecter': 'Sign in',
@@ -120,9 +120,8 @@ const en: Record<string, string> = {
 	Séries: 'Series',
 	'« {nom} » retirée de « Reprendre la lecture »': '“{nom}” removed from Continue reading',
 	'Impossible de modifier la série': 'Couldn’t update the series',
-	'Ta bibliothèque est vide… pour l’instant': 'Your library is empty… for now',
-	'Dépose des BD dans l’inbox : identifie-les avec Claude Code ou saisis leurs informations, elles seront converties et rangées.':
-		'Drop comics into the Inbox: identify them with Claude Code or enter their details yourself, and they’ll be converted and filed.',
+	'La bibliothèque est vide… pour l’instant': 'The library is empty… for now',
+	'Les BD déposées dans l’inbox sont identifiées par Claude Code ou renseignées à la main, puis converties et rangées.': 'Comics dropped into the Inbox are identified by Claude Code or filled in by hand, then converted and filed.',
 	'Aller à l’inbox': 'Go to the Inbox',
 	'Un administrateur doit d’abord ajouter des albums.': 'An administrator needs to add some books first.',
 
@@ -142,8 +141,7 @@ const en: Record<string, string> = {
 	Éditeur: 'Publisher',
 	Genres: 'Genres',
 	Langue: 'Language',
-	'« {nom} » retirée de « Reprendre la lecture ». Relis un album pour l’y remettre.':
-		'“{nom}” removed from Continue reading. Read one of its books again to bring it back.',
+	'« {nom} » retirée de « Reprendre la lecture ». Relire un album l’y remet.': '“{nom}” removed from Continue reading. Reading one of its books again brings it back.',
 	'Séries fusionnées — fichiers déplacés en arrière-plan': 'Series merged — files are being moved in the background',
 	'Série renommée — fichiers mis à jour en arrière-plan': 'Series renamed — files are being updated in the background',
 	'« {nom} » mise à la corbeille': '“{nom}” moved to the trash',
@@ -156,8 +154,7 @@ const en: Record<string, string> = {
 	'{n}/{total} lu': '{n}/{total} read',
 	'{n}/{total} lus': '{n}/{total} read',
 	'Renommer ou fusionner': 'Rename or merge',
-	'Le dossier, les noms de fichiers et les métadonnées de chaque album sont mis à jour automatiquement. Indique le nom d’une série existante pour fusionner les deux.':
-		'The folder, file names and metadata of every book are updated automatically. Enter the name of an existing series to merge the two.',
+	'Le dossier, les noms de fichiers et les métadonnées de chaque album sont mis à jour automatiquement. Saisir le nom d’une série existante pour fusionner les deux.': 'The folder, file names and metadata of every book are updated automatically. Enter the name of an existing series to merge the two.',
 	'Nom de la série': 'Series name',
 	'La série « {cible} » existe déjà. Fusionner y déplacera l’album de « {nom} ».':
 		'The series “{cible}” already exists. Merging will move the book from “{nom}” into it.',
@@ -167,10 +164,8 @@ const en: Record<string, string> = {
 	'Résumé de la série': 'Series summary',
 	'Revenir au résumé du tome 1': 'Go back to the volume 1 summary',
 	'Mettre la série à la corbeille ?': 'Move the series to the trash?',
-	'L’album de « {nom} » sera retiré de la bibliothèque et des appareils, restaurable pendant 30 jours depuis Gestion → Corbeille.':
-		'The book from “{nom}” will be removed from the library and your devices. You can restore it for 30 days from Manage → Trash.',
-	'Les {n} albums de « {nom} » seront retirés de la bibliothèque et des appareils, restaurables pendant 30 jours depuis Gestion → Corbeille.':
-		'The {n} books from “{nom}” will be removed from the library and your devices. You can restore them for 30 days from Manage → Trash.',
+	'L’album de « {nom} » sera retiré de la bibliothèque et des appareils, restaurable pendant 30 jours depuis Gestion → Corbeille.': 'The book from “{nom}” will be removed from the library and devices, restorable for 30 days from Manage → Trash.',
+	'Les {n} albums de « {nom} » seront retirés de la bibliothèque et des appareils, restaurables pendant 30 jours depuis Gestion → Corbeille.': 'The {n} books from “{nom}” will be removed from the library and devices, restorable for 30 days from Manage → Trash.',
 	'Tout mettre à la corbeille': 'Move everything to the trash',
 
 	// modification de série
@@ -180,12 +175,10 @@ const en: Record<string, string> = {
 	'Retour à la série': 'Back to the series',
 	'Modifier la série': 'Edit series',
 	Nom: 'Name',
-	'Renommer la série renomme son dossier et tous ses fichiers. Un nom déjà pris propose de fusionner les deux séries.':
-		'Renaming the series renames its folder and all its files. If the name is already taken, you’ll be offered to merge the two series.',
+	'Renommer la série renomme son dossier et tous ses fichiers. Un nom déjà pris propose de fusionner les deux séries.': 'Renaming the series renames its folder and all its files. A name already in use offers to merge the two series.',
 	'Vide : le résumé du premier album est utilisé': 'Empty: the first book’s summary is used',
 	'Appliquer à tous les albums': 'Apply to all books',
-	'Seuls les champs que tu modifies sont appliqués. « Valeurs différentes » : laisse vide pour garder la valeur de chaque album.':
-		'Only the fields you change are applied. “Different values”: leave empty to keep each book’s own value.',
+	'Seuls les champs modifiés sont appliqués. « Valeurs différentes » : laisser vide pour garder la valeur de chaque album.': 'Only changed fields are applied. “Different values”: leave empty to keep each book’s own value.',
 	'Valeurs différentes': 'Different values',
 	'Sens de lecture': 'Reading direction',
 	'Gauche → droite': 'Left → right',
@@ -199,13 +192,12 @@ const en: Record<string, string> = {
 	'Modifications non enregistrées': 'Unsaved changes',
 	'champs communs': 'shared fields',
 	'Une série porte déjà ce nom': 'A series already has this name',
-	'« {cible} » existe déjà. Fusionner déplace tous les albums de « {nom} » dans cette série (les autres modifications sont appliquées aussi).':
-		'“{cible}” already exists. Merging moves all the books from “{nom}” into that series (your other changes are applied too).',
+	'« {cible} » existe déjà. Fusionner déplace tous les albums de « {nom} » dans cette série (les autres modifications sont appliquées aussi).': '“{cible}” already exists. Merging moves all the books from “{nom}” into that series (the other changes are applied too).',
 
 	// ------------------------------------------------------------------ formulaire d'album
 	'Album / tome': 'Book / volume',
 	Identification: 'Identification',
-	'Choisis une série existante ou tape un nouveau nom': 'Pick an existing series or type a new name',
+	'Choisir une série existante ou saisir un nouveau nom': 'Pick an existing series or type a new name',
 	'Série existante : « {nom} »': 'Existing series: “{nom}”',
 	'Série existante': 'Existing series',
 	'Nouvelle série : elle sera créée': 'New series: it will be created',
@@ -254,8 +246,7 @@ const en: Record<string, string> = {
 	'Dans la même série': 'In the same series',
 	'Album précédent': 'Previous book',
 	'Album suivant': 'Next book',
-	'Claude va réexaminer la couverture et chercher les informations en ligne. Rien n’est modifié tant que tu n’as pas validé sa proposition.':
-		'Claude will take another look at the cover and search for the details online. Nothing changes until you approve its suggestion.',
+	'Claude va réexaminer la couverture et chercher les informations en ligne. Rien n’est modifié avant la validation de sa proposition.': 'Claude will take another look at the cover and search for the details online. Nothing changes until its suggestion is approved.',
 	'Indice (facultatif)': 'Hint (optional)',
 	'ex. « c’est le tome 3 de la série Bouncer, édition Glénat »': 'e.g. “it’s volume 3 of the Bouncer series, Glénat edition”',
 	'Lancer l’analyse': 'Start the analysis',
@@ -263,8 +254,7 @@ const en: Record<string, string> = {
 	'Confiance {n} %': 'Confidence {n} %',
 	Ignorer: 'Ignore',
 	Appliquer: 'Apply',
-	'« {nom} » sera retiré de la bibliothèque et des appareils. Il reste restaurable depuis Gestion → Corbeille pendant 30 jours.':
-		'“{nom}” will be removed from the library and your devices. You can restore it from Manage → Trash for 30 days.',
+	'« {nom} » sera retiré de la bibliothèque et des appareils. Il reste restaurable depuis Gestion → Corbeille pendant 30 jours.': '“{nom}” will be removed from the library and devices. It stays restorable from Manage → Trash for 30 days.',
 	'Retour à l’album': 'Back to the book',
 	'Le fichier est renommé et rangé automatiquement d’après la série, le type, le numéro et le titre ; ses métadonnées (ComicInfo) sont réécrites. Choisir une autre série déplace l’album ; une série qui n’existe pas encore est créée.':
 		'The file is renamed and filed automatically based on the series, type, number and title; its metadata (ComicInfo) is rewritten. Picking another series moves the book; a series that doesn’t exist yet is created.',
@@ -299,25 +289,25 @@ const en: Record<string, string> = {
 	'Série · {n} albums': 'Series · {n} books',
 	'Série, titre, auteur…': 'Series, title, creator…',
 	'Aucun résultat pour « {q} »': 'No results for “{q}”',
-	'Tape pour chercher dans toute la bibliothèque': 'Type to search the whole library',
+	'Saisir un terme pour chercher dans toute la bibliothèque': 'Type to search the whole library',
 
 	// ------------------------------------------------------------------ connexion
-	'Trop d’essais : réessaie dans {n} s': 'Too many attempts: try again in {n} s',
+	'Trop d’essais : nouvel essai possible dans {n} s': 'Too many attempts: try again in {n} s',
 	'PIN incorrect · encore {n} essai(s) avant blocage': 'Wrong PIN · {n} attempt(s) left before lockout',
 	'PIN incorrect': 'Wrong PIN',
 	'Connexion impossible': 'Couldn’t sign in',
 	Connexion: 'Sign in',
 	'Bonjour {nom}': 'Hi {nom}',
 	'Qui lit ?': 'Who’s reading?',
-	'Aucun profil : termine l’installation sur le PC serveur.': 'No profiles yet: finish the setup on the server PC.',
-	'Saisis ton PIN': 'Enter your PIN',
+	'Aucun profil : l’installation est à terminer sur le PC serveur.': 'No profiles yet: the setup must be finished on the server PC.',
+	'Saisir le PIN': 'Enter the PIN',
 	'{n} chiffre(s) saisi(s)': '{n} digit(s) entered',
 	Effacer: 'Delete',
 
 	// ------------------------------------------------------------------ utilisateurs
 	'Profil créé': 'Profile created',
 	'Profil modifié': 'Profile updated',
-	toi: 'you',
+	'session en cours': 'current session',
 	'connecté {quand}': 'signed in {quand}',
 	'jamais connecté': 'never signed in',
 	'Un profil par lecteur': 'One profile per reader',
@@ -346,9 +336,8 @@ const en: Record<string, string> = {
 	Réglages: 'Settings',
 	'Fichiers & métadonnées': 'Files & metadata',
 	'Inbox & tri': 'Inbox & sorting',
-	'La bibliothèque, sous contrôle': 'Your library, under control',
-	'Toutes les opérations sur les fichiers passent par ici : NineReader range, renomme et supprime pour toi. Rien n’est jamais détruit sans passer par la corbeille.':
-		'Every file operation happens here: NineReader files, renames and deletes for you. Nothing is ever destroyed without going through the trash first.',
+	'La bibliothèque, sous contrôle': 'The library, under control',
+	'Toutes les opérations sur les fichiers passent par ici : NineReader range, renomme et supprime les fichiers. Rien n’est jamais détruit sans passer par la corbeille.': 'Every file operation happens here: NineReader files, renames and deletes the files. Nothing is ever destroyed without going through the trash first.',
 	'Aucune tâche depuis le démarrage du serveur.': 'No tasks since the server started.',
 	'{n} album · {taille} — purgé automatiquement après 30 jours.': '{n} book · {taille} — purged automatically after 30 days.',
 	'{n} albums · {taille} — purgés automatiquement après 30 jours.': '{n} books · {taille} — purged automatically after 30 days.',
@@ -364,8 +353,7 @@ const en: Record<string, string> = {
 	'Supprimer définitivement ?': 'Delete permanently?',
 	'« {nom} » sera effacé du disque.': '“{nom}” will be erased from disk.',
 	'Suppression…': 'Deleting…',
-	'Fichiers d’origine conservés après conversion en CBZ ({taille}). Une fois les albums vérifiés, tu peux les supprimer pour libérer de la place.':
-		'Original files kept after conversion to CBZ ({taille}). Once you’ve checked the books, you can delete them to free up space.',
+	'Fichiers d’origine conservés après conversion en CBZ ({taille}). Une fois les albums vérifiés, ils peuvent être supprimés pour libérer de la place.': 'Original files kept after conversion to CBZ ({taille}). Once the books are checked, they can be deleted to free up space.',
 	'Supprimer tous les originaux ?': 'Delete all originals?',
 	'{taille} seront libérés. Les CBZ de la bibliothèque ne sont pas touchés.': '{taille} will be freed. The CBZ files in the library aren’t affected.',
 	'Suppression des originaux…': 'Deleting originals…',
@@ -454,8 +442,7 @@ const en: Record<string, string> = {
 
 	// ------------------------------------------------------------------ réglages de la bibliothèque
 	'Emplacement de la bibliothèque': 'Library location',
-	'Le dossier où sont rangées tes BD. NineReader y range, renomme et classe les albums, et y crée ses dossiers':
-		'The folder where your comics live. NineReader files, renames and sorts books there, and creates its own folders',
+	'Le dossier où sont rangées les BD. NineReader y range, renomme et classe les albums, et y crée ses dossiers': 'The folder where the comics live. NineReader files, renames and sorts books there, and creates its own folders',
 	'Actuellement :': 'Currently:',
 	accessible: 'available',
 	'inaccessible (disque débranché ?)': 'unavailable (drive unplugged?)',
@@ -483,12 +470,11 @@ const en: Record<string, string> = {
 	'Redémarrage du serveur…': 'Restarting the server…',
 	'La page se rechargera toute seule.': 'The page will reload by itself.',
 	'Le serveur ne répond pas': 'The server isn’t responding',
-	'Le réglage est enregistré. Relance NineReader sur le PC, puis recharge cette page.':
-		'The setting is saved. Restart NineReader on the PC, then reload this page.',
+	'Le réglage est enregistré. Relancer NineReader sur le PC, puis recharger cette page.': 'The setting is saved. Restart NineReader on the PC, then reload this page.',
 	'Changement refusé': 'Change refused',
 
 	// messages du serveur (reglages.py)
-	'Indique un dossier.': 'Enter a folder.',
+	'Indiquer un dossier.': 'Enter a folder.',
 	'Le chemin doit être complet (ex. D:\\COMICS).': 'The path must be absolute (e.g. D:\\COMICS).',
 	"C'est déjà la bibliothèque actuelle.": 'That’s already the current library.',
 	"Ce dossier n'existe pas ou n'est pas accessible (disque débranché ?).": 'This folder doesn’t exist or isn’t accessible (drive unplugged?).',
@@ -496,7 +482,7 @@ const en: Record<string, string> = {
 		'Read-only folder: NineReader needs to be able to file and rename books there.',
 	'Dossier vide : la bibliothèque démarrera vide.': 'Empty folder: the library will start empty.',
 	'Dossier inaccessible': 'Folder not accessible',
-	"La racine d'un disque ne peut pas servir de bibliothèque : choisis un dossier (ex. D:\\COMICS).":
+	"La racine d'un disque ne peut pas servir de bibliothèque : choisir un dossier (ex. D:\\COMICS).":
 		'The root of a drive can’t be used as a library: choose a folder (e.g. D:\\COMICS).',
 
 	// ------------------------------------------------------------------ module Claude Code
@@ -505,22 +491,18 @@ const en: Record<string, string> = {
 	'abonnement claude.ai': 'claude.ai subscription',
 	'jeton d’abonnement (variable d’environnement)': 'subscription token (environment variable)',
 	'Identification par Claude Code': 'Identification with Claude Code',
-	'Module complémentaire : Claude Code reconnaît chaque album déposé dans l’inbox (série, tome, auteurs, résumé) en cherchant sur le web. Il utilise ton propre abonnement Claude (Pro ou Max), jamais une clé API. Sans lui, l’ingest manuel reste disponible.':
-		'Optional add-on: Claude Code recognises every book dropped into the Inbox (series, volume, creators, summary) by searching the web. It uses your own Claude subscription (Pro or Max), never an API key. Without it, manual import is still available.',
+	'Module complémentaire : Claude Code reconnaît chaque album déposé dans l’inbox (série, tome, auteurs, résumé) en cherchant sur le web. Il utilise un abonnement Claude personnel (Pro ou Max), jamais une clé API. Sans lui, l’ingest manuel reste disponible.': 'Optional add-on: Claude Code recognises every book dropped into the Inbox (series, volume, creators, summary) by searching the web. It uses a personal Claude subscription (Pro or Max), never an API key. Without it, manual import is still available.',
 	'Installation de Claude Code…': 'Installing Claude Code…',
 	'Claude Code n’est pas installé sur le PC serveur. L’installeur officiel d’Anthropic s’exécute sans droits administrateur.':
 		'Claude Code isn’t installed on the server PC. Anthropic’s official installer runs without administrator rights.',
 	'Installer Claude Code': 'Install Claude Code',
 	'Installé (version {v}), mais pas connecté.': 'Installed (version {v}), but not signed in.',
-	'Clique sur « Se connecter » : une fenêtre s’ouvre et ton navigateur te demande de te connecter à ton compte Claude.':
-		'Click “Sign in”: a window opens and your browser asks you to sign in to your Claude account.',
+	'« Se connecter » ouvre une fenêtre, puis le navigateur demande la connexion au compte Claude.': '“Sign in” opens a window, then the browser asks for the Claude account sign-in.',
 	'En attente de la connexion…': 'Waiting for sign-in…',
-	'La connexion se fait sur le PC serveur : ouvre NineReader sur ce PC (http://localhost:8420) et clique sur « Se connecter », ou tape « claude auth login » dans un terminal.':
-		'Sign-in happens on the server PC: open NineReader on that PC (http://localhost:8420) and click “Sign in”, or type “claude auth login” in a terminal.',
+	'La connexion se fait sur le PC serveur : ouvrir NineReader sur ce PC (http://localhost:8420) et cliquer sur « Se connecter », ou taper « claude auth login » dans un terminal.': 'Sign-in happens on the server PC: open NineReader on that PC (http://localhost:8420) and click “Sign in”, or type “claude auth login” in a terminal.',
 	Tester: 'Test',
-	'Une clé API Anthropic est définie dans l’environnement : NineReader l’ignore volontairement et passe par ton abonnement.':
-		'An Anthropic API key is set in the environment: NineReader deliberately ignores it and uses your subscription.',
-	'NineReader ne voit ni ne stocke jamais tes identifiants Claude.': 'NineReader never sees or stores your Claude credentials.',
+	'Une clé API Anthropic est définie dans l’environnement : NineReader l’ignore volontairement et passe par l’abonnement.': 'An Anthropic API key is set in the environment: NineReader deliberately ignores it and uses the subscription.',
+	'NineReader ne voit ni ne stocke jamais les identifiants Claude.': 'NineReader never sees or stores the Claude credentials.',
 	// messages du serveur (claude.py)
 	"Claude Code n'est pas installé": 'Claude Code isn’t installed',
 	'Pas de réponse en 2 minutes': 'No response within 2 minutes',
@@ -533,8 +515,7 @@ const en: Record<string, string> = {
 	'Impossible de lancer l’installation': 'Couldn’t start the installation',
 	'Impossible de désinstaller': 'Couldn’t uninstall',
 	'Module d’amélioration des scans': 'Scan enhancement module',
-	'Complément facultatif : redonne du net aux scans basse définition (IllustrationJaNai + Real-ESRGAN), sur la carte graphique NVIDIA. Il s’installe et tourne à part ; NineReader fonctionne sans lui.':
-		'Optional add-on: sharpens low-resolution scans (IllustrationJaNai + Real-ESRGAN) on your NVIDIA graphics card. It installs and runs separately; NineReader works fine without it.',
+	'Complément facultatif : redonne du net aux scans basse définition (IllustrationJaNai + Real-ESRGAN), sur la carte graphique NVIDIA. Il s’installe et tourne à part ; NineReader fonctionne sans lui.': 'Optional add-on: sharpens low-resolution scans (IllustrationJaNai + Real-ESRGAN) on the NVIDIA graphics card. It installs and runs separately; NineReader works fine without it.',
 	'Disponible uniquement sous Windows pour l’instant.': 'Only available on Windows for now.',
 	'Installation en cours': 'Installing',
 	'en marche': 'running',
@@ -542,8 +523,7 @@ const en: Record<string, string> = {
 	'Supprimer le module ({taille}) ? Les albums déjà améliorés restent tels quels.':
 		'Remove the module ({taille})? Books already enhanced stay as they are.',
 	Désinstaller: 'Uninstall',
-	'Téléchargement d’environ 4 Go (PyTorch CUDA + modèles), 5 à 15 minutes selon la connexion.':
-		'Downloads about 4 GB (PyTorch CUDA + models), 5 to 15 minutes depending on your connection.',
+	'Téléchargement d’environ 4 Go (PyTorch CUDA + modèles), 5 à 15 minutes selon la connexion.': 'Downloads about 4 GB (PyTorch CUDA + models), 5 to 15 minutes depending on the connection.',
 	'Installer le module': 'Install the module',
 	// messages du serveur (setup.py, amelioration.py)
 	"Le module d'amélioration n'existe pour l'instant que sous Windows.": 'The enhancement module is only available on Windows for now.',
@@ -575,8 +555,7 @@ const en: Record<string, string> = {
 	'Amélioration retirée : l’original est remis en bibliothèque': 'Enhancement removed: the original is back in the library',
 	'Améliorer « {nom} »': 'Enhance “{nom}”',
 	'Vérification du module…': 'Checking the module…',
-	'L’amélioration passe par un module complémentaire qui n’est pas encore installé. Une fois installé, ce panneau te montrera quelques planches de l’album avant/après pour choisir le réglage.':
-		'Enhancement relies on an add-on module that isn’t installed yet. Once it is, this panel will show you a few before/after pages from the book so you can pick a setting.',
+	'L’amélioration passe par un module complémentaire qui n’est pas encore installé. Une fois installé, ce panneau montrera quelques planches de l’album avant/après pour choisir le réglage.': 'Enhancement relies on an add-on module that isn’t installed yet. Once it is, this panel will show a few before/after pages from the book to pick a setting.',
 	'Préparation des planches de test': 'Preparing test pages',
 	'Réception des images': 'Receiving images',
 	'4 planches réparties dans l’album, calculées avec les trois variantes': '4 pages spread across the book, processed with all three variants',
@@ -597,7 +576,7 @@ const en: Record<string, string> = {
 	'Planche :': 'Page:',
 	'Album : {n} planches': 'Book: {n} pages',
 	'Taille : {taille} → environ ×2 à ×3': 'Size: {taille} → about ×2 to ×3',
-	Maintiens: 'Hold',
+	Maintenir: 'Hold',
 	Espace: 'Space',
 	'ou l’œil pour comparer avec l’original.': 'or the eye to compare with the original.',
 	'Refaire l’amélioration': 'Redo the enhancement',
@@ -614,12 +593,10 @@ const en: Record<string, string> = {
 	'Fichier écarté (conservé dans les originaux jusqu’à purge)': 'File discarded (kept in the originals until purged)',
 	'« {nom} » ajouté à la file ({n} en attente)': '“{nom}” added to the queue ({n} waiting)',
 	'Rangement de « {nom} »…': 'Filing “{nom}”…',
-	'Lâche pour déposer dans l’inbox': 'Drop to add to the Inbox',
+	'Relâcher pour déposer dans l’inbox': 'Drop to add to the Inbox',
 	'Analyser & ranger': 'Analyse & file',
-	'Claude Code identifie chaque BD déposée, récupère ses infos, la convertit en CBZ et la range dans sa série. Les cas douteux sont mis de côté pour vérification.':
-		'Claude Code identifies every comic you drop here, fetches its details, converts it to CBZ and files it in its series. Doubtful cases are set aside for you to check.',
-	'Dépose tes BD ici puis renseigne série, tome et titre avec l’ingest manuel : NineReader les convertit en CBZ et les range dans leur série.':
-		'Drop your comics here, then fill in series, volume and title with manual import: NineReader converts them to CBZ and files them in their series.',
+	'Claude Code identifie chaque BD déposée, récupère ses infos, la convertit en CBZ et la range dans sa série. Les cas douteux sont mis de côté pour vérification.': 'Claude Code identifies every comic dropped here, fetches its details, converts it to CBZ and files it in its series. Doubtful cases are set aside for review.',
+	'Déposer les BD ici puis renseigner série, tome et titre avec l’ingest manuel : NineReader les convertit en CBZ et les range dans leur série.': 'Drop comics here, then fill in series, volume and title with manual import: NineReader converts them to CBZ and files them in their series.',
 	'Connecter Claude Code pour identifier automatiquement': 'Connect Claude Code to identify automatically',
 	'Installer le module Claude Code pour identifier automatiquement': 'Install the Claude Code module to identify automatically',
 	'Tri lancé depuis le bureau…': 'Sorting started from the desktop…',
@@ -632,7 +609,7 @@ const en: Record<string, string> = {
 	Simulation: 'Dry run',
 	'Analyser l’inbox': 'Analyse the Inbox',
 	'Déposer des BD': 'Add comics',
-	'Glisse des fichiers n’importe où sur la page, ou clique ici': 'Drag files anywhere on the page, or click here',
+	'Glisser des fichiers n’importe où sur la page, ou cliquer ici': 'Drag files anywhere on the page, or click here',
 	Déposé: 'Uploaded',
 	'Enregistrement…': 'Saving…',
 	Envoi: 'Uploading',
@@ -642,7 +619,7 @@ const en: Record<string, string> = {
 	'Retirer de l’inbox': 'Remove from the Inbox',
 	Retirer: 'Remove',
 	'Inbox vide': 'Inbox empty',
-	'Tout est rangé. Dépose de nouvelles BD pour les analyser.': 'Everything’s filed. Drop new comics here to analyse them.',
+	'Tout est rangé. Déposer de nouvelles BD pour les analyser.': 'Everything’s filed. Drop new comics here to analyse them.',
 	Journal: 'Log',
 	'{n} fichier analysé': '{n} file analysed',
 	'{n} fichiers analysés': '{n} files analysed',
@@ -657,8 +634,7 @@ const en: Record<string, string> = {
 	Améliorer: 'Enhance',
 	'Aucun album ingéré ces 14 derniers jours.': 'No books imported in the last 14 days.',
 	'À vérifier': 'To check',
-	'Ces fichiers n’ont pas pu être rangés automatiquement. Valide la proposition de Claude, corrige-la, ou relance l’identification avec un indice.':
-		'These files couldn’t be filed automatically. Accept Claude’s suggestion, correct it, or retry identification with a hint.',
+	'Ces fichiers n’ont pas pu être rangés automatiquement. Valider la proposition de Claude, la corriger, ou relancer l’identification avec un indice.': 'These files couldn’t be filed automatically. Accept Claude’s suggestion, correct it, or retry identification with a hint.',
 	'Raison inconnue': 'Unknown reason',
 	'Proposition :': 'Suggestion:',
 	'Remplacer l’existant': 'Replace the existing one',
@@ -677,7 +653,7 @@ const en: Record<string, string> = {
 	Relancer: 'Retry',
 	// messages du serveur (tri.py)
 	'Un tri est déjà en cours.': 'Sorting is already in progress.',
-	"Des ingests manuels sont en attente : attends qu'ils soient terminés.": 'Manual imports are pending: wait until they’re done.',
+	"Des ingests manuels sont en attente : attendre qu'ils soient terminés.": 'Manual imports are pending: wait until they’re done.',
 
 	// ------------------------------------------------------------------ installation
 	Bienvenue: 'Welcome',
@@ -685,46 +661,38 @@ const en: Record<string, string> = {
 	Tablettes: 'Tablets',
 	'Les deux PIN ne correspondent pas': 'The two PINs don’t match',
 	Installation: 'Setup',
-	'Pour des raisons de sécurité, l’installation de NineReader se termine sur le PC serveur : ouvre http://localhost:8420 sur ce PC.':
-		'For security reasons, NineReader’s setup is finished on the server PC: open http://localhost:8420 on that PC.',
+	'Pour des raisons de sécurité, l’installation de NineReader se termine sur le PC serveur : ouvrir http://localhost:8420 sur ce PC.': 'For security reasons, NineReader’s setup is finished on the server PC: open http://localhost:8420 on that PC.',
 	'Premier lancement': 'First launch',
-	'Ta bibliothèque de BD, chez toi.': 'Your comics library, at home.',
-	'NineReader range tes BD numériques, les sert sur ton réseau local et les synchronise avec tes tablettes. Quelques questions et c’est parti.':
-		'NineReader organises your digital comics, serves them on your home network and syncs them with your tablets. A few questions and you’re good to go.',
-	'NineReader ne fournit aucune œuvre : il sert à lire tes propres exemplaires numérisés, dans le cadre de la copie privée.':
-		'NineReader doesn’t provide any content: it’s for reading your own digitised copies, for private use.',
-	'Où sont tes BD ?': 'Where are your comics?',
-	'Choisis le dossier de ta bibliothèque (un disque externe convient très bien). NineReader y rangera les albums par série et y créera une inbox pour les nouveaux fichiers.':
-		'Choose your library folder (an external drive works great). NineReader will file books there by series and create an Inbox for new files.',
-	'Ton profil administrateur': 'Your administrator profile',
+	'Une bibliothèque de BD, chez soi.': 'A comics library, at home.',
+	'NineReader range les BD numériques, les sert sur le réseau local et les synchronise avec les tablettes. Quelques questions et c’est parti.': 'NineReader organises digital comics, serves them on the local network and syncs them with tablets. A few questions and it’s ready to go.',
+	'NineReader ne fournit aucune œuvre : il sert à lire des exemplaires numérisés personnels, dans le cadre de la copie privée.': 'NineReader doesn’t provide any content: it’s for reading personally owned digitised copies, for private use.',
+	'Où sont les BD ?': 'Where are the comics?',
+	'Choisir le dossier de la bibliothèque (un disque externe convient très bien). NineReader y rangera les albums par série et y créera une inbox pour les nouveaux fichiers.': 'Choose the library folder (an external drive works great). NineReader will file books there by series and create an Inbox for new files.',
+	'Profil administrateur': 'Administrator profile',
 	'L’administrateur gère la bibliothèque, l’inbox, les réglages et les autres profils. Chaque profil se connecte avec un code PIN, sur le web comme sur la tablette.':
 		'The administrator manages the library, the Inbox, the settings and the other profiles. Each profile signs in with a PIN, on the web and on tablets alike.',
-	'Ton prénom': 'Your first name',
-	'Confirme le PIN': 'Confirm the PIN',
-	'Créer mon profil': 'Create my profile',
+	'Prénom': 'First name',
+	'Confirmer le PIN': 'Confirm the PIN',
+	'Créer le profil': 'Create the profile',
 	'Profil créé : {nom}': 'Profile created: {nom}',
-	'Ton PC': 'Your PC',
-	'NineReader tourne sur n’importe quel PC. Une carte graphique NVIDIA permet en plus d’améliorer les scans basse définition.':
-		'NineReader runs on any PC. An NVIDIA graphics card also lets you enhance low-resolution scans.',
-	'Analyse du matériel…': 'Checking your hardware…',
+	'Le PC serveur': 'The server PC',
+	'NineReader tourne sur n’importe quel PC. Une carte graphique NVIDIA permet en plus d’améliorer les scans basse définition.': 'NineReader runs on any PC. An NVIDIA graphics card also makes it possible to enhance low-resolution scans.',
+	'Analyse du matériel…': 'Checking the hardware…',
 	'{n} cœurs': '{n} cores',
 	'{n} Go de mémoire': '{n} GB of memory',
 	'{n} Go libres sur le disque': '{n} GB free on disk',
 	'Pas de carte graphique NVIDIA': 'No NVIDIA graphics card',
 	'Faire entrer des albums': 'Bringing books in',
-	'Dépose tes fichiers (CBZ, CBR, PDF…) dans l’inbox. Tu peux renseigner série, tome et titre à la main, ou laisser Claude Code les identifier pour toi. Ce module est facultatif et activable plus tard dans Gestion → Réglages.':
-		'Drop your files (CBZ, CBR, PDF…) into the Inbox. You can fill in series, volume and title by hand, or let Claude Code identify them for you. This module is optional and can be turned on later in Manage → Settings.',
-	'Tes tablettes': 'Your tablets',
-	'Installe l’app NineReader sur ta tablette Android. Sur le même Wi-Fi, elle trouve le serveur toute seule ; il ne reste qu’à saisir un code d’appairage puis choisir son profil.':
-		'Install the NineReader app on your Android tablet. On the same Wi-Fi, it finds the server by itself; all that’s left is to enter a pairing code and pick a profile.',
-	'Analyse du réseau…': 'Checking your network…',
+	'Les fichiers (CBZ, CBR, PDF…) se déposent dans l’inbox. Il est possible de renseigner série, tome et titre à la main, ou de laisser Claude Code les identifier. Ce module est facultatif et activable plus tard dans Gestion → Réglages.': 'Files (CBZ, CBR, PDF…) go into the Inbox. Series, volume and title can be filled in by hand, or Claude Code can identify them. This module is optional and can be turned on later in Manage → Settings.',
+	'Les tablettes': 'Tablets',
+	'Installer l’app NineReader sur la tablette Android. Sur le même Wi-Fi, elle trouve le serveur toute seule ; il ne reste qu’à saisir un code d’appairage puis choisir son profil.': 'Install the NineReader app on the Android tablet. On the same Wi-Fi, it finds the server by itself; all that’s left is to enter a pairing code and pick a profile.',
+	'Analyse du réseau…': 'Checking the network…',
 	'Adresse du serveur': 'Server address',
-	'Le pare-feu Windows peut bloquer les tablettes. Relance l’installeur en cochant « Autoriser sur le réseau privé », ou autorise NineReader quand Windows le demande.':
-		'Windows Firewall may block tablets. Run the installer again and tick “Allow on private networks”, or allow NineReader when Windows asks.',
+	'Le pare-feu Windows peut bloquer les tablettes. Relancer l’installeur en cochant « Autoriser sur le réseau privé », ou autoriser NineReader quand Windows le demande.': 'Windows Firewall may block tablets. Run the installer again and tick “Allow on private networks”, or allow NineReader when Windows asks.',
 	'Pare-feu configuré pour le réseau privé': 'Firewall set up for private networks',
 	'Générer un code d’appairage': 'Generate a pairing code',
 	'Télécharger l’app': 'Download the app',
-	'Ouvrir ma bibliothèque': 'Open my library',
+	'Ouvrir la bibliothèque': 'Open the library',
 
 	// ------------------------------------------------------------------ erreurs du serveur (auth.py, app.py)
 	'Le PIN doit contenir de 4 à 8 chiffres': 'The PIN must be 4 to 8 digits',
@@ -732,23 +700,22 @@ const en: Record<string, string> = {
 	'Rôle inconnu': 'Unknown role',
 	'Ce nom est déjà pris': 'That name is already taken',
 	'Utilisateur introuvable': 'User not found',
-	'Il faut garder au moins un administrateur': 'You need to keep at least one administrator',
+	'Il faut garder au moins un administrateur': 'At least one administrator must remain',
 	'PIN actuel incorrect': 'Current PIN is wrong',
 	'Réservé aux administrateurs': 'Administrators only',
-	'Tu ne peux pas supprimer ton propre profil': 'You can’t delete your own profile',
+	'Le profil connecté ne peut pas être supprimé': 'The signed-in profile can’t be deleted',
 	"L'installation se fait depuis le PC serveur (http://localhost)": 'Setup has to be done from the server PC (http://localhost)',
 	'NineReader est déjà installé': 'NineReader is already set up',
 	'La connexion à Claude Code se fait sur le PC serveur': 'Signing in to Claude Code happens on the server PC',
 	'Série introuvable': 'Series not found',
 	'Album introuvable': 'Book not found',
-	'Un tri, un scan ou une tâche est en cours : réessaie quand ils sont terminés.':
+	'Un tri, un scan ou une tâche est en cours : réessayer une fois ceux-ci terminés.':
 		'A sort, scan or task is running: try again once it’s finished.',
 	'Appareil non appairé': 'Device not paired',
-	"Mets à jour l'application NineReader (profils et PIN)": 'Update the NineReader app (profiles and PIN)',
-	'Session expirée : choisis ton profil': 'Session expired: pick your profile',
+	"Mise à jour de l'application NineReader requise (profils et PIN)": 'NineReader app update required (profiles and PIN)',
+	'Session expirée : choisir un profil': 'Session expired: pick a profile',
 	'Code invalide ou expiré': 'Invalid or expired code',
-	'Installe l’app sur une tablette Android et associe-la à ce serveur, en quatre étapes guidées.':
-		'Install the app on an Android tablet and pair it with this server in four guided steps.',
+	'Installer l’app sur une tablette Android et l’associer à ce serveur, en quatre étapes guidées.': 'Install the app on an Android tablet and pair it with this server in four guided steps.',
 	'Tablette associée':
 		'Tablet paired',
 	'Il ne reste plus qu’à choisir son profil et saisir son PIN sur la tablette. La bibliothèque se synchronise aussitôt.':
@@ -757,22 +724,16 @@ const en: Record<string, string> = {
 		'Done',
 	'Page de téléchargement GitHub (aucun APK publié sur ce serveur)':
 		'GitHub download page (no APK published on this server)',
-	'Scanne ce QR code avec la tablette pour ouvrir la page de téléchargement et récupère le fichier NineReader-….apk.':
-		'Scan this QR code with the tablet to open the download page and get the NineReader-….apk file.',
+	'Scanner ce QR code avec la tablette pour ouvrir la page de téléchargement et récupérer le fichier NineReader-….apk.': 'Scan this QR code with the tablet to open the download page and get the NineReader-….apk file.',
 	'Installer l’app sur la tablette':
 		'Install the app on the tablet',
-	'Scanne ce QR code avec l’appareil photo de la tablette : l’APK se télécharge directement depuis ce serveur, sur ton réseau.':
-		'Scan this QR code with the tablet\'s camera: the APK downloads straight from this server, on your network.',
-	'Ouvre le fichier téléchargé. Android demande d’autoriser l’installation d’applications inconnues pour ton navigateur : c’est normal pour une app installée hors Play Store, accepte pour cette source.':
-		'Open the downloaded file. Android asks you to allow installing unknown apps from your browser: that\'s normal for an app installed outside the Play Store, allow it for this source.',
-	'Sinon, télécharge l’APK depuis les versions GitHub, ou ajoute le dépôt dans Obtainium pour des mises à jour automatiques.':
-		'Otherwise, download the APK from the GitHub releases, or add the repository to Obtainium for automatic updates.',
-	'Android 10 ou plus récent. L’app déjà installée ? Passe à l’étape 2.':
-		'Android 10 or newer. App already installed? Go to step 2.',
+	'Scanner ce QR code avec l’appareil photo de la tablette : l’APK se télécharge directement depuis ce serveur, sur le réseau local.': 'Scan this QR code with the tablet\'s camera: the APK downloads straight from this server, on the local network.',
+	'Ouvrir le fichier téléchargé. Android demande d’autoriser l’installation d’applications inconnues pour le navigateur : c’est normal pour une app installée hors Play Store, accepter pour cette source.': 'Open the downloaded file. Android asks to allow installing unknown apps from the browser: that\'s normal for an app installed outside the Play Store, allow it for this source.',
+	'Sinon, télécharger l’APK depuis les versions GitHub, ou ajouter le dépôt dans Obtainium pour des mises à jour automatiques.': 'Otherwise, download the APK from the GitHub releases, or add the repository to Obtainium for automatic updates.',
+	'Android 10 ou plus récent. L’app déjà installée ? Passer à l’étape 2.': 'Android 10 or newer. App already installed? Go to step 2.',
 	'Ouvrir NineReader sur le même Wi-Fi':
 		'Open NineReader on the same Wi-Fi',
-	'La tablette détecte le serveur toute seule. Si elle ne le trouve pas, choisis « Saisir l’adresse manuellement » :':
-		'The tablet finds the server by itself. If it doesn\'t, choose “Enter the address manually”:',
+	'La tablette détecte le serveur toute seule. Si elle ne le trouve pas, choisir « Saisir l’adresse manuellement » :': 'The tablet finds the server by itself. If it doesn\'t, choose “Enter the address manually”:',
 	'Saisir ce code sur la tablette':
 		'Enter this code on the tablet',
 	'Valable encore {temps}':
@@ -785,9 +746,7 @@ const en: Record<string, string> = {
 		'Each reader picks their profile and enters their PIN: their progress follows them. Downloaded books stay on the tablet for offline reading.',
 	'En attente de la tablette…':
 		'Waiting for the tablet…',
-	'Scanne ce code avec la tablette pour télécharger l’APK depuis ce serveur. Android te demandera d’autoriser l’installation d’applications inconnues : c’est normal hors Play Store.':
-		'Scan this code with the tablet to download the APK from this server. Android will ask you to allow installing unknown apps: that\'s normal outside the Play Store.',
-	'Télécharge l’APK depuis la page des versions GitHub, ou ajoute le dépôt dans Obtainium.':
-		'Download the APK from the GitHub releases page, or add the repository to Obtainium.',
+	'Scanner ce code avec la tablette pour télécharger l’APK depuis ce serveur. Android demandera d’autoriser l’installation d’applications inconnues : c’est normal hors Play Store.': 'Scan this code with the tablet to download the APK from this server. Android will ask to allow installing unknown apps: that\'s normal outside the Play Store.',
+	'Télécharger l’APK depuis la page des versions GitHub, ou ajouter le dépôt dans Obtainium.': 'Download the APK from the GitHub releases page, or add the repository to Obtainium.',
 };
 export default en;

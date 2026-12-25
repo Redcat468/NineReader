@@ -81,7 +81,7 @@
 		<div class="grid size-11 shrink-0 place-items-center rounded-xl bg-gold/12 text-gold"><Library size={20} /></div>
 		<div class="min-w-0 flex-1">
 			<h2 class="text-lg font-bold">{t('Emplacement de la bibliothèque')}</h2>
-			<p class="mt-1 text-sm text-muted">{t('Le dossier où sont rangées tes BD. NineReader y range, renomme et classe les albums, et y crée ses dossiers')} <code class="text-fg/80">_INBOX</code>, <code class="text-fg/80">_CORBEILLE</code>, <code class="text-fg/80">_ORIGINAUX</code>.</p>
+			<p class="mt-1 text-sm text-muted">{t('Le dossier où sont rangées les BD. NineReader y range, renomme et classe les albums, et y crée ses dossiers')} <code class="text-fg/80">_INBOX</code>, <code class="text-fg/80">_CORBEILLE</code>, <code class="text-fg/80">_ORIGINAUX</code>.</p>
 			{#if etat}
 				<p class="mt-3 flex flex-wrap items-center gap-2 text-sm">
 					<span class="text-dim">{t('Actuellement :')}</span>
@@ -170,7 +170,7 @@
 			{:else}
 				<CircleAlert size={32} class="mx-auto text-bad" />
 				<p class="mt-4 font-semibold">{t('Le serveur ne répond pas')}</p>
-				<p class="mt-1 max-w-sm text-sm text-muted">{t('Le réglage est enregistré. Relance NineReader sur le PC, puis recharge cette page.')}</p>
+				<p class="mt-1 max-w-sm text-sm text-muted">{t('Le réglage est enregistré. Relancer NineReader sur le PC, puis recharger cette page.')}</p>
 				<button class="btn-ghost mt-4" onclick={() => location.reload()}>{t('Recharger')}</button>
 
 			{/if}
