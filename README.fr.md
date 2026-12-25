@@ -5,7 +5,7 @@
 <h1 align="center">NineReader</h1>
 
 <p align="center">
-  <strong>Bibliothèque de BD pour le réseau local.</strong><br>
+  <strong>Bibliothèque et lecteur de BD pour le réseau local.</strong><br>
   Un serveur Windows qui range tes albums numérisés et les présente (couvertures, séries, résumés, auteurs),<br>
   et une application Android pour les lire, y compris hors ligne.
 </p>

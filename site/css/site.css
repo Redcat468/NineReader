@@ -136,7 +136,7 @@ sup { font-size: .5em; vertical-align: .75em; line-height: 0; }
   letter-spacing: -.012em;
   margin-bottom: 1.75rem;
 }
-.hero h1 .line { display: block; }
+.hero h1 .line { display: block; text-wrap: balance; }
 .hero-lede { font-size: clamp(1.1rem, 1.5vw, 1.25rem); color: #d6d1c7; max-width: 34ch; margin-bottom: 2rem; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; }
 .hero-meta { margin-top: 1.75rem; color: var(--muted); font-size: .9rem; max-width: 40ch; }

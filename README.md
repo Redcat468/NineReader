@@ -5,7 +5,7 @@
 <h1 align="center">NineReader</h1>
 
 <p align="center">
-  <strong>A comics library for your home network.</strong><br>
+  <strong>A comics library and reader for your home network.</strong><br>
   A Windows server that organizes your digitized comics and presents them (covers, series, summaries, authors),<br>
   and an Android app to read them, including offline.
 </p>
