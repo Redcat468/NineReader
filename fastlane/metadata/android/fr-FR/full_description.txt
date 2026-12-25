@@ -1,21 +1,25 @@
-NineReader est le compagnon tablette du serveur NineReader, un logiciel libre que tu installes sur ton PC Windows pour gérer ta bibliothèque de BD, comics et mangas numérisés.
+NineReader fait de tes BD, comics et mangas numérisés une vraie bibliothèque, et te les fait lire dans les meilleures conditions. L'app est le compagnon tablette du serveur NineReader, un logiciel libre que tu installes sur ton PC Windows.
 
-<b>Ta bibliothèque, chez toi</b>
-• L'app se connecte à ton propre serveur sur ton réseau local : pas de compte en ligne, pas de publicité, pas de télémétrie.
-• Elle trouve le serveur toute seule sur le Wi-Fi ; un code d'appairage suffit.
+<b>Une vraie bibliothèque, chez toi</b>
+• Couvertures, séries, tomes dans l'ordre, résumés et auteurs : chaque album est présenté avec soin.
+• L'app se connecte à ton propre serveur sur ton réseau local : pas de compte en ligne, pas de publicité, pas de télémétrie.
+• Elle trouve le serveur toute seule sur le Wi-Fi ; un code d'appairage suffit.
 • Chaque membre de la famille a son profil, protégé par un code PIN, avec sa propre progression.
 
 <b>Un lecteur fait pour la BD</b>
 • Pages, manga (droite à gauche), défilement vertical ou webtoon.
-• Net à tous les zooms : la zone visible est relue à pleine résolution.
+• Net à tous les zooms : la zone visible est relue à pleine résolution.
 • Doubles pages en paysage, marges rognées automatiquement, filtre chaud pour le soir.
 • Réglages mémorisables par série.
 
-<b>Hors ligne</b>
-• Télécharge des albums ou des séries entières et lis-les partout.
+<b>Hors ligne, comme une pile de livres glissée dans la valise</b>
+• Télécharge des albums ou des séries entières et lis-les partout, sans réseau.
 • Ta progression se synchronise dès que tu rentres à la maison.
 
-<b>Important</b>
-NineReader ne fournit aucune œuvre. L'app nécessite le serveur NineReader (gratuit, open source) installé sur un PC de ton réseau, et sert à lire tes propres exemplaires numérisés, dans le cadre de la copie privée.
+<b>Fidèle au dessin</b>
+Sur le serveur, le module d'amélioration facultatif élimine les artefacts de compression des scans en préservant au maximum le trait original de l'œuvre. Le lecteur web permet de basculer entre la version améliorée et l'originale.
 
-Logiciel libre sous licence GNU GPL v3 : https://github.com/Redcat468/NineReader
+<b>Important</b>
+NineReader ne fournit aucune œuvre. L'app nécessite le serveur NineReader (gratuit, open source) installé sur un PC de ton réseau, et sert à lire tes propres exemplaires numérisés, dans le cadre de la copie privée. Android 10 ou plus récent ; pensée pour la tablette, fonctionne aussi sur téléphone.
+
+Logiciel libre sous licence GNU GPL v3 : https://github.com/Redcat468/NineReader
