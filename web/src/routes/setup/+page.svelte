@@ -238,9 +238,9 @@
 									<p class="text-sm font-semibold">{t('Télécharger l’app')}</p>
 									{#if reseau.apk && urlApk}
 										<div class="mt-4"><QR texte={urlApk} /></div>
-										<p class="mt-3 text-xs text-muted">{t('Scanne ce code avec la tablette pour télécharger l’APK, ou cherche « NineReader » sur le Play Store.')}</p>
+										<p class="mt-3 text-xs text-muted">{t('Scanne ce code avec la tablette pour télécharger l’APK depuis ce serveur. Android te demandera d’autoriser l’installation d’applications inconnues : c’est normal hors Play Store.')}</p>
 									{:else}
-										<p class="mt-4 text-xs text-muted">{t('Cherche « NineReader » sur le Play Store, ou télécharge l’APK depuis la page des releases GitHub.')}</p>
+										<p class="mt-4 text-xs text-muted">{t('Télécharge l’APK depuis la page des versions GitHub, ou ajoute le dépôt dans Obtainium.')}</p>
 									{/if}
 								</div>
 							</div>

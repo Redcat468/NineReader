@@ -42,7 +42,6 @@ const en: Record<string, string> = {
 	Tout: 'All',
 	'Valable 10 minutes': 'Valid for 10 minutes',
 	'Nouveau code': 'New code',
-	'Générer un code': 'Generate a code',
 
 	// ------------------------------------------------------------------ navigation & profil
 	Accueil: 'Home',
@@ -404,8 +403,6 @@ const en: Record<string, string> = {
 	'L’appareil devra être appairé à nouveau pour se synchroniser.': 'The device will need to be paired again to sync.',
 	Révoquer: 'Revoke',
 	'Ajouter un appareil': 'Add a device',
-	'Ouvre NineReader sur la tablette : le serveur est détecté automatiquement. Saisis ensuite ce code.':
-		'Open NineReader on the tablet: the server is detected automatically. Then enter this code.',
 	'Aucune opération enregistrée.': 'No operations recorded.',
 	Ingest: 'Import',
 	'L’ingest manuel est toujours disponible dans l’inbox. L’identification automatique est un module complémentaire.':
@@ -727,10 +724,6 @@ const en: Record<string, string> = {
 	'Pare-feu configuré pour le réseau privé': 'Firewall set up for private networks',
 	'Générer un code d’appairage': 'Generate a pairing code',
 	'Télécharger l’app': 'Download the app',
-	'Scanne ce code avec la tablette pour télécharger l’APK, ou cherche « NineReader » sur le Play Store.':
-		'Scan this code with the tablet to download the APK, or search for “NineReader” on the Play Store.',
-	'Cherche « NineReader » sur le Play Store, ou télécharge l’APK depuis la page des releases GitHub.':
-		'Search for “NineReader” on the Play Store, or download the APK from the GitHub releases page.',
 	'Ouvrir ma bibliothèque': 'Open my library',
 
 	// ------------------------------------------------------------------ erreurs du serveur (auth.py, app.py)
@@ -753,6 +746,48 @@ const en: Record<string, string> = {
 	'Appareil non appairé': 'Device not paired',
 	"Mets à jour l'application NineReader (profils et PIN)": 'Update the NineReader app (profiles and PIN)',
 	'Session expirée : choisis ton profil': 'Session expired: pick your profile',
-	'Code invalide ou expiré': 'Invalid or expired code'
+	'Code invalide ou expiré': 'Invalid or expired code',
+	'Installe l’app sur une tablette Android et associe-la à ce serveur, en quatre étapes guidées.':
+		'Install the app on an Android tablet and pair it with this server in four guided steps.',
+	'Tablette associée':
+		'Tablet paired',
+	'Il ne reste plus qu’à choisir son profil et saisir son PIN sur la tablette. La bibliothèque se synchronise aussitôt.':
+		'All that\'s left is to pick a profile and enter its PIN on the tablet. The library syncs right away.',
+	'Terminé':
+		'Done',
+	'Page de téléchargement GitHub (aucun APK publié sur ce serveur)':
+		'GitHub download page (no APK published on this server)',
+	'Scanne ce QR code avec la tablette pour ouvrir la page de téléchargement et récupère le fichier NineReader-….apk.':
+		'Scan this QR code with the tablet to open the download page and get the NineReader-….apk file.',
+	'Installer l’app sur la tablette':
+		'Install the app on the tablet',
+	'Scanne ce QR code avec l’appareil photo de la tablette : l’APK se télécharge directement depuis ce serveur, sur ton réseau.':
+		'Scan this QR code with the tablet\'s camera: the APK downloads straight from this server, on your network.',
+	'Ouvre le fichier téléchargé. Android demande d’autoriser l’installation d’applications inconnues pour ton navigateur : c’est normal pour une app installée hors Play Store, accepte pour cette source.':
+		'Open the downloaded file. Android asks you to allow installing unknown apps from your browser: that\'s normal for an app installed outside the Play Store, allow it for this source.',
+	'Sinon, télécharge l’APK depuis les versions GitHub, ou ajoute le dépôt dans Obtainium pour des mises à jour automatiques.':
+		'Otherwise, download the APK from the GitHub releases, or add the repository to Obtainium for automatic updates.',
+	'Android 10 ou plus récent. L’app déjà installée ? Passe à l’étape 2.':
+		'Android 10 or newer. App already installed? Go to step 2.',
+	'Ouvrir NineReader sur le même Wi-Fi':
+		'Open NineReader on the same Wi-Fi',
+	'La tablette détecte le serveur toute seule. Si elle ne le trouve pas, choisis « Saisir l’adresse manuellement » :':
+		'The tablet finds the server by itself. If it doesn\'t, choose “Enter the address manually”:',
+	'Saisir ce code sur la tablette':
+		'Enter this code on the tablet',
+	'Valable encore {temps}':
+		'Valid for {temps}',
+	'Code expiré':
+		'Code expired',
+	'Choisir son profil':
+		'Pick a profile',
+	'Chaque lecteur choisit son profil et saisit son PIN : sa progression le suit. Les albums téléchargés restent sur la tablette pour lire hors ligne.':
+		'Each reader picks their profile and enters their PIN: their progress follows them. Downloaded books stay on the tablet for offline reading.',
+	'En attente de la tablette…':
+		'Waiting for the tablet…',
+	'Scanne ce code avec la tablette pour télécharger l’APK depuis ce serveur. Android te demandera d’autoriser l’installation d’applications inconnues : c’est normal hors Play Store.':
+		'Scan this code with the tablet to download the APK from this server. Android will ask you to allow installing unknown apps: that\'s normal outside the Play Store.',
+	'Télécharge l’APK depuis la page des versions GitHub, ou ajoute le dépôt dans Obtainium.':
+		'Download the APK from the GitHub releases page, or add the repository to Obtainium.',
 };
 export default en;

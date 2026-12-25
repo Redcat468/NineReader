@@ -10,6 +10,7 @@
 	import ModuleAmelioration from '$lib/ModuleAmelioration.svelte';
 	import ModuleClaude from '$lib/ModuleClaude.svelte';
 	import GestionUtilisateurs from '$lib/GestionUtilisateurs.svelte';
+	import AjoutAppareil from '$lib/AjoutAppareil.svelte';
 	import Progression from '$lib/Progression.svelte';
 	import { depuis, get, libelle, req, taille, type Book, type Job } from '$lib/api';
 	import { toasts } from '$lib/toast.svelte';
@@ -40,7 +41,7 @@
 	let appareils = $state<{ id: string; name: string; created: number; last_seen: number }[]>([]);
 	let histo = $state<{ id: number; ts: number; action: string; detail: string }[]>([]);
 	let etat = $state<{ last: number | null; alert: string; errors: string[]; rev: number } | null>(null);
-	let code = $state<{ code: string; expires: number } | null>(null);
+	let ajout = $state(false);
 	let confirmer = $state<{ titre: string; texte: string; action: () => Promise<void> } | null>(null);
 	let confirmOuvert = $state(false);
 
@@ -248,12 +249,8 @@
 				<div class="rounded-2xl border border-gold/25 bg-gold/[0.05] p-6 text-center">
 					<Smartphone size={26} class="mx-auto text-gold" />
 					<h3 class="mt-3 font-bold">{t('Ajouter un appareil')}</h3>
-					<p class="mt-1 text-xs leading-relaxed text-muted">{t('Ouvre NineReader sur la tablette : le serveur est détecté automatiquement. Saisis ensuite ce code.')}</p>
-					{#if code}
-						<p class="mt-5 font-display text-5xl font-extrabold tracking-[0.2em] text-gold tabular-nums" in:fade>{code.code.slice(0, 3)} {code.code.slice(3)}</p>
-						<p class="mt-2 text-xs text-dim">{t('Valable 10 minutes')}</p>
-					{/if}
-					<button class="btn-primary mt-5" onclick={async () => { code = (await req('/api/devices/pairing', 'POST')).data; }}><Plus size={16} /> {code ? t('Nouveau code') : t('Générer un code')}</button>
+					<p class="mt-1 text-xs leading-relaxed text-muted">{t('Installe l’app sur une tablette Android et associe-la à ce serveur, en quatre étapes guidées.')}</p>
+					<button class="btn-primary mt-5" onclick={() => (ajout = true)}><Plus size={16} /> {t('Ajouter un appareil')}</button>
 				</div>
 			</div>
 		{:else if onglet === 'history'}
@@ -282,6 +279,8 @@
 		{/if}
 	</div>
 </div>
+
+<AjoutAppareil bind:open={ajout} onapparie={charger} />
 
 <Modal bind:open={confirmOuvert} title={confirmer?.titre ?? ''}>
 	<p class="text-sm leading-relaxed text-muted">{confirmer?.texte}</p>
