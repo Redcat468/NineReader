@@ -36,7 +36,7 @@
 	async function changerPin() {
 		const r = await req('/api/auth/pin', 'POST', { current: pinActuel, new: pinNouveau });
 		if (!r.ok) {
-			pinErreur = r.data.error || t('Échec');
+			pinErreur = r.data.error ? t(r.data.error) : t('Échec');
 			return;
 		}
 		pinOuvert = false;
@@ -82,7 +82,7 @@
 			: 'border-b border-transparent bg-gradient-to-b from-black/60 to-transparent'}"
 	>
 		<nav class="flex h-16 items-center gap-2 px-5 sm:gap-6 sm:px-10">
-			<a href="/" class="mr-2 flex items-center gap-2.5" aria-label="NineReader — accueil">
+			<a href="/" class="mr-2 flex items-center gap-2.5" aria-label={t('NineReader — accueil')}>
 				<img src="/logo-mark.png" alt="" class="size-8" />
 				<span class="hidden font-display text-lg font-extrabold tracking-tight sm:inline">Nine<span class="text-gold">Reader</span></span>
 			</a>
@@ -97,9 +97,10 @@
 			{/each}
 			<div class="flex-1"></div>
 			{#if tri.occupe && tri.job}
-				<a href="/manage" class="hidden max-w-64 items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs text-muted md:flex" title={tri.job.detail}>
+				<a href="/manage" class="hidden max-w-64 items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-xs text-muted md:flex" title={t(tri.job.detail)}>
+
 					<LoaderCircle size={14} class="shrink-0 animate-spin text-gold" />
-					<span class="truncate">{tri.job.label}</span>
+					<span class="truncate">{t(tri.job.label)}</span>
 					<span class="text-gold tabular-nums">{Math.round(tri.job.progress * 100)} %</span>
 					{#if tri.job.eta != null}<span class="shrink-0 text-dim tabular-nums">{restant(tri.job.eta)}</span>{/if}
 				</a>
@@ -121,10 +122,10 @@
 			>
 				{#if tri.actif}
 					<Sparkles size={16} class="animate-pulse" />
-					<span class="hidden sm:inline">Tri en cours…</span>
+					<span class="hidden sm:inline">{t('Tri en cours…')}</span>
 				{:else}
 					<Inbox size={16} />
-					<span class="hidden sm:inline">Inbox</span>
+					<span class="hidden sm:inline">{t('Inbox')}</span>
 				{/if}
 				{#if tri.actif}
 					<span class="absolute -top-0.5 -right-0.5 size-2.5 animate-ping rounded-full bg-gold"></span>

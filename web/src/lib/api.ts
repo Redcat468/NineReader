@@ -1,3 +1,5 @@
+import { i18n, t } from './i18n.svelte';
+
 export type Kind = 'integrale' | 'tome' | 'oneshot' | 'hs';
 
 export interface Progress {
@@ -137,24 +139,31 @@ export const cover = (id: string) => `/api/covers/${id}.webp`;
 export const pageUrl = (id: string, n: number, original = false) => `/api/books/${id}/pages/${n}${original ? '?original=1' : ''}`;
 
 // ------------------------------------------------------------------ formatage
-const nf = new Intl.NumberFormat('fr-FR');
-export const nombre = (n: number) => nf.format(n);
+// formateur recréé quand la langue change (lecture de i18n.locale : réactif dans les templates)
+let nf = { locale: '', f: new Intl.NumberFormat('fr-FR') };
+export const nombre = (n: number) => {
+	if (nf.locale !== i18n.locale) nf = { locale: i18n.locale, f: new Intl.NumberFormat(i18n.locale) };
+	return nf.f.format(n);
+};
 
 export function taille(o: number) {
-	if (o >= 1e9) return `${(o / 1e9).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Go`;
-	if (o >= 1e6) return `${Math.round(o / 1e6)} Mo`;
-	return `${Math.max(1, Math.round(o / 1e3))} Ko`;
+	if (o >= 1e9) return t('{n} Go', { n: (o / 1e9).toLocaleString(i18n.locale, { maximumFractionDigits: 1 }) });
+	if (o >= 1e6) return t('{n} Mo', { n: Math.round(o / 1e6) });
+	return t('{n} Ko', { n: Math.max(1, Math.round(o / 1e3)) });
 }
 
 export function depuis(ts: number) {
 	const s = Date.now() / 1000 - ts;
-	if (s < 60) return "à l'instant";
-	if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
-	if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
-	if (s < 86400 * 2) return 'hier';
-	if (s < 86400 * 30) return `il y a ${Math.floor(s / 86400)} jours`;
-	return new Date(ts * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+	if (s < 60) return t('à l’instant');
+	if (s < 3600) return t('il y a {n} min', { n: Math.floor(s / 60) });
+	if (s < 86400) return t('il y a {n} h', { n: Math.floor(s / 3600) });
+	if (s < 86400 * 2) return t('hier');
+	if (s < 86400 * 30) return t('il y a {n} jours', { n: Math.floor(s / 86400) });
+	return new Date(ts * 1000).toLocaleDateString(i18n.locale, { day: 'numeric', month: 'long', year: 'numeric' });
 }
+
+/** Date courte dans la langue de l'interface. */
+export const dateCourte = (ts: number) => new Date(ts * 1000).toLocaleDateString(i18n.locale);
 
 export function annees(s: Pick<Series, 'year_min' | 'year_max'>) {
 	if (!s.year_min) return '';
@@ -166,9 +175,25 @@ export const pourcent = (b: Book) =>
 
 export const lu = (b: Book) => !!b.progress && b.progress.page >= b.pages - 1;
 
+/**
+ * Libellé de tome calculé par le serveur (« Tome 3 », « Intégrale T1 à T3 », « Hors-série 2 »…),
+ * traduit côté client.
+ */
+export function libelle(l: string | null | undefined): string {
+	if (!l) return '';
+	let m = l.match(/^Intégrale T(\S+) à T(\S+)$/);
+	if (m) return t('Intégrale T{a} à T{b}', { a: m[1], b: m[2] });
+	m = l.match(/^(Tome|Intégrale|Hors-série)(?: (\S+))?$/);
+	if (!m) return l;
+	const n = m[2];
+	if (m[1] === 'Tome') return n ? t('Tome {n}', { n }) : l;
+	if (m[1] === 'Intégrale') return n ? t('Intégrale {n}', { n }) : t('Intégrale');
+	return n ? t('Hors-série {n}', { n }) : t('Hors-série');
+}
+
 export function nomCourt(b: Book) {
 	if (b.kind === 'oneshot') return b.title || b.series;
-	return b.label || b.title || b.filename;
+	return libelle(b.label) || b.title || b.filename;
 }
 
 /** Couleur d'ambiance assombrie pour les fonds (évite les fonds trop clairs). */
@@ -177,11 +202,20 @@ export function ambiance(hex: string | null | undefined, force = 0.55) {
 	return `color-mix(in oklab, ${c} ${Math.round(force * 100)}%, #0a0a0d)`;
 }
 
+// accesseurs : le titre suit la langue courante
 export const KIND_TITRES: Record<Kind, string> = {
-	integrale: 'Intégrales',
-	tome: 'Albums',
-	oneshot: 'One-shots',
-	hs: 'Hors-série'
+	get integrale() {
+		return t('Intégrales');
+	},
+	get tome() {
+		return t('Albums');
+	},
+	get oneshot() {
+		return t('One-shots');
+	},
+	get hs() {
+		return t('Hors-série');
+	}
 };
 
 // ------------------------------------------------------------------ gestion
@@ -263,23 +297,23 @@ export interface EtatApercu {
 export const tacheAmelioration = (e: EtatModule | null, id: string) => e?.jobs.find((j) => j.key === `amelioration:${id}`) ?? null;
 
 export function duree(s: number) {
-	if (s < 60) return `${Math.max(1, Math.round(s))} s`;
-	if (s < 3600) return `${Math.round(s / 60)} min`;
-	return `${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, '0')}`;
+	if (s < 60) return t('{n} s', { n: Math.max(1, Math.round(s)) });
+	if (s < 3600) return t('{n} min', { n: Math.round(s / 60) });
+	return t('{h} h {m}', { h: Math.floor(s / 3600), m: String(Math.round((s % 3600) / 60)).padStart(2, '0') });
 }
 
 /** Temps restant lisible, arrondi d'autant plus que l'échéance est lointaine (inutile d'afficher « 47 min 13 s »). */
 export function restant(s: number | null | undefined): string {
-	if (s == null || !isFinite(s)) return 'estimation…';
-	if (s < 5) return 'presque fini';
-	if (s < 60) return `encore ${Math.ceil(s / 5) * 5} s`;
+	if (s == null || !isFinite(s)) return t('estimation…');
+	if (s < 5) return t('presque fini');
+	if (s < 60) return t('encore {n} s', { n: Math.ceil(s / 5) * 5 });
 	if (s < 600) {
 		const m = Math.floor(s / 60);
 		const r = Math.round((s % 60) / 15) * 15;
-		return r === 0 ? `encore ${m} min` : r === 60 ? `encore ${m + 1} min` : `encore ${m} min ${r}`;
+		return r === 0 ? t('encore {n} min', { n: m }) : r === 60 ? t('encore {n} min', { n: m + 1 }) : t('encore {m} min {s}', { m, s: r });
 	}
-	if (s < 3600) return `encore ${Math.round(s / 60)} min`;
-	return `encore ${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, '0')}`;
+	if (s < 3600) return t('encore {n} min', { n: Math.round(s / 60) });
+	return t('encore {h} h {m}', { h: Math.floor(s / 3600), m: String(Math.round((s % 3600) / 60)).padStart(2, '0') });
 }
 
 /**

@@ -17,7 +17,11 @@ function initiale(): Langue {
 	return 'fr';
 }
 
-let langue = $state<Langue>(initiale());
+const depart = initiale();
+let langue = $state<Langue>(depart);
+if (typeof document !== 'undefined') document.documentElement.lang = depart;
+
+
 
 export const i18n = {
 	get lang() {

@@ -8,6 +8,7 @@
 	import { arreterLecture, req } from '$lib/api';
 	import { toasts } from '$lib/toast.svelte';
 	import { tri } from '$lib/tri.svelte';
+	import { t, tp } from '$lib/i18n.svelte';
 	import Backdrop from '$lib/Backdrop.svelte';
 	import BookCard from '$lib/BookCard.svelte';
 	import Cover from '$lib/Cover.svelte';
@@ -33,9 +34,9 @@
 	async function arreter() {
 		const r = await arreterLecture(s.id);
 		if (r.ok) {
-			toasts.push(`« ${s.name} » retirée de « Reprendre la lecture ». Relis un album pour l'y remettre.`, 'info');
+			toasts.push(t('« {nom} » retirée de « Reprendre la lecture ». Relis un album pour l’y remettre.', { nom: s.name }), 'info');
 			invalidateAll();
-		} else toasts.push('Impossible de modifier la série', 'error');
+		} else toasts.push(t('Impossible de modifier la série'), 'error');
 	}
 	let resumeOuvert = $state(false);
 
@@ -50,10 +51,10 @@
 	async function validerNom(fusion = false) {
 		const r = await req(`/api/series/${s.id}`, 'PATCH', { name: nouveauNom, merge: fusion });
 		if (r.status === 409) return (conflit = true);
-		if (!r.ok) return toasts.push(r.data.error ?? 'Échec', 'error');
+		if (!r.ok) return toasts.push(t(r.data.error ?? 'Échec'), 'error');
 		renommer = false;
 		conflit = false;
-		toasts.push(fusion ? 'Séries fusionnées — fichiers déplacés en arrière-plan' : 'Série renommée — fichiers mis à jour en arrière-plan');
+		toasts.push(fusion ? t('Séries fusionnées — fichiers déplacés en arrière-plan') : t('Série renommée — fichiers mis à jour en arrière-plan'));
 		if (r.data.id !== s.id) goto(`/series/${r.data.id}`);
 		else invalidateAll();
 	}
@@ -69,7 +70,7 @@
 	let corbeille = $state(false);
 	async function toutALaCorbeille() {
 		await req(`/api/series/${s.id}/trash`, 'POST');
-		toasts.push(`« ${s.name} » mise à la corbeille`);
+		toasts.push(t('« {nom} » mise à la corbeille', { nom: s.name }));
 		goto('/series');
 	}
 </script>
@@ -83,12 +84,12 @@
 			<Cover id={s.cover} alt={s.name} color={s.color} eager class="aspect-[2/3] rounded-2xl shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10" />
 		</div>
 		<div class="max-w-3xl flex-1 animate-fade-up" style="animation-delay: 60ms">
-			<p class="eyebrow">Série</p>
+			<p class="eyebrow">{t('Série')}</p>
 			<h1 class="mt-2 text-4xl leading-[0.95] font-extrabold text-balance sm:text-6xl">{s.name}</h1>
 			<div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg/80">
 				{#if annees(s)}<span>{annees(s)}</span><span class="text-dim">•</span>{/if}
-				<span>{s.count} album{s.count > 1 ? 's' : ''}</span>
-				<span class="text-dim">•</span><span>{nombre(s.pages)} pages</span>
+				<span>{tp(s.count, '{n} album', '{n} albums')}</span>
+				<span class="text-dim">•</span><span>{tp(s.pages, '{n} page', '{n} pages', { n: nombre(s.pages) })}</span>
 				{#if s.publisher.length}<span class="text-dim">•</span><span>{s.publisher.join(', ')}</span>{/if}
 			</div>
 			{#if s.genres.length}
@@ -102,29 +103,29 @@
 				</button>
 			{/if}
 			<dl class="mt-5 grid max-w-2xl grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
-				{#if s.writers.length}<dt class="text-muted">Scénario</dt><dd>{s.writers.join(', ')}</dd>{/if}
-				{#if s.artists.length}<dt class="text-muted">Dessin</dt><dd>{s.artists.join(', ')}</dd>{/if}
+				{#if s.writers.length}<dt class="text-muted">{t('Scénario')}</dt><dd>{s.writers.join(', ')}</dd>{/if}
+				{#if s.artists.length}<dt class="text-muted">{t('Dessin')}</dt><dd>{s.artists.join(', ')}</dd>{/if}
 			</dl>
 			{#if suivant}
 				<div class="mt-7 flex flex-wrap items-center gap-3">
 					<a href="/read/{suivant.id}" class="btn-primary">
-						{#if enCours}<Play size={18} fill="currentColor" /> Reprendre {nomCourt(suivant)}{:else}<BookOpen size={18} /> Lire {nomCourt(suivant)}{/if}
+						{#if enCours}<Play size={18} fill="currentColor" /> {t('Reprendre {nom}', { nom: nomCourt(suivant) })}{:else}<BookOpen size={18} /> {t('Lire {nom}', { nom: nomCourt(suivant) })}{/if}
 					</a>
-					{#if session.admin}<a href="/series/{s.id}/edit" class="btn-ghost"><Pencil size={17} /> Modifier</a>{/if}
+					{#if session.admin}<a href="/series/{s.id}/edit" class="btn-ghost"><Pencil size={17} /> {t('Modifier')}</a>{/if}
 					{#if session.admin || s.in_progress}
 					<Menu>
-						{#if s.in_progress}<MenuItem icon={BookX} label="Arrêter de lire" onclick={arreter} />{/if}
+						{#if s.in_progress}<MenuItem icon={BookX} label={t('Arrêter de lire')} onclick={arreter} />{/if}
 						{#if session.admin}
-						<MenuItem icon={Pencil} label="Modifier la série et ses albums" onclick={() => goto(`/series/${s.id}/edit`)} />
-						<MenuItem icon={Pencil} label="Renommer la série" onclick={() => { nouveauNom = s.name; conflit = false; renommer = true; }} />
-						<MenuItem icon={Merge} label="Fusionner avec une autre série" onclick={() => { nouveauNom = ''; conflit = false; renommer = true; }} />
-						<MenuItem icon={FileText} label="Modifier le résumé" onclick={() => { resumeTexte = s.summary; resumeEdition = true; }} />
-						<MenuItem icon={Trash2} label="Mettre toute la série à la corbeille" danger onclick={() => (corbeille = true)} />
+						<MenuItem icon={Pencil} label={t('Modifier la série et ses albums')} onclick={() => goto(`/series/${s.id}/edit`)} />
+						<MenuItem icon={Pencil} label={t('Renommer la série')} onclick={() => { nouveauNom = s.name; conflit = false; renommer = true; }} />
+						<MenuItem icon={Merge} label={t('Fusionner avec une autre série')} onclick={() => { nouveauNom = ''; conflit = false; renommer = true; }} />
+						<MenuItem icon={FileText} label={t('Modifier le résumé')} onclick={() => { resumeTexte = s.summary; resumeEdition = true; }} />
+						<MenuItem icon={Trash2} label={t('Mettre toute la série à la corbeille')} danger onclick={() => (corbeille = true)} />
 						{/if}
 					</Menu>
 					{/if}
 					{#if s.read}
-						<span class="flex items-center gap-1.5 text-xs text-muted"><RotateCcw size={13} /> {s.read}/{s.count} lu{s.read > 1 ? 's' : ''}</span>
+						<span class="flex items-center gap-1.5 text-xs text-muted"><RotateCcw size={13} /> {tp(s.read, '{n}/{total} lu', '{n}/{total} lus', { total: s.count })}</span>
 					{/if}
 				</div>
 			{/if}
@@ -149,36 +150,37 @@
 	{/each}
 </div>
 
-<Modal bind:open={renommer} title="Renommer ou fusionner">
-	<p class="text-sm text-muted">Le dossier, les noms de fichiers et les métadonnées de chaque album sont mis à jour automatiquement. Indique le nom d'une série existante pour fusionner les deux.</p>
-	<input class="mt-4 w-full rounded-xl border border-line bg-white/5 px-3 py-2.5 outline-none focus:border-gold/60" bind:value={nouveauNom} list="nr-noms" placeholder="Nom de la série" />
+<Modal bind:open={renommer} title={t('Renommer ou fusionner')}>
+	<p class="text-sm text-muted">{t('Le dossier, les noms de fichiers et les métadonnées de chaque album sont mis à jour automatiquement. Indique le nom d’une série existante pour fusionner les deux.')}</p>
+	<input class="mt-4 w-full rounded-xl border border-line bg-white/5 px-3 py-2.5 outline-none focus:border-gold/60" bind:value={nouveauNom} list="nr-noms" placeholder={t('Nom de la série')} />
 	<datalist id="nr-noms">{#await fetch('/api/series-names').then((r) => r.json()) then noms}{#each noms as n (n)}<option value={n}></option>{/each}{/await}</datalist>
 	{#if conflit}
-		<p class="mt-4 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">La série « {nouveauNom} » existe déjà. Fusionner y déplacera les {s.count} album(s) de « {s.name} ».</p>
+		<p class="mt-4 rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-gold">{tp(s.count, 'La série « {cible} » existe déjà. Fusionner y déplacera l’album de « {nom} ».', 'La série « {cible} » existe déjà. Fusionner y déplacera les {n} albums de « {nom} ».', { cible: nouveauNom, nom: s.name })}</p>
 	{/if}
 	{#snippet actions()}
-		<button class="btn-ghost" onclick={() => (renommer = false)}>Annuler</button>
+		<button class="btn-ghost" onclick={() => (renommer = false)}>{t('Annuler')}</button>
 		{#if conflit}
-			<button class="btn-primary" onclick={() => validerNom(true)}><Merge size={16} /> Fusionner</button>
+			<button class="btn-primary" onclick={() => validerNom(true)}><Merge size={16} /> {t('Fusionner')}</button>
 		{:else}
-			<button class="btn-primary" disabled={!nouveauNom.trim() || nouveauNom.trim() === s.name} onclick={() => validerNom()}>Valider</button>
+			<button class="btn-primary" disabled={!nouveauNom.trim() || nouveauNom.trim() === s.name} onclick={() => validerNom()}>{t('Valider')}</button>
 		{/if}
 	{/snippet}
 </Modal>
 
-<Modal bind:open={resumeEdition} title="Résumé de la série" wide>
+<Modal bind:open={resumeEdition} title={t('Résumé de la série')} wide>
 	<textarea class="min-h-48 w-full resize-y rounded-xl border border-line bg-white/5 px-4 py-3 text-sm leading-relaxed outline-none focus:border-gold/60" bind:value={resumeTexte}></textarea>
 	{#snippet actions()}
-		{#if s.custom_summary}<button class="btn-ghost mr-auto" onclick={() => validerResume(true)}>Revenir au résumé du tome 1</button>{/if}
-		<button class="btn-ghost" onclick={() => (resumeEdition = false)}>Annuler</button>
-		<button class="btn-primary" onclick={() => validerResume()}>Enregistrer</button>
+		{#if s.custom_summary}<button class="btn-ghost mr-auto" onclick={() => validerResume(true)}>{t('Revenir au résumé du tome 1')}</button>{/if}
+		<button class="btn-ghost" onclick={() => (resumeEdition = false)}>{t('Annuler')}</button>
+		<button class="btn-primary" onclick={() => validerResume()}>{t('Enregistrer')}</button>
 	{/snippet}
 </Modal>
 
-<Modal bind:open={corbeille} title="Mettre la série à la corbeille ?">
-	<p class="text-sm leading-relaxed text-muted">Les {s.count} album(s) de « {s.name} » seront retirés de la bibliothèque et des appareils, restaurables pendant 30 jours depuis Gestion → Corbeille.</p>
+<Modal bind:open={corbeille} title={t('Mettre la série à la corbeille ?')}>
+	<p class="text-sm leading-relaxed text-muted">{tp(s.count, 'L’album de « {nom} » sera retiré de la bibliothèque et des appareils, restaurable pendant 30 jours depuis Gestion → Corbeille.', 'Les {n} albums de « {nom} » seront retirés de la bibliothèque et des appareils, restaurables pendant 30 jours depuis Gestion → Corbeille.', { nom: s.name })}</p>
 	{#snippet actions()}
-		<button class="btn-ghost" onclick={() => (corbeille = false)}>Annuler</button>
-		<button class="btn bg-bad text-white hover:bg-bad/80" onclick={toutALaCorbeille}><Trash2 size={16} /> Tout mettre à la corbeille</button>
+		<button class="btn-ghost" onclick={() => (corbeille = false)}>{t('Annuler')}</button>
+		<button class="btn bg-bad text-white hover:bg-bad/80" onclick={toutALaCorbeille}><Trash2 size={16} /> {t('Tout mettre à la corbeille')}</button>
+
 	{/snippet}
 </Modal>

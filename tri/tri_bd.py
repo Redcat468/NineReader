@@ -50,7 +50,17 @@ PROMPT = ICI / "prompt_identification.md"
 LOGS = DATA / "logs"
 VERROU = DATA / "tri.lock"
 REGISTRE_CBR = DATA / "cbr_traites.txt"   # CBR déjà rangés (on ne peut pas y écrire de ComicInfo)
-SEVENZIP = r"C:\Program Files\7-Zip\7z.exe"
+
+
+def _trouver_7z() -> str:
+    """7-Zip : celui livré avec l'installeur (tools\\7z.exe), sinon celui installé, sinon le PATH."""
+    for candidat in (BASE / "tools" / "7z.exe", Path(r"C:\Program Files\7-Zip\7z.exe")):
+        if candidat.exists():
+            return str(candidat)
+    return shutil.which("7z") or r"C:\Program Files\7-Zip\7z.exe"
+
+
+SEVENZIP = _trouver_7z()
 CLAUDE = shutil.which("claude") or str(Path.home() / ".local" / "bin" / "claude.exe")
 MODELE = "sonnet"
 CONFIANCE_MIN = 0.6

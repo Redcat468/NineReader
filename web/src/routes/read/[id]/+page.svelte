@@ -5,7 +5,8 @@
 	import { fade } from 'svelte/transition';
 	import Cover from '$lib/Cover.svelte';
 	import { session } from '$lib/session.svelte';
-	import { get, nomCourt, pageUrl, send, type Book } from '$lib/api';
+	import { get, libelle, nomCourt, pageUrl, send, type Book } from '$lib/api';
+	import { t } from '$lib/i18n.svelte';
 
 	let { data } = $props();
 	const b = $derived(data.book);
@@ -157,7 +158,7 @@
 	function basculerAmelioration() {
 		original = !original;
 		localStorage.setItem('cb-original', original ? '1' : '0');
-		toasts.push(original ? 'Version d\'origine' : 'Version améliorée');
+		toasts.push(original ? t('Version d’origine') : t('Version améliorée'));
 	}
 
 	function changerAjustement() {
@@ -168,7 +169,7 @@
 	const pcLecture = $derived(Math.round((Math.min(n + 1, b.pages) / b.pages) * 100));
 </script>
 
-<svelte:head><title>{nomCourt(b)} — {b.series} · Lecture</title></svelte:head>
+<svelte:head><title>{nomCourt(b)} — {b.series} · {t('Lecture')}</title></svelte:head>
 <svelte:window onkeydown={clavier} onmousemove={reveiller} />
 <svelte:document onfullscreenchange={() => (plein = !!document.fullscreenElement)} />
 
@@ -186,7 +187,7 @@
 			{#if affichee}
 				<img
 					src={affichee}
-					alt="Page {n + 1}"
+					alt={t('Page {n}', { n: n + 1 })}
 					draggable="false"
 					decoding="sync"
 					class="mx-auto {ajustement === 'ecran' ? 'size-full object-contain' : 'h-auto w-full max-w-[1400px]'}"
@@ -199,21 +200,21 @@
 			<!-- fin de l'album -->
 			<div class="grid size-full place-items-center p-6" transition:fade>
 				<div class="max-w-md text-center" role="presentation" onclick={(e) => e.stopPropagation()}>
-					<p class="eyebrow">Fin de l'album</p>
+					<p class="eyebrow">{t('Fin de l’album')}</p>
 					<h2 class="mt-2 text-3xl font-extrabold">{nomCourt(b)}</h2>
 					{#if suivant}
 						<a href="/read/{suivant.id}?page=0" class="group mt-8 flex items-center gap-4 rounded-2xl border border-line bg-white/5 p-3 text-left transition hover:bg-white/10">
 							<Cover id={suivant.id} color={suivant.color} class="aspect-[2/3] w-20 shrink-0 rounded-lg" />
 							<div class="min-w-0">
-								<p class="eyebrow !text-gold">À suivre</p>
+								<p class="eyebrow !text-gold">{t('À suivre')}</p>
 								<p class="mt-1 truncate font-display text-lg font-bold">{nomCourt(suivant)}</p>
 								{#if suivant.title && suivant.kind !== 'oneshot'}<p class="truncate text-sm text-muted">{suivant.title}</p>{/if}
 							</div>
 						</a>
 					{/if}
 					<div class="mt-6 flex justify-center gap-3">
-						<button class="btn-ghost" onclick={() => aller(b.pages - 1)}><ChevronLeft size={17} /> Dernière page</button>
-						<a class="btn-ghost" href="/series/{b.series_id}">Voir la série</a>
+						<button class="btn-ghost" onclick={() => aller(b.pages - 1)}><ChevronLeft size={17} /> {t('Dernière page')}</button>
+						<a class="btn-ghost" href="/series/{b.series_id}">{t('Voir la série')}</a>
 					</div>
 				</div>
 			</div>
@@ -224,23 +225,23 @@
 	{#if ui}
 		<div class="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/85 to-transparent pb-10" transition:fade={{ duration: 180 }}>
 			<div class="pointer-events-auto flex items-center gap-3 px-4 pt-3 sm:px-6">
-				<button class="btn-icon" onclick={quitter} aria-label="Fermer le lecteur"><X size={19} /></button>
+				<button class="btn-icon" onclick={quitter} aria-label={t('Fermer le lecteur')}><X size={19} /></button>
 				<div class="min-w-0 flex-1">
 					<p class="truncate font-display font-bold">{b.series}</p>
-					<p class="truncate text-xs text-white/60">{[b.kind === 'oneshot' ? '' : b.label, b.title].filter(Boolean).join(' · ')}</p>
+					<p class="truncate text-xs text-white/60">{[b.kind === 'oneshot' ? '' : libelle(b.label), b.title].filter(Boolean).join(' · ')}</p>
 				</div>
-				{#if session.admin}<button class="btn-icon" title="Utiliser cette page comme couverture" aria-label="Définir comme couverture"
-					onclick={async () => { await send(`/api/books/${b.id}/cover`, 'POST', { page: n }); toasts.push('Couverture mise à jour'); }}><ImageUp size={17} /></button>{/if}
+				{#if session.admin}<button class="btn-icon" title={t('Utiliser cette page comme couverture')} aria-label={t('Définir comme couverture')}
+					onclick={async () => { await send(`/api/books/${b.id}/cover`, 'POST', { page: n }); toasts.push(t('Couverture mise à jour')); }}><ImageUp size={17} /></button>{/if}
 				{#if b.enhanced}
 					<button class="btn-icon {versionOrigine ? '' : '!bg-gold !text-ink'}" onclick={basculerAmelioration}
-						title={versionOrigine ? 'Afficher la version améliorée (A)' : "Afficher la version d'origine (A)"}
-						aria-label="Activer ou désactiver l'amélioration" aria-pressed={!versionOrigine}><Sparkles size={17} /></button>
+						title={versionOrigine ? t('Afficher la version améliorée (A)') : t('Afficher la version d’origine (A)')}
+						aria-label={t('Activer ou désactiver l’amélioration')} aria-pressed={!versionOrigine}><Sparkles size={17} /></button>
 				{/if}
-				<button class="btn-icon {rtl ? '!bg-gold !text-ink' : ''}" onclick={() => (rtl = !rtl)} title="Sens de lecture (manga)" aria-label="Inverser le sens de lecture"><ArrowLeftRight size={17} /></button>
-				<button class="btn-icon" onclick={changerAjustement} title={ajustement === 'ecran' ? 'Ajuster à la largeur' : "Ajuster à l'écran"} aria-label="Changer l'ajustement">
+				<button class="btn-icon {rtl ? '!bg-gold !text-ink' : ''}" onclick={() => (rtl = !rtl)} title={t('Sens de lecture (manga)')} aria-label={t('Inverser le sens de lecture')}><ArrowLeftRight size={17} /></button>
+				<button class="btn-icon" onclick={changerAjustement} title={ajustement === 'ecran' ? t('Ajuster à la largeur') : t('Ajuster à l’écran')} aria-label={t('Changer l’ajustement')}>
 					{#if ajustement === 'ecran'}<MoveHorizontal size={17} />{:else}<MoveVertical size={17} />{/if}
 				</button>
-				<button class="btn-icon" onclick={pleinEcran} aria-label="Plein écran">
+				<button class="btn-icon" onclick={pleinEcran} aria-label={t('Plein écran')}>
 					{#if plein}<Minimize size={17} />{:else}<Maximize size={17} />{/if}
 				</button>
 			</div>
@@ -249,7 +250,7 @@
 		<!-- barre du bas -->
 		<div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent pt-12" transition:fade={{ duration: 180 }}>
 			<div class="pointer-events-auto flex items-center gap-4 px-4 pb-5 sm:px-6" dir={rtl ? 'rtl' : 'ltr'}>
-				<button class="btn-icon shrink-0" onclick={reculer} disabled={n === 0} aria-label="Page précédente">
+				<button class="btn-icon shrink-0" onclick={reculer} disabled={n === 0} aria-label={t('Page précédente')}>
 					{#if rtl}<ChevronRight size={18} />{:else}<ChevronLeft size={18} />{/if}
 				</button>
 				<input
@@ -260,10 +261,11 @@
 					oninput={(e) => aller(Number((e.target as HTMLInputElement).value))}
 					class="lecteur-range flex-1"
 					style="--pc: {pcLecture}%"
-					aria-label="Aller à la page"
+					aria-label={t('Aller à la page')}
 				/>
 				<span class="w-20 shrink-0 text-center text-xs font-semibold text-white/75 tabular-nums" dir="ltr">{Math.min(n + 1, b.pages)} / {b.pages}</span>
-				<button class="btn-icon shrink-0" onclick={avancer} disabled={fin} aria-label="Page suivante">
+				<button class="btn-icon shrink-0" onclick={avancer} disabled={fin} aria-label={t('Page suivante')}
+>
 					{#if rtl}<ChevronLeft size={18} />{:else}<ChevronRight size={18} />{/if}
 				</button>
 			</div>

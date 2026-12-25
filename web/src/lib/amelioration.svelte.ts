@@ -1,6 +1,7 @@
 import { untrack } from 'svelte';
 import { get, req, type EtatModule } from './api';
 import { toasts } from './toast.svelte';
+import { t } from './i18n.svelte';
 
 /** État partagé du module d'amélioration, rafraîchi tant qu'une installation ou une tâche tourne. */
 class ModuleAmelioration {
@@ -26,8 +27,8 @@ class ModuleAmelioration {
 		// une tâche vient de se terminer : prévient les pages abonnées (rechargement des données)
 		if (avant && avant.jobs.length > e.jobs.length) this.#termine.forEach((f) => f());
 		if (avant?.install.running && !e.install.running) {
-			if (e.install.error) toasts.push("Échec de l'installation du module", 'error');
-			else toasts.push('Module d’amélioration installé');
+			if (e.install.error) toasts.push(t('Échec de l’installation du module'), 'error');
+			else toasts.push(t('Module d’amélioration installé'));
 		}
 		this.#planifier();
 	}
@@ -61,14 +62,15 @@ class ModuleAmelioration {
 
 	async installer() {
 		const r = await req('/api/enhance/install', 'POST');
-		if (!r.ok) toasts.push(r.data.detail ?? "Impossible de lancer l'installation", 'error');
+		if (!r.ok) toasts.push(t(r.data.detail ?? 'Impossible de lancer l’installation'), 'error');
 		await this.rafraichir();
 	}
 
 	async desinstaller() {
 		const r = await req('/api/enhance/uninstall', 'POST');
-		if (!r.ok) toasts.push(r.data.detail ?? 'Impossible de désinstaller', 'error');
-		else toasts.push('Module désinstallé');
+		if (!r.ok) toasts.push(t(r.data.detail ?? 'Impossible de désinstaller'), 'error');
+		else toasts.push(t('Module désinstallé'));
+
 		await this.rafraichir();
 	}
 }

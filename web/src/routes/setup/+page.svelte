@@ -94,7 +94,7 @@
 		const r = await req('/api/setup/admin', 'POST', { name: nom, pin });
 		envoi = false;
 		if (!r.ok) {
-			erreur = r.data.error || r.data.detail || t('Échec');
+			erreur = r.data.error || r.data.detail ? t(r.data.error || r.data.detail) : t('Échec');
 			return;
 		}
 		await session.charger();
@@ -203,7 +203,7 @@
 								<div class="flex items-center gap-3 rounded-2xl border border-line bg-panel/60 p-4"><Cpu size={18} class="text-gold" /><div class="min-w-0"><p class="truncate text-sm font-semibold">{materiel.cpu}</p><p class="text-xs text-muted">{t('{n} cœurs', { n: materiel.cores })} · {materiel.os}</p></div></div>
 								<div class="flex items-center gap-3 rounded-2xl border border-line bg-panel/60 p-4"><MemoryStick size={18} class="text-gold" /><div><p class="text-sm font-semibold">{t('{n} Go de mémoire', { n: materiel.ram_gb })}</p><p class="text-xs text-muted">{t('{n} Go libres sur le disque', { n: materiel.disk_free_gb })}</p></div></div>
 								<div class="flex items-center gap-3 rounded-2xl border border-line bg-panel/60 p-4 sm:col-span-2"><HardDrive size={18} class="text-gold" />
-									<div class="min-w-0"><p class="text-sm font-semibold">{materiel.gpus.length ? materiel.gpus.map((g) => `${g.name} (${Math.round(g.vram_mb / 1024)} Go)`).join(', ') : t('Pas de carte graphique NVIDIA')}</p>
+									<div class="min-w-0"><p class="text-sm font-semibold">{materiel.gpus.length ? materiel.gpus.map((g) => `${g.name} (${t('{n} Go', { n: Math.round(g.vram_mb / 1024) })})`).join(', ') : t('Pas de carte graphique NVIDIA')}</p>
 										<p class="text-xs {materiel.enhance_recommended ? 'text-ok' : 'text-muted'}">{t(materiel.enhance_reason)}</p></div></div>
 							</div>
 							{#if materiel.enhance_recommended}<div class="mt-6"><ModuleAmelioration compact /></div>{/if}

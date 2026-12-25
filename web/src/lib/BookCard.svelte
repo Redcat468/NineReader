@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { Check } from '@lucide/svelte';
 	import Cover from './Cover.svelte';
-	import { lu, nomCourt, pourcent, type Book } from './api';
+	import { libelle, lu, nomCourt, pourcent, type Book } from './api';
+	import { t } from './i18n.svelte';
 
 	let {
 		book,
@@ -25,7 +26,7 @@
 			<span
 				class="absolute top-2 left-2 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white/90 backdrop-blur-md"
 			>
-				{book.kind === 'tome' ? `T${book.number}` : book.kind === 'integrale' ? 'INTÉGRALE' : 'HS'}
+				{book.kind === 'tome' ? t('T{n}', { n: book.number ?? '' }) : book.kind === 'integrale' ? t('INTÉGRALE') : t('HS')}
 			</span>
 		{/if}
 		{#if fini}
@@ -45,7 +46,8 @@
 		</p>
 		<p class="truncate text-xs text-muted">
 			{#if showSeries}
-				{[book.kind === 'oneshot' ? '' : book.label, book.title].filter(Boolean).join(' · ') || ' '}
+				{[book.kind === 'oneshot' ? '' : libelle(book.label), book.title]
+.filter(Boolean).join(' · ') || ' '}
 			{:else}
 				{book.title && book.kind !== 'oneshot' ? book.title : book.year ?? ' '}
 			{/if}

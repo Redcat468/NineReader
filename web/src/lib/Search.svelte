@@ -3,7 +3,8 @@
 	import { Search, X, Library, BookOpen } from '@lucide/svelte';
 	import { fade, scale } from 'svelte/transition';
 	import Cover from './Cover.svelte';
-	import { get, nomCourt, type Book, type Series } from './api';
+	import { get, libelle, nomCourt, type Book, type Series } from './api';
+	import { t, tp } from './i18n.svelte';
 
 	let { open = $bindable(false) }: { open: boolean } = $props();
 
@@ -14,8 +15,8 @@
 	let minuteur: ReturnType<typeof setTimeout>;
 
 	const items = $derived([
-		...res.series.map((s) => ({ href: `/series/${s.id}`, cover: s.cover, color: s.color, t: s.name, s: `Série · ${s.count} album${s.count > 1 ? 's' : ''}`, serie: true })),
-		...res.books.map((b) => ({ href: `/book/${b.id}`, cover: b.id, color: b.color, t: b.kind === 'oneshot' ? nomCourt(b) : `${b.series} — ${b.label}`, s: [b.title, b.writer].filter(Boolean).join(' · '), serie: false }))
+		...res.series.map((s) => ({ href: `/series/${s.id}`, cover: s.cover, color: s.color, t: s.name, s: tp(s.count, 'Série · {n} album', 'Série · {n} albums'), serie: true })),
+		...res.books.map((b) => ({ href: `/book/${b.id}`, cover: b.id, color: b.color, t: b.kind === 'oneshot' ? nomCourt(b) : `${b.series} — ${libelle(b.label)}`, s: [b.title, b.writer].filter(Boolean).join(' · '), serie: false }))
 	]);
 
 	$effect(() => {
@@ -63,7 +64,7 @@
 		class="fixed inset-x-3 top-[10vh] z-50 mx-auto max-w-xl overflow-hidden rounded-2xl border border-line bg-panel/95 shadow-2xl backdrop-blur-xl"
 		transition:scale={{ start: 0.96, duration: 180 }}
 		role="dialog"
-		aria-label="Recherche"
+		aria-label={t('Recherche')}
 	>
 		<div class="flex items-center gap-3 border-b border-line px-4">
 			<Search size={18} class="text-muted" />
@@ -71,10 +72,10 @@
 				bind:this={champ}
 				bind:value={q}
 				onkeydown={touche}
-				placeholder="Série, titre, auteur…"
+				placeholder={t('Série, titre, auteur…')}
 				class="h-14 flex-1 bg-transparent text-[15px] outline-none placeholder:text-dim"
 			/>
-			<button class="text-muted hover:text-fg" onclick={() => (open = false)} aria-label="Fermer"><X size={18} /></button>
+			<button class="text-muted hover:text-fg" onclick={() => (open = false)} aria-label={t('Fermer')}><X size={18} /></button>
 		</div>
 		{#if items.length}
 			<ul class="max-h-[60vh] overflow-y-auto p-2">
@@ -96,9 +97,10 @@
 				{/each}
 			</ul>
 		{:else if q.trim()}
-			<p class="p-8 text-center text-sm text-muted">Aucun résultat pour « {q} »</p>
+			<p class="p-8 text-center text-sm text-muted">{t('Aucun résultat pour « {q} »', { q })}</p>
 		{:else}
-			<p class="p-6 text-center text-xs text-dim">Tape pour chercher dans toute la bibliothèque</p>
+			<p class="p-6 text-center text-xs text-dim">{t('Tape pour chercher dans toute la bibliothèque')}</p>
+
 		{/if}
 	</div>
 {/if}

@@ -2,6 +2,7 @@
 	import { X } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
+	import { t } from './i18n.svelte';
 
 	let {
 		open = $bindable(false),
@@ -27,7 +28,8 @@
 		>
 			<div class="flex items-center justify-between border-b border-line px-6 py-4">
 				<h2 class="font-display text-lg font-bold">{title}</h2>
-				<button class="btn-icon !size-8" onclick={() => (open = false)} aria-label="Fermer"><X size={16} /></button>
+				<button class="btn-icon !size-8" onclick={() => (open = false)} aria-label={t('Fermer')}
+><X size={16} /></button>
 			</div>
 			<div class="overflow-y-auto px-6 py-5">{@render children()}</div>
 			{#if actions}<div class="flex items-center justify-end gap-2 border-t border-line bg-ink-2/60 px-6 py-4">{@render actions()}</div>{/if}

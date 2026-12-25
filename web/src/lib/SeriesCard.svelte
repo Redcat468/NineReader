@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Cover from './Cover.svelte';
 	import type { Series } from './api';
+	import { tp } from './i18n.svelte';
 
 	let { series }: { series: Series } = $props();
 </script>
@@ -33,7 +34,8 @@
 	<div class="mt-2.5 px-0.5">
 		<p class="truncate text-[13px] font-semibold text-fg/95 group-hover:text-white">{series.name}</p>
 		<p class="truncate text-xs text-muted">
-			{series.count} album{series.count > 1 ? 's' : ''}{series.year_min ? ` · ${series.year_min}` : ''}
+			{tp(series.count, '{n} album', '{n} albums')}{series.year_min
+ ? ` · ${series.year_min}` : ''}
 		</p>
 	</div>
 </a>

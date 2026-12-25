@@ -4,6 +4,7 @@
 	import { Search } from '@lucide/svelte';
 	import SeriesCard from '$lib/SeriesCard.svelte';
 	import { nombre } from '$lib/api';
+	import { t, tp } from '$lib/i18n.svelte';
 
 	let { data } = $props();
 
@@ -42,22 +43,22 @@
 	const total = $derived(data.series.reduce((n, s) => n + s.count, 0));
 </script>
 
-<svelte:head><title>Bibliothèque · NineReader</title></svelte:head>
+<svelte:head><title>{t('Bibliothèque')} · NineReader</title></svelte:head>
 
 <div class="px-5 pt-28 sm:px-10">
 	<div class="flex flex-wrap items-end justify-between gap-6">
 		<div class="animate-fade-up">
-			<p class="eyebrow">Bibliothèque</p>
-			<h1 class="mt-1 text-4xl font-extrabold sm:text-5xl">Toutes les séries</h1>
-			<p class="mt-2 text-sm text-muted">{nombre(data.series.length)} séries · {nombre(total)} albums</p>
+			<p class="eyebrow">{t('Bibliothèque')}</p>
+			<h1 class="mt-1 text-4xl font-extrabold sm:text-5xl">{t('Toutes les séries')}</h1>
+			<p class="mt-2 text-sm text-muted">{tp(data.series.length, '{n} série', '{n} séries', { n: nombre(data.series.length) })} · {tp(total, '{n} album', '{n} albums', { n: nombre(total) })}</p>
 		</div>
 		<div class="flex flex-wrap items-center gap-3">
 			<label class="flex h-10 items-center gap-2 rounded-full border border-line bg-white/5 px-3.5 focus-within:border-gold/60">
 				<Search size={15} class="text-muted" />
-				<input bind:value={filtre} placeholder="Filtrer…" class="w-40 bg-transparent text-sm outline-none placeholder:text-dim" />
+				<input bind:value={filtre} placeholder={t('Filtrer…')} class="w-40 bg-transparent text-sm outline-none placeholder:text-dim" />
 			</label>
 			<div class="flex rounded-full border border-line bg-white/5 p-1 text-xs font-semibold">
-				{#each [['az', 'A–Z'], ['recent', 'Récents'], ['annee', 'Année'], ['taille', 'Albums']] as [k, l] (k)}
+				{#each [['az', t('A–Z')], ['recent', t('Récents')], ['annee', t('Année')], ['taille', t('Albums')]] as [k, l] (k)}
 					<button
 						onclick={() => (ordre = k as Tri)}
 						class="rounded-full px-3 py-1.5 transition {ordre === k ? 'bg-white text-ink' : 'text-muted hover:text-fg'}">{l}</button
@@ -86,6 +87,7 @@
 		{/each}
 	</div>
 	{#if !liste.length}
-		<p class="py-24 text-center text-muted">Aucune série ne correspond.</p>
+		<p class="py-24 text-center text-muted">{t('Aucune série ne correspond.')}</p>
+
 	{/if}
 </div>

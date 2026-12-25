@@ -22,3 +22,6 @@ enhance/.venv/
 enhance/models/
 enhance/.installed
 enhance/service.log
+
+# installeur Windows (packaging/windows/build.py)
+/build/

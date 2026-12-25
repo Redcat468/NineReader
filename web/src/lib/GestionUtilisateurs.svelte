@@ -48,7 +48,7 @@
 		if (edition.pin) corps.pin = edition.pin;
 		const r = edition.id === null ? await req('/api/users', 'POST', corps) : await req(`/api/users/${edition.id}`, 'PATCH', corps);
 		if (!r.ok) {
-			erreur = r.data.error || r.data.detail || t('Échec');
+			erreur = t(r.data.error || r.data.detail || 'Échec');
 			return;
 		}
 		ouvert = false;
@@ -60,7 +60,7 @@
 		if (!suppression) return;
 		const r = await req(`/api/users/${suppression.id}`, 'DELETE');
 		suppressionOuverte = false;
-		if (!r.ok) toasts.push(r.data.error || r.data.detail || t('Échec'), 'error');
+		if (!r.ok) toasts.push(t(r.data.error || r.data.detail || 'Échec'), 'error');
 		charger();
 	}
 </script>

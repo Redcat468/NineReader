@@ -244,7 +244,7 @@ def demarrer() -> dict:
                 if s:
                     return s
                 time.sleep(1)
-            raise ModuleIndisponible("Le module ne répond pas (voir enhance/service.log)")
+            raise ModuleIndisponible("Le module ne répond pas (voir service.log du module)")
         log.info("démarrage du module d'amélioration")
         t0 = time.time()
         subprocess.Popen([str(PYTHONW), str(MODULE / "service.py"), "--port", str(PORT)], cwd=MODULE, env=ENV_MODULE,
@@ -257,7 +257,7 @@ def demarrer() -> dict:
             if s:
                 _apprendre("demarrage", time.time() - t0)
                 return s
-        raise ModuleIndisponible("Le module n'a pas démarré (voir enhance/service.log)")
+        raise ModuleIndisponible("Le module n'a pas démarré (voir service.log du module)")
 
 
 # =========================================================================== mesures (pour les ETA)

@@ -49,7 +49,7 @@
 		if (r.ok) {
 			attente = true;
 			toasts.push(t('Une fenêtre de connexion s’est ouverte sur le PC serveur'), 'info');
-		} else toasts.push(r.data.detail || t('Échec'), 'error');
+		} else toasts.push(t(r.data.detail || 'Échec'), 'error');
 	}
 	async function tester() {
 		teste = true;
@@ -117,7 +117,7 @@
 					</button>
 					{#if e.method === 'claude.ai'}<button class="btn-ghost !px-3 !py-1.5 !text-xs" onclick={deconnecter}><LogOut size={13} /> {t('Se déconnecter')}</button>{/if}
 				</div>
-				{#if test}<p class="mt-2 text-xs {test.ok ? 'text-ok' : 'text-bad'}">{test.message}</p>{/if}
+				{#if test}<p class="mt-2 text-xs {test.ok ? 'text-ok' : 'text-bad'}">{t(test.message)}</p>{/if}
 			{/if}
 
 			{#if e?.api_key_in_env}

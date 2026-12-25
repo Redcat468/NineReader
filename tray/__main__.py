@@ -1,11 +1,14 @@
 """NineReader dans la zone de notification : démarre, surveille et pilote le serveur.
 
 Lancement :  .venv\\Scripts\\pythonw.exe tray\\__main__.py   (ou « scripts\\NineReader.cmd »)
+Version installée (installeur Windows) : runtime\\pythonw.exe tray\\__main__.py, données dans
+%LOCALAPPDATA%\\NineReader (même règle que server/config.py).
 
 - au lancement, démarre le serveur s'il ne tourne pas déjà ;
 - relance le serveur s'il s'arrête sans qu'on le lui ait demandé (3 fois max. en 10 min) ;
 - menu : ouvrir l'interface, démarrer / arrêter / redémarrer, module d'amélioration, journaux,
-  lancement avec Windows.
+  lancement avec Windows (en français ou en anglais selon « langue » dans config.json) ;
+- premier lancement (aucun administrateur) : ouvre l'assistant d'installation dans le navigateur.
 
 Le serveur reste un processus à part (pythonw -m server) : fermer l'icône n'est pas obligatoire
 pour le mettre à jour, et il peut se relancer lui-même (changement de bibliothèque) sans casser l'icône.
@@ -29,10 +32,19 @@ import pystray
 from PIL import Image, ImageEnhance
 
 BASE = Path(__file__).resolve().parent.parent
-DATA = Path(os.environ.get("NINEREADER_DATA", BASE / "data"))
+# Même logique que server/config.py : version installée (fichier « installed ») → données dans
+# %LOCALAPPDATA%\NineReader ; dossier de développement → tout reste dans le projet.
+INSTALLE = (BASE / "installed").exists()
+DONNEES_UTILISATEUR = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "NineReader"
+RACINE_DONNEES = DONNEES_UTILISATEUR if INSTALLE else BASE
+DATA = Path(os.environ.get("NINEREADER_DATA", RACINE_DONNEES / "data"))
+FICHIER_CONFIG = Path(os.environ.get("NINEREADER_CONFIG", RACINE_DONNEES / "config.json"))
 LOGS = DATA / "logs"
 LOGS.mkdir(parents=True, exist_ok=True)
-PYTHONW = BASE / ".venv" / "Scripts" / "pythonw.exe"
+# Python embarqué de l'installeur (runtime\) ou .venv du dossier de développement
+PYTHONW = BASE / "runtime" / "pythonw.exe"
+if not PYTHONW.exists():
+    PYTHONW = BASE / ".venv" / "Scripts" / "pythonw.exe"
 ICONE = BASE / "assets" / "logo" / "mark.png"
 CLE_RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
 NOM_RUN = "NineReader"
@@ -45,7 +57,7 @@ log = logging.getLogger("tray")
 
 
 def config() -> dict:
-    for f in (BASE / "config.json", BASE / "config.example.json"):
+    for f in (FICHIER_CONFIG, BASE / "config.example.json"):
         if f.exists():
             try:
                 return json.loads(f.read_text(encoding="utf-8"))
@@ -56,6 +68,87 @@ def config() -> dict:
 
 def port_web() -> int:
     return int(config().get("web", {}).get("port", 8420))
+
+
+# =========================================================================== textes (fr / en)
+TEXTES = {
+    "fr": {
+        "ouvrir": "Ouvrir NineReader",
+        "demarrer": "Démarrer le serveur",
+        "redemarrer": "Redémarrer le serveur",
+        "arreter": "Arrêter le serveur",
+        "module": "Module d'amélioration",
+        "module_marche": "En marche (carte graphique)",
+        "module_arret": "Arrêté — démarre à la demande",
+        "arreter_module": "Arrêter le module",
+        "journaux": "Journaux",
+        "journal_serveur": "Journal du serveur",
+        "journal_module": "Journal du module d'amélioration",
+        "journal_icone": "Journal de cette icône",
+        "auto": "Lancer avec Windows",
+        "quitter": "Quitter (arrête le serveur)",
+        "serveur_arrete": "Serveur arrêté",
+        "en_marche": "En marche · port {port}",
+        "taches": " · {n} tâche{s} en cours",
+        "boucle": "Le serveur s'arrête en boucle. Relance automatique suspendue : voir le journal.",
+        "relance": "Le serveur s'était arrêté, il est relancé.",
+        "echec": "{action} : échec\n\n{erreur}",
+        "confirmer": "Une tâche est en cours (tri, amélioration, scan…).\n\n{quoi} maintenant l'interrompra. Continuer ?",
+        "introuvable": "Introuvable :\n{chemin}",
+        "deja": "NineReader est déjà dans la zone de notification.",
+        "act_demarrage": "Démarrage",
+        "act_arret": "Arrêt",
+        "act_redemarrage": "Redémarrage",
+        "act_arret_module": "Arrêt du module",
+        "q_arreter": "Arrêter le serveur",
+        "q_redemarrer": "Redémarrer le serveur",
+        "q_arreter_module": "Arrêter le module d'amélioration",
+        "q_quitter": "Quitter",
+    },
+    "en": {
+        "ouvrir": "Open NineReader",
+        "demarrer": "Start the server",
+        "redemarrer": "Restart the server",
+        "arreter": "Stop the server",
+        "module": "Enhancement module",
+        "module_marche": "Running (graphics card)",
+        "module_arret": "Stopped — starts on demand",
+        "arreter_module": "Stop the module",
+        "journaux": "Logs",
+        "journal_serveur": "Server log",
+        "journal_module": "Enhancement module log",
+        "journal_icone": "This icon's log",
+        "auto": "Start with Windows",
+        "quitter": "Quit (stops the server)",
+        "serveur_arrete": "Server stopped",
+        "en_marche": "Running · port {port}",
+        "taches": " · {n} task{s} in progress",
+        "boucle": "The server keeps stopping. Automatic restart suspended: see the log.",
+        "relance": "The server had stopped, it has been restarted.",
+        "echec": "{action}: failed\n\n{erreur}",
+        "confirmer": "A task is in progress (sorting, enhancement, scan…).\n\n{quoi} now will interrupt it. Continue?",
+        "introuvable": "Not found:\n{chemin}",
+        "deja": "NineReader is already in the notification area.",
+        "act_demarrage": "Starting",
+        "act_arret": "Stopping",
+        "act_redemarrage": "Restarting",
+        "act_arret_module": "Stopping the module",
+        "q_arreter": "Stopping the server",
+        "q_redemarrer": "Restarting the server",
+        "q_arreter_module": "Stopping the enhancement module",
+        "q_quitter": "Quitting",
+    },
+}
+
+
+def langue() -> str:
+    lg = str(config().get("langue") or "fr").lower()[:2]
+    return lg if lg in TEXTES else "fr"
+
+
+def t(cle: str, langue_: str | None = None, **valeurs) -> str:
+    texte = TEXTES[langue_ or langue()].get(cle) or TEXTES["fr"][cle]
+    return texte.format(**valeurs) if valeurs else texte
 
 
 def message(texte: str, titre: str = "NineReader", question: bool = False) -> bool:
@@ -100,10 +193,10 @@ def terminer(procs: list[psutil.Process]) -> None:
     psutil.wait_procs(procs, timeout=10)
 
 
-def etat_http() -> dict | None:
-    """Réponse de /api/jobs si le serveur répond, sinon None."""
+def etat_http(chemin: str = "/api/jobs") -> dict | None:
+    """Réponse JSON du serveur (par défaut /api/jobs) s'il répond, sinon None."""
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port_web()}/api/jobs", timeout=2) as r:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port_web()}{chemin}", timeout=2) as r:
             return json.loads(r.read())
     except Exception:
         return None
@@ -124,42 +217,48 @@ class Tray:
         self.action = ""             # action en cours, affichée dans le menu
         self.relances: list[float] = []
         self.absent_depuis: float | None = None
+        self.assistant_vu = False    # premier lancement : l'assistant n'est ouvert qu'une fois par lancement de l'icône
+        self.langue = langue()
         self.verrou = threading.Lock()
         self.icon = pystray.Icon("NineReader", self.images["arret"], "NineReader", self.menu())
 
     # ------------------------------------------------------------------ menu
     def menu(self) -> pystray.Menu:
         M = pystray.MenuItem
+        T = lambda cle: (lambda _: self.t(cle))   # libellé recalculé à chaque affichage (langue modifiable)
         return pystray.Menu(
-            M("Ouvrir NineReader", self.ouvrir, default=True, enabled=lambda _: self.en_marche),
+            M(T("ouvrir"), self.ouvrir, default=True, enabled=lambda _: self.en_marche),
             M(lambda _: self.libelle_etat(), None, enabled=False),
             pystray.Menu.SEPARATOR,
-            M("Démarrer le serveur", self.demarrer, visible=lambda _: not self.en_marche, enabled=lambda _: not self.action),
-            M("Redémarrer le serveur", self.redemarrer, visible=lambda _: self.en_marche, enabled=lambda _: not self.action),
-            M("Arrêter le serveur", self.arreter, visible=lambda _: self.en_marche, enabled=lambda _: not self.action),
-            M("Module d'amélioration", pystray.Menu(
-                M(lambda _: "En marche (carte graphique)" if self.module else "Arrêté — démarre à la demande", None, enabled=False),
-                M("Arrêter le module", self.arreter_module, enabled=lambda _: self.module and not self.action),
+            M(T("demarrer"), self.demarrer, visible=lambda _: not self.en_marche, enabled=lambda _: not self.action),
+            M(T("redemarrer"), self.redemarrer, visible=lambda _: self.en_marche, enabled=lambda _: not self.action),
+            M(T("arreter"), self.arreter, visible=lambda _: self.en_marche, enabled=lambda _: not self.action),
+            M(T("module"), pystray.Menu(
+                M(lambda _: self.t("module_marche" if self.module else "module_arret"), None, enabled=False),
+                M(T("arreter_module"), self.arreter_module, enabled=lambda _: self.module and not self.action),
             )),
             pystray.Menu.SEPARATOR,
-            M("Journaux", pystray.Menu(
-                M("Journal du serveur", lambda: self.ouvrir_fichier(LOGS / "serveur.log")),
-                M("Journal du module d'amélioration", lambda: self.ouvrir_fichier(BASE / "enhance" / "service.log")),
-                M("Journal de cette icône", lambda: self.ouvrir_fichier(LOGS / "tray.log")),
+            M(T("journaux"), pystray.Menu(
+                M(T("journal_serveur"), lambda: self.ouvrir_fichier(LOGS / "serveur.log")),
+                M(T("journal_module"), lambda: self.ouvrir_fichier(BASE / "enhance" / "service.log")),
+                M(T("journal_icone"), lambda: self.ouvrir_fichier(LOGS / "tray.log")),
             )),
             pystray.Menu.SEPARATOR,
-            M("Lancer avec Windows", self.basculer_demarrage, checked=lambda _: lancement_auto()),
-            M("Quitter (arrête le serveur)", self.quitter),
+            M(T("auto"), self.basculer_demarrage, checked=lambda _: lancement_auto()),
+            M(T("quitter"), self.quitter),
         )
+
+    def t(self, cle: str, **valeurs) -> str:
+        return t(cle, self.langue, **valeurs)
 
     def libelle_etat(self) -> str:
         if self.action:
             return self.action + "…"
         if not self.en_marche:
-            return "Serveur arrêté"
-        txt = f"En marche · port {port_web()}"
+            return self.t("serveur_arrete")
+        txt = self.t("en_marche", port=port_web())
         if self.taches:
-            txt += f" · {self.taches} tâche{'s' if self.taches > 1 else ''} en cours"
+            txt += self.t("taches", n=self.taches, s="s" if self.taches > 1 else "")
         return txt
 
     def rafraichir(self) -> None:
@@ -177,6 +276,7 @@ class Tray:
             time.sleep(3)
 
     def sonder(self) -> None:
+        self.langue = langue()
         etat = etat_http()
         en_marche = etat is not None or (bool(processus_serveur()) and self.en_marche)
         self.taches = sum(1 for j in (etat or {}).get("jobs", []) if j.get("status") in ("running", "queued", "pending"))
@@ -192,7 +292,19 @@ class Tray:
         if en_marche != self.en_marche:
             log.info("serveur %s", "en marche" if en_marche else "arrêté")
         self.en_marche = en_marche
+        if etat is not None and not self.assistant_vu:
+            self.ouvrir_assistant_si_besoin()
         self.rafraichir()
+
+    def ouvrir_assistant_si_besoin(self) -> None:
+        """Premier lancement (aucun administrateur créé) : ouvre l'assistant d'installation, une seule fois."""
+        moi = etat_http("/api/auth/me")
+        if moi is None:
+            return                   # on réessaiera au prochain sondage
+        self.assistant_vu = True
+        if moi.get("setup"):
+            log.info("premier lancement : ouverture de l'assistant")
+            webbrowser.open(f"http://localhost:{port_web()}/setup")
 
     def relance_auto(self) -> None:
         maintenant = time.time()
@@ -202,11 +314,11 @@ class Tray:
             if self.voulu:
                 self.voulu = False
                 log.error("le serveur s'arrête en boucle : relance automatique suspendue")
-                self.icon.notify("Le serveur s'arrête en boucle. Relance automatique suspendue : voir le journal.", "NineReader")
+                self.icon.notify(self.t("boucle"), "NineReader")
             return
         self.relances.append(maintenant)
         log.warning("serveur arrêté sans demande : relance")
-        self.icon.notify("Le serveur s'était arrêté, il est relancé.", "NineReader")
+        self.icon.notify(self.t("relance"), "NineReader")
         lancer_serveur()
 
     # ------------------------------------------------------------------ actions
@@ -220,7 +332,7 @@ class Tray:
                 travail()
             except Exception as e:
                 log.exception(libelle)
-                message(f"{libelle} : échec\n\n{e}")
+                message(self.t("echec", action=libelle, erreur=e))
             finally:
                 self.action = ""
                 self.verrou.release()
@@ -230,8 +342,7 @@ class Tray:
     def confirmer_arret(self, quoi: str) -> bool:
         if not self.occupe:
             return True
-        return message(f"Une tâche est en cours (tri, amélioration, scan…).\n\n{quoi} maintenant l'interrompra. Continuer ?",
-                       question=True)
+        return message(self.t("confirmer", quoi=quoi), question=True)
 
     def ouvrir(self, *_):
         webbrowser.open(f"http://localhost:{port_web()}")
@@ -239,40 +350,40 @@ class Tray:
     def demarrer(self, *_):
         self.voulu = True
         self.relances.clear()
-        self.en_tache("Démarrage", lambda: (lancer_serveur(), attendre(True)))
+        self.en_tache(self.t("act_demarrage"), lambda: (lancer_serveur(), attendre(True)))
 
     def arreter(self, *_):
-        if not self.confirmer_arret("Arrêter le serveur"):
+        if not self.confirmer_arret(self.t("q_arreter")):
             return
         self.voulu = False
-        self.en_tache("Arrêt", arreter_serveur)
+        self.en_tache(self.t("act_arret"), arreter_serveur)
 
     def redemarrer(self, *_):
-        if not self.confirmer_arret("Redémarrer le serveur"):
+        if not self.confirmer_arret(self.t("q_redemarrer")):
             return
         self.voulu = True
-        self.en_tache("Redémarrage", lambda: (arreter_serveur(), lancer_serveur(), attendre(True)))
+        self.en_tache(self.t("act_redemarrage"), lambda: (arreter_serveur(), lancer_serveur(), attendre(True)))
 
     def arreter_module(self, *_):
-        if not self.confirmer_arret("Arrêter le module d'amélioration"):
+        if not self.confirmer_arret(self.t("q_arreter_module")):
             return
-        self.en_tache("Arrêt du module", lambda: terminer(processus_module()))
+        self.en_tache(self.t("act_arret_module"), lambda: terminer(processus_module()))
 
     def ouvrir_fichier(self, chemin: Path):
         if chemin.exists():
             os.startfile(chemin)
         else:
-            message(f"Introuvable :\n{chemin}")
+            message(self.t("introuvable", chemin=chemin))
 
     def basculer_demarrage(self, *_):
         definir_lancement_auto(not lancement_auto())
         self.icon.update_menu()
 
     def quitter(self, *_):
-        if not self.confirmer_arret("Quitter"):
+        if not self.confirmer_arret(self.t("q_quitter")):
             return
         self.voulu = False
-        self.action = "Arrêt"
+        self.action = self.t("act_arret")
         self.rafraichir()
         arreter_serveur()
         self.icon.stop()
@@ -289,7 +400,12 @@ class Tray:
 # =========================================================================== serveur
 def lancer_serveur() -> None:
     log.info("lancement du serveur")
-    subprocess.Popen([str(PYTHONW), "-m", "server"], cwd=BASE, creationflags=DETACHE | SANS_FENETRE,
+    env = dict(os.environ)
+    if INSTALLE:
+        # transmis au serveur puis à ses sous-processus (tri/tri_bd.py lit ces variables, sinon BASE\data)
+        env.setdefault("NINEREADER_DATA", str(DATA))
+        env.setdefault("NINEREADER_CONFIG", str(FICHIER_CONFIG))
+    subprocess.Popen([str(PYTHONW), "-m", "server"], cwd=BASE, env=env, creationflags=DETACHE | SANS_FENETRE,
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
 
 
@@ -317,7 +433,9 @@ def lancement_auto() -> bool:
     import winreg
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, CLE_RUN) as k:
-            return winreg.QueryValueEx(k, NOM_RUN)[0] == commande_auto()
+            # sans tenir compte de la casse : l'installeur écrit le chemin tel que saisi (C:\Temp…),
+            # Path.resolve() rend la casse réelle du disque (C:\temp…)
+            return winreg.QueryValueEx(k, NOM_RUN)[0].casefold() == commande_auto().casefold()
     except OSError:
         return False
 
@@ -340,7 +458,7 @@ def main() -> None:
     k = ctypes.windll.kernel32
     k.CreateMutexW(None, False, "Local\\NineReaderTray")
     if k.GetLastError() == 183:   # ERROR_ALREADY_EXISTS
-        message("NineReader est déjà dans la zone de notification.")
+        message(t("deja"))
         return
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("NineReader.Tray")
     log.info("démarrage de l'icône")

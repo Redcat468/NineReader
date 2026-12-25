@@ -193,7 +193,10 @@ def api_moi(request: Request):
 @app.patch("/api/auth/me")
 async def api_modifier_moi(request: Request):
     corps = await request.json()
-    return auth.modifier(uid(request), {k: corps[k] for k in ("lang", "color") if k in corps})
+    u = await run_in_threadpool(auth.session, request.cookies.get(COOKIE))   # route publique : session lue ici
+    if not u:
+        raise HTTPException(401)
+    return await run_in_threadpool(auth.modifier, u["id"], {k: corps[k] for k in ("lang", "color") if k in corps})
 
 
 @app.post("/api/auth/login")

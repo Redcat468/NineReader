@@ -57,7 +57,7 @@
 		if (r.status === 429) erreur = t('Trop d’essais : réessaie dans {n} s', { n: d.retry ?? 60 });
 		else if (r.status === 403)
 			erreur = d.remaining ? t('PIN incorrect · encore {n} essai(s) avant blocage', { n: d.remaining }) : t('PIN incorrect');
-		else erreur = d.error || t('Connexion impossible');
+		else erreur = d.error ? t(d.error) : t('Connexion impossible');
 	}
 
 	function clavier(e: KeyboardEvent) {

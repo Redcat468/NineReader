@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { restant } from './api';
+	import { t } from './i18n.svelte';
 
 	/**
 	 * Barre de progression commune : pourcentage + temps restant.
@@ -48,11 +49,11 @@
 		<div class="mb-1.5 flex items-baseline justify-between gap-3 {texte}">
 			<span class="min-w-0 truncate font-semibold">{libelle}</span>
 			<span class="shrink-0 text-gold tabular-nums">
-				{#if attente}En attente{:else}{pc !== null ? `${pc} % · ` : ''}<span class="text-muted">{restant(affiche)}</span>{/if}
+				{#if attente}{t('En attente')}{:else}{pc !== null ? `${pc} % · ` : ''}<span class="text-muted">{restant(affiche)}</span>{/if}
 			</span>
 		</div>
 	{/if}
-	<div class="{hauteur} overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc ?? undefined} aria-label={libelle || 'Progression'}>
+	<div class="{hauteur} overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc ?? undefined} aria-label={libelle || t('Progression')}>
 		{#if pc === null && !attente}
 			<div class="h-full w-1/3 animate-[glisse_1.2s_ease-in-out_infinite] rounded-full bg-gold/70"></div>
 		{:else}
@@ -61,11 +62,12 @@
 	</div>
 	{#if taille === 'xs' && !libelle}
 		<p class="mt-1 flex justify-between gap-2 {texte} tabular-nums">
-			<span class="font-semibold text-gold">{attente ? 'En attente' : pc !== null ? `${pc} %` : ''}</span>
+			<span class="font-semibold text-gold">{attente ? t('En attente') : pc !== null ? `${pc} %` : ''}</span>
 			{#if !attente}<span class="text-muted">{restant(affiche)}</span>{/if}
 		</p>
 	{/if}
-	{#if detail}<p class="mt-1.5 truncate {texte} text-muted">{detail}</p>{/if}
+	{#if detail}<p class="mt-1.5 truncate {texte} text-muted">{t(detail)}</p>{/if}
+
 </div>
 
 <style>

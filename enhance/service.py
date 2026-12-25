@@ -222,7 +222,10 @@ def _veille() -> None:
 if __name__ == "__main__":
     import sys
     if sys.stdout is None or sys.stderr is None:   # pythonw : pas de console
-        journal = open(Path(__file__).with_name("service.log"), "a", encoding="utf-8", buffering=1)
+        import os
+        dossier = Path(os.environ.get("NINEREADER_MODULE_DIR") or Path(__file__).parent)   # version installée : LOCALAPPDATA
+        dossier.mkdir(parents=True, exist_ok=True)
+        journal = open(dossier / "service.log", "a", encoding="utf-8", buffering=1)
         sys.stdout = sys.stderr = journal
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=8421)

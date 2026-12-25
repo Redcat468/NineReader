@@ -126,3 +126,13 @@ def test_messages_traduits():
         assert r.status_code == 404 and r.json()["detail"] == "Series not found"
         r = adm.get("/api/series/inexistante-xyz", headers={"Accept-Language": "fr-FR"})
         assert r.json()["detail"] == "Série introuvable"
+
+
+def test_langue_du_profil():
+    """La langue choisie dans le menu du profil est mémorisée et pilote les messages du serveur."""
+    with client_admin() as adm:
+        assert adm.patch("/api/auth/me", json={"lang": "en"}).status_code == 200
+        assert adm.get("/api/auth/me").json()["user"]["lang"] == "en"
+        assert adm.get("/api/series/inexistante-xyz").json()["detail"] == "Series not found"
+        adm.patch("/api/auth/me", json={"lang": "fr"})
+        assert adm.get("/api/auth/me").json()["user"]["lang"] == "fr"

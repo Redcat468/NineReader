@@ -15,7 +15,7 @@ from collections import deque
 from pathlib import Path
 
 from . import db, media
-from .config import A_VERIFIER, BIBLIO, INBOX, TRI_SCRIPT, VERROU_TRI
+from .config import A_VERIFIER, BIBLIO, DATA, FICHIER_CONFIG, INBOX, TRI_SCRIPT, VERROU_TRI
 
 SANS_FENETRE = 0x08000000 if os.name == "nt" else 0
 EXT_ACCEPTEES = {".cbz", ".zip", ".cbr", ".rar", ".cb7", ".7z", ".pdf"}
@@ -116,9 +116,11 @@ class Tri:
         media.DISQUE.release()
         with media.DISQUE:
             env = {k: v for k, v in os.environ.items()
-                   if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN",
-                                "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX")}
-            env.update(PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", PYTHONWARNINGS="ignore")
+                   if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK",
+                                "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY")}
+            env.update(PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1", PYTHONWARNINGS="ignore",
+                       # même base et même config que le serveur (version installée : %LOCALAPPDATA%\NineReader)
+                       NINEREADER_DATA=str(DATA), NINEREADER_CONFIG=str(FICHIER_CONFIG))
             self.proc = subprocess.Popen([_python(), str(TRI_SCRIPT), *args], stdout=subprocess.PIPE,
                                          stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env,
                                          cwd=str(TRI_SCRIPT.parent), creationflags=SANS_FENETRE,

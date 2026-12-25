@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
+	import { t } from './i18n.svelte';
 
 	let {
 		title,
@@ -28,7 +29,7 @@
 	<div class="mb-3 flex items-end justify-between px-5 sm:px-10">
 		<h2 class="text-lg font-bold sm:text-xl">{title}</h2>
 		{#if href}
-			<a {href} class="text-xs font-semibold text-muted transition hover:text-gold">Tout voir</a>
+			<a {href} class="text-xs font-semibold text-muted transition hover:text-gold">{t('Tout voir')}</a>
 		{/if}
 	</div>
 	<div class="relative">
@@ -41,7 +42,7 @@
 		</div>
 		{#if !debut}
 			<button
-				aria-label="Précédent"
+				aria-label={t('Précédent')}
 				onclick={() => defiler(-1)}
 				class="absolute top-0 bottom-14 left-0 hidden w-14 items-center justify-center bg-gradient-to-r from-ink to-transparent opacity-0 transition group-hover/row:opacity-100 sm:flex"
 			>
@@ -50,7 +51,8 @@
 		{/if}
 		{#if !fin}
 			<button
-				aria-label="Suivant"
+				aria-label={t('Suivant')}
+
 				onclick={() => defiler(1)}
 				class="absolute top-0 right-0 bottom-14 hidden w-14 items-center justify-center bg-gradient-to-l from-ink to-transparent opacity-0 transition group-hover/row:opacity-100 sm:flex"
 			>

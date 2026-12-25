@@ -2,8 +2,9 @@
 	import { EllipsisVertical } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 	import { scale } from 'svelte/transition';
+	import { t } from './i18n.svelte';
 
-	let { children, label = 'Actions', declencheur, classe = 'btn-ghost !px-3' }: { children: Snippet; label?: string; declencheur?: Snippet; classe?: string } = $props();
+	let { children, label = '', declencheur, classe = 'btn-ghost !px-3' }: { children: Snippet; label?: string; declencheur?: Snippet; classe?: string } = $props();
 	let open = $state(false);
 	let bouton: HTMLButtonElement;
 	let pos = $state({ top: 0, right: 0, haut: false });
@@ -30,7 +31,8 @@
 
 <svelte:window onclick={() => (open = false)} onkeydown={(e) => e.key === 'Escape' && (open = false)} onresize={() => (open = false)} onscroll={() => open && placer()} />
 
-<button bind:this={bouton} class={classe} aria-label={label} aria-haspopup="menu" aria-expanded={open} onclick={basculer}>
+<button bind:this={bouton} class={classe} aria-label={label || t('Actions')} aria-haspopup
+="menu" aria-expanded={open} onclick={basculer}>
 	{#if declencheur}{@render declencheur()}{:else}<EllipsisVertical size={18} />{/if}
 </button>
 {#if open}

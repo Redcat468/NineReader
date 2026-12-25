@@ -4,18 +4,19 @@
 	import ModuleAmelioration from './ModuleAmelioration.svelte';
 	import Progression from './Progression.svelte';
 	import { moduleAmelioration as m } from './amelioration.svelte';
-	import { duree, Estimateur, nombre, req, taille, type Apercu, type EtatApercu } from './api';
+	import { duree, Estimateur, libelle, nombre, req, taille, type Apercu, type EtatApercu } from './api';
+	import { t } from './i18n.svelte';
 	import { toasts } from './toast.svelte';
 
 	type Livre = { id: string; series: string; label: string; title: string; pages: number; enhanced?: { force: number } | null };
 	let { open = $bindable(false), book, onchange }: { open: boolean; book: Livre | null; onchange?: () => void } = $props();
 
-	const ANCRES = [
-		{ v: 0, nom: 'Original', aide: 'Le scan tel quel, simplement agrandi.' },
-		{ v: 1 / 3, nom: 'Fidèle', aide: 'IllustrationJaNai seul : nettoie le JPEG, garde le grain et le trait.' },
-		{ v: 2 / 3, nom: 'Recommandé', aide: 'Mélange JaNai + Real-ESRGAN : la recette validée.' },
-		{ v: 1, nom: 'Net', aide: 'Real-ESRGAN seul : le plus franc, peut lisser la texture.' }
-	];
+	const ANCRES = $derived([
+		{ v: 0, nom: t('Original'), aide: t('Le scan tel quel, simplement agrandi.') },
+		{ v: 1 / 3, nom: t('Fidèle'), aide: t('IllustrationJaNai seul : nettoie le JPEG, garde le grain et le trait.') },
+		{ v: 2 / 3, nom: t('Recommandé'), aide: t('Mélange JaNai + Real-ESRGAN : la recette validée.') },
+		{ v: 1, nom: t('Net'), aide: t('Real-ESRGAN seul : le plus franc, peut lisser la texture.') }
+	]);
 
 	let apercu = $state<Apercu | null>(null);
 	let chargement = $state(false);
@@ -81,13 +82,13 @@
 			let echecs = 0;
 			while (g === generation) {
 				if (!r.ok) {
-					if (r.status === 503 || r.status === 404 || ++echecs > 6) throw new Error(r.data.detail ?? 'Le module n’a pas pu traiter les planches.');
+					if (r.status === 503 || r.status === 404 || ++echecs > 6) throw new Error(t(r.data.detail ?? 'Le module n’a pas pu traiter les planches.'));
 				} else {
 					echecs = 0;
 					calcul = r.data;
-					if (r.data.status === 'error') throw new Error(r.data.error || 'Le module a échoué.');
+					if (r.data.status === 'error') throw new Error(t(r.data.error || 'Le module a échoué.'));
 					if (r.data.status === 'done' && r.data.result) break;
-					if (r.data.status === 'idle') throw new Error('Le calcul a été interrompu (serveur redémarré ?).');
+					if (r.data.status === 'idle') throw new Error(t('Le calcul a été interrompu (serveur redémarré ?).'));
 				}
 				await pause(500);
 				if (g !== generation) return;
@@ -116,9 +117,9 @@
 		reception = { ...etat };
 		let dernier = 0;
 		const maj = (force = false) => {
-			const t = performance.now();
-			if (!force && t - dernier < 200) return;
-			dernier = t;
+			const maintenant = performance.now();
+			if (!force && maintenant - dernier < 200) return;
+			dernier = maintenant;
 			const pr = Math.min(1, etat.recu / etat.total);
 			estim.noter(pr);
 			reception = { recu: etat.recu, total: etat.total, eta: estim.restant(pr) };
@@ -130,7 +131,7 @@
 			while (i < liste.length && g === generation) {
 				const item = liste[i++];
 				const rep = await fetch(item.url);
-				if (!rep.ok || !rep.body) throw new Error(`Image d’aperçu introuvable (${rep.status})`);
+				if (!rep.ok || !rep.body) throw new Error(t('Image d’aperçu introuvable ({code})', { code: rep.status }));
 				const lecteur = rep.body.getReader();
 				const morceaux: Uint8Array[] = [];
 				for (;;) {
@@ -157,17 +158,17 @@
 		return { ...a, pages };
 	}
 
-	const PHASES: Record<string, string> = {
-		demarrage: 'Démarrage du module (chargement de PyTorch)',
-		envoi: 'Envoi de l’album au module',
-		modeles: 'Chargement des modèles sur la carte graphique'
-	};
+	const PHASES = $derived<Record<string, string>>({
+		demarrage: t('Démarrage du module (chargement de PyTorch)'),
+		envoi: t('Envoi de l’album au module'),
+		modeles: t('Chargement des modèles sur la carte graphique')
+	});
 	const libelleCalcul = $derived(
 		!calcul || calcul.status !== 'running'
-			? 'Préparation…'
+			? t('Préparation…')
 			: calcul.phase === 'planche'
-				? `Calcul de la planche ${Math.min((calcul.done ?? 0) + 1, calcul.total ?? 1)} / ${calcul.total}`
-				: PHASES[calcul.phase ?? ''] ?? 'Préparation…'
+				? t('Calcul de la planche {n} / {total}', { n: Math.min((calcul.done ?? 0) + 1, calcul.total ?? 1), total: calcul.total ?? '' })
+				: PHASES[calcul.phase ?? ''] ?? t('Préparation…')
 	);
 
 	async function lancer() {
@@ -175,8 +176,8 @@
 		envoi = true;
 		const r = await req(`/api/books/${book.id}/enhance`, 'POST', { force });
 		envoi = false;
-		if (!r.ok) return toasts.push(r.data.detail ?? 'Impossible de lancer l’amélioration', 'error');
-		toasts.push(`Amélioration lancée (≈ ${duree(apercu?.estimate ?? 0)}) — l'original est conservé`);
+		if (!r.ok) return toasts.push(t(r.data.detail ?? 'Impossible de lancer l’amélioration'), 'error');
+		toasts.push(t('Amélioration lancée (≈ {duree}) — l’original est conservé', { duree: duree(apercu?.estimate ?? 0) }));
 		open = false;
 		m.rafraichir();
 		onchange?.();
@@ -185,8 +186,8 @@
 	async function retirer() {
 		if (!book) return;
 		const r = await req(`/api/books/${book.id}/enhance/remove`, 'POST');
-		if (!r.ok) return toasts.push(r.data.error ?? 'Impossible de retirer l’amélioration', 'error');
-		toasts.push('Amélioration retirée : l’original est remis en bibliothèque');
+		if (!r.ok) return toasts.push(t(r.data.error ?? 'Impossible de retirer l’amélioration'), 'error');
+		toasts.push(t('Amélioration retirée : l’original est remis en bibliothèque'));
 		open = false;
 		setTimeout(() => onchange?.(), 800);
 	}
@@ -203,25 +204,25 @@
 
 <svelte:window onkeydown={touche} onkeyup={touche} />
 
-<Modal bind:open title="Améliorer « {book ? `${book.series}${book.label ? ' ' + book.label : ''}` : ''} »" large>
+<Modal bind:open title={t('Améliorer « {nom} »', { nom: book ? `${book.series}${book.label ? ' ' + libelle(book.label) : ''}` : '' })} large>
 	{#if !etat}
-		<p class="flex items-center gap-2 text-sm text-muted"><LoaderCircle size={16} class="animate-spin" /> Vérification du module…</p>
+		<p class="flex items-center gap-2 text-sm text-muted"><LoaderCircle size={16} class="animate-spin" /> {t('Vérification du module…')}</p>
 	{:else if !pret}
-		<p class="mb-4 text-sm leading-relaxed text-muted">L'amélioration passe par un module complémentaire qui n'est pas encore installé. Une fois installé, ce panneau te montrera quelques planches de l'album avant/après pour choisir le réglage.</p>
+		<p class="mb-4 text-sm leading-relaxed text-muted">{t('L’amélioration passe par un module complémentaire qui n’est pas encore installé. Une fois installé, ce panneau te montrera quelques planches de l’album avant/après pour choisir le réglage.')}</p>
 		<ModuleAmelioration compact />
 	{:else if chargement}
 		<div class="grid min-h-[50vh] place-items-center">
 			<div class="w-full max-w-md">
-				<p class="mb-5 flex items-center justify-center gap-2 text-sm font-semibold"><Wand2 size={16} class="text-gold" /> Préparation des planches de test</p>
+				<p class="mb-5 flex items-center justify-center gap-2 text-sm font-semibold"><Wand2 size={16} class="text-gold" /> {t('Préparation des planches de test')}</p>
 				{#if reception}
-					<Progression taille="md" valeur={reception.recu / reception.total} eta={reception.eta} libelle="Réception des images" detail="{taille(reception.recu)} / {taille(reception.total)}" />
+					<Progression taille="md" valeur={reception.recu / reception.total} eta={reception.eta} libelle={t('Réception des images')} detail="{taille(reception.recu)} / {taille(reception.total)}" />
 				{:else}
 					<Progression
 						taille="md"
 						valeur={calcul?.status === 'running' ? (calcul.progress ?? 0) : null}
 						eta={calcul?.status === 'running' ? calcul.eta : null}
 						libelle={libelleCalcul}
-						detail="4 planches réparties dans l'album, calculées avec les trois variantes" />
+						detail={t('4 planches réparties dans l’album, calculées avec les trois variantes')} />
 				{/if}
 			</div>
 		</div>
@@ -229,7 +230,7 @@
 		<div class="flex items-start gap-3 rounded-xl border border-bad/30 bg-bad/10 p-4 text-sm">
 			<AlertTriangle size={18} class="mt-0.5 shrink-0 text-bad" />
 			<div class="min-w-0 flex-1 whitespace-pre-wrap">{erreur}</div>
-			<button class="btn-ghost !px-3 !py-1.5 !text-xs" onclick={charger}><RefreshCw size={13} /> Réessayer</button>
+			<button class="btn-ghost !px-3 !py-1.5 !text-xs" onclick={charger}><RefreshCw size={13} /> {t('Réessayer')}</button>
 		</div>
 	{:else if apercu && planche}
 		<div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
@@ -239,21 +240,21 @@
 					<div class="relative {zoom ? 'w-max' : 'h-full w-fit'}">
 						<img src={planche.images[calques.bas]} alt="" class="block {zoom ? 'max-w-none' : 'h-full w-auto'}" draggable="false" />
 						<img src={planche.images[calques.haut]} alt="" class="absolute inset-0 block size-full max-w-none" style:opacity={calques.opacite} draggable="false" />
-						<img src={planche.images.original} alt="Planche {planche.n + 1}" class="absolute inset-0 block size-full max-w-none transition-opacity duration-75" style:opacity={voirOriginal ? 1 : 0} draggable="false" />
+						<img src={planche.images.original} alt={t('Planche {n}', { n: planche.n + 1 })} class="absolute inset-0 block size-full max-w-none transition-opacity duration-75" style:opacity={voirOriginal ? 1 : 0} draggable="false" />
 					</div>
 				</div>
 				<div class="absolute top-3 left-3 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold {voirOriginal ? 'text-fg' : 'text-gold'}">
-					{voirOriginal ? 'Original' : `Amélioré · ${nomForce.nom}`}
+					{voirOriginal ? t('Original') : t('Amélioré · {nom}', { nom: nomForce.nom })}
 				</div>
 				<div class="absolute top-3 right-3 flex gap-2">
 					<button
 						class="btn-icon !size-9 bg-black/70"
-						title="Maintenir pour voir l'original (ou maintenir Espace)"
-						aria-label="Voir l'original"
+						title={t('Maintenir pour voir l’original (ou maintenir Espace)')}
+						aria-label={t('Voir l’original')}
 						onpointerdown={() => (voirOriginal = true)}
 						onpointerup={() => (voirOriginal = false)}
 						onpointerleave={() => (voirOriginal = false)}><Eye size={16} /></button>
-					<button class="btn-icon !size-9 bg-black/70" title={zoom ? 'Ajuster à la fenêtre' : 'Taille réelle'} aria-label="Zoom" onclick={() => (zoom = !zoom)}>
+					<button class="btn-icon !size-9 bg-black/70" title={zoom ? t('Ajuster à la fenêtre') : t('Taille réelle')} aria-label={t('Zoom')} onclick={() => (zoom = !zoom)}>
 						{#if zoom}<ZoomOut size={16} />{:else}<ZoomIn size={16} />{/if}
 					</button>
 				</div>
@@ -262,23 +263,23 @@
 			<!-- réglages -->
 			<div class="flex flex-col gap-5">
 				<div>
-					<p class="mb-2 text-[0.72rem] font-semibold tracking-wide text-muted uppercase">Planches de test</p>
+					<p class="mb-2 text-[0.72rem] font-semibold tracking-wide text-muted uppercase">{t('Planches de test')}</p>
 					<div class="grid grid-cols-4 gap-2">
 						{#each apercu.pages as p, i (p.n)}
-							<button class="overflow-hidden rounded-lg ring-2 transition {i === courante ? 'ring-gold' : 'ring-transparent hover:ring-white/30'}" onclick={() => (courante = i)} aria-label="Planche {p.n + 1}">
+							<button class="overflow-hidden rounded-lg ring-2 transition {i === courante ? 'ring-gold' : 'ring-transparent hover:ring-white/30'}" onclick={() => (courante = i)} aria-label={t('Planche {n}', { n: p.n + 1 })}>
 								<img src={p.images.thumb} alt="" class="aspect-[2/3] w-full object-cover" />
 							</button>
 						{/each}
 					</div>
-					<p class="mt-2 text-[11px] text-dim">Planche {planche.n + 1} / {apercu.total} · ← → pour changer</p>
+					<p class="mt-2 text-[11px] text-dim">{t('Planche {n} / {total} · ← → pour changer', { n: planche.n + 1, total: apercu.total })}</p>
 				</div>
 
 				<div>
 					<div class="mb-2 flex items-baseline justify-between">
-						<p class="text-[0.72rem] font-semibold tracking-wide text-muted uppercase">Force</p>
+						<p class="text-[0.72rem] font-semibold tracking-wide text-muted uppercase">{t('Force')}</p>
 						<p class="text-sm font-semibold text-gold">{nomForce.nom}</p>
 					</div>
-					<input type="range" min="0" max="1" step="0.01" bind:value={force} class="w-full accent-[var(--color-gold)]" aria-label="Force de l'amélioration" />
+					<input type="range" min="0" max="1" step="0.01" bind:value={force} class="w-full accent-[var(--color-gold)]" aria-label={t('Force de l’amélioration')} />
 					<div class="mt-1 flex justify-between text-[10px] text-dim">
 						{#each ANCRES as a (a.nom)}<button class="hover:text-fg {nomForce === a ? 'text-fg' : ''}" onclick={() => (force = a.v)}>{a.nom}</button>{/each}
 					</div>
@@ -288,18 +289,18 @@
 				{#if apercu.all_hd}
 					<div class="flex gap-2 rounded-xl border border-warn/30 bg-warn/10 p-3 text-xs leading-relaxed text-warn">
 						<Info size={14} class="mt-0.5 shrink-0" />
-						<p>Ces planches sont déjà en haute définition (≥ 2 600 px de haut) : l'amélioration les laisserait telles quelles. Inutile de traiter cet album.</p>
+						<p>{t('Ces planches sont déjà en haute définition (≥ 2 600 px de haut) : l’amélioration les laisserait telles quelles. Inutile de traiter cet album.')}</p>
 					</div>
 				{/if}
 				<div class="rounded-xl border border-line bg-white/[0.03] p-3 text-xs leading-relaxed text-muted">
 					{#if planche.skipped}
-						<p class="text-warn">Cette planche est déjà en haute définition : elle restera telle quelle.</p>
+						<p class="text-warn">{t('Cette planche est déjà en haute définition : elle restera telle quelle.')}</p>
 					{:else}
-						<p>Planche : {nombre(planche.source[0])} × {nombre(planche.source[1])} → <span class="text-fg">{nombre(planche.width)} × {nombre(planche.height)}</span></p>
+						<p>{t('Planche :')} {nombre(planche.source[0])} × {nombre(planche.source[1])} → <span class="text-fg">{nombre(planche.width)} × {nombre(planche.height)}</span></p>
 					{/if}
-					<p class="mt-1">Album : {nombre(apercu.total)} planches · ≈ <span class="text-fg">{duree(apercu.estimate)}</span></p>
-					<p class="mt-1">Taille : {taille(apercu.size)} → environ ×2 à ×3</p>
-					<p class="mt-2 text-dim">Maintiens <kbd class="rounded bg-white/10 px-1">Espace</kbd> ou l'œil pour comparer avec l'original.</p>
+					<p class="mt-1">{t('Album : {n} planches', { n: nombre(apercu.total) })} · ≈ <span class="text-fg">{duree(apercu.estimate)}</span></p>
+					<p class="mt-1">{t('Taille : {taille} → environ ×2 à ×3', { taille: taille(apercu.size) })}</p>
+					<p class="mt-2 text-dim">{t('Maintiens')} <kbd class="rounded bg-white/10 px-1">{t('Espace')}</kbd> {t('ou l’œil pour comparer avec l’original.')}</p>
 				</div>
 			</div>
 		</div>
@@ -307,13 +308,14 @@
 
 	{#snippet actions()}
 		{#if book?.enhanced}
-			<button class="btn-ghost mr-auto" onclick={retirer}><Undo2 size={16} /> Retirer l'amélioration</button>
+			<button class="btn-ghost mr-auto" onclick={retirer}><Undo2 size={16} /> {t('Retirer l’amélioration')}</button>
 		{/if}
-		<button class="btn-ghost" onclick={() => (open = false)}>Annuler</button>
+		<button class="btn-ghost" onclick={() => (open = false)}>{t('Annuler')}</button>
 		{#if pret}
 			<button class="btn-primary" disabled={!apercu || envoi || apercu.all_hd} onclick={lancer}>
 				{#if envoi}<LoaderCircle size={16} class="animate-spin" />{:else}<Wand2 size={16} />{/if}
-				{book?.enhanced ? 'Refaire l’amélioration' : 'Améliorer l’album'}
+				{book?.enhanced ? t('Refaire l’amélioration') : t('Améliorer l’album')}
+
 			</button>
 		{/if}
 	{/snippet}
