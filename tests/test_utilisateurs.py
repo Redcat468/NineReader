@@ -112,3 +112,17 @@ def test_app_session_et_revocation():
         did = next(d["id"] for d in a.get("/api/devices").json() if d["name"] == "Tablette test")
         a.delete(f"/api/devices/{did}")
         assert a.get("/api/v1/sync", headers=hs).status_code == 401
+
+
+def test_messages_traduits():
+    """Les messages d'erreur suivent la langue du navigateur (ou du profil)."""
+    from server.i18n import tr
+    assert tr("PIN incorrect", "en") == "Wrong PIN"
+    assert tr("Trop d'essais : réessaie dans 120 s", "en") == "Too many attempts: try again in 120 s"
+    assert tr("Amélioration : Blacksad - T01", "en") == "Enhancement: Blacksad - T01"
+    assert tr("PIN incorrect", "fr") == "PIN incorrect"
+    with client_admin() as adm:
+        r = adm.get("/api/series/inexistante-xyz", headers={"Accept-Language": "en-US,en;q=0.9"})
+        assert r.status_code == 404 and r.json()["detail"] == "Series not found"
+        r = adm.get("/api/series/inexistante-xyz", headers={"Accept-Language": "fr-FR"})
+        assert r.json()["detail"] == "Série introuvable"

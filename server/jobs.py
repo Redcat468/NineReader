@@ -107,8 +107,12 @@ class Job:
         return None if r is None else round(r)
 
     def dict(self) -> dict:
-        return {k: getattr(self, k) for k in ("id", "type", "label", "status", "progress", "detail", "error",
-                                              "created", "started", "finished")} | {"key": self.cle, "eta": self.eta(),
+        from .config import CFG
+        from .i18n import tr
+        langue = CFG.get("langue", "fr")
+        return {k: getattr(self, k) for k in ("id", "type", "status", "progress", "error",
+                                              "created", "started", "finished")} | {
+            "label": tr(self.label, langue), "detail": tr(self.detail, langue), "key": self.cle, "eta": self.eta(),
             "result": self.result if isinstance(self.result, (dict, list, str, int, float, type(None))) else None}
 
 

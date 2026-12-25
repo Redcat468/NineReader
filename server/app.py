@@ -18,8 +18,9 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Upl
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import amelioration, auth, claude, db, discovery, jobs, media, queries as q, reglages, setup
+from . import amelioration, auth, claude, db, discovery, i18n, jobs, media, queries as q, reglages, setup
 from .config import BASE, BIBLIO, CFG, DATA, VERSION, WEB_BUILD
 from .tri import (chevauchements, contenu_a_verifier, contenu_inbox, effacer_chevauchements, fichier_upload,
                   ingest_manuel, originaux, purger_originaux, ranger_revue, remettre_dans_inbox, retirer_de_inbox,
@@ -92,12 +93,23 @@ async def cycle(app: FastAPI):
 app = FastAPI(title="NineReader", version=VERSION, lifespan=cycle)
 
 
+def _langue(request: Request) -> str:
+    return i18n.langue_requete(request, setup.langue())
+
+
+@app.exception_handler(StarletteHTTPException)
+async def _erreur_http(request: Request, exc: StarletteHTTPException):
+    """Comme le gestionnaire par défaut de FastAPI, avec le message traduit dans la langue du lecteur."""
+    return JSONResponse({"detail": i18n.tr(exc.detail, _langue(request))}, status_code=exc.status_code,
+                        headers=getattr(exc, "headers", None))
+
+
 @app.exception_handler(media.ErreurMedia)
 async def _erreur_media(request: Request, exc: media.ErreurMedia):
     msg = str(exc)
     if msg.startswith("CONFLIT:"):
         return JSONResponse({"error": "conflict", "target": msg.split(":", 1)[1]}, status_code=409)
-    return JSONResponse({"error": msg}, status_code=400)
+    return JSONResponse({"error": i18n.tr(msg, _langue(request))}, status_code=400)
 
 
 # =========================================================================== utilisateurs et droits
@@ -145,7 +157,8 @@ async def _controle_acces(request: Request, call_next):
         return JSONResponse({"error": "auth"}, status_code=401)
     request.state.user = u
     if u["role"] != "admin" and not any(m == request.method and p.match(chemin) for m, p in LECTEUR):
-        return JSONResponse({"error": "admin", "message": "Réservé aux administrateurs"}, status_code=403)
+        return JSONResponse({"error": "admin", "message": i18n.tr("Réservé aux administrateurs", _langue(request))},
+                            status_code=403)
     return await call_next(request)
 
 
@@ -155,7 +168,7 @@ def uid(request: Request) -> int:
 
 @app.exception_handler(auth.ErreurAuth)
 async def _erreur_auth(request: Request, exc: auth.ErreurAuth):
-    return JSONResponse({"error": str(exc), **exc.extra}, status_code=exc.code)
+    return JSONResponse({"error": i18n.tr(str(exc), _langue(request)), **exc.extra}, status_code=exc.code)
 
 
 def _poser_cookie(rep_: Response, token: str) -> Response:

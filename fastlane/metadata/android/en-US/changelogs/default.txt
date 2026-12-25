@@ -1,0 +1,1 @@
+First public release: PIN-protected profiles, per-reader progress, English and French interface.

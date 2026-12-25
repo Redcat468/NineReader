@@ -5,209 +5,188 @@
 <h1 align="center">NineReader</h1>
 
 <p align="center">
-  <strong>Le 9ᵉ art, chez toi.</strong><br>
-  Un serveur de bibliothèque BD personnel qui trie, range et améliore tes albums,<br>
-  et une application Android pour les lire sur tablette, en ligne ou hors ligne.
+  <strong>Your comics, at home.</strong><br>
+  A home comics-library server that files and enhances your books,<br>
+  and an Android app to read them on your tablet, online or offline.
 </p>
 
 <p align="center">
-  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white">
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white">
-  <img alt="SvelteKit" src="https://img.shields.io/badge/SvelteKit-Svelte%205-FF3E00?logo=svelte&logoColor=white">
-  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white">
-  <img alt="Claude Code" src="https://img.shields.io/badge/Tri-Claude%20Code-D97757?logo=anthropic&logoColor=white">
-  <img alt="CUDA" src="https://img.shields.io/badge/Am%C3%A9lioration-CUDA-76B900?logo=nvidia&logoColor=white">
+  <b>English</b> · <a href="README.fr.md">Français</a> · <a href="https://redcat468.github.io/NineReader/en/">Website</a> · <a href="https://github.com/Redcat468/NineReader/releases/latest">Download</a>
 </p>
 
 <p align="center">
-  <img src="docs/captures/web-accueil.jpg" alt="Accueil de l'interface web" width="900">
+  <img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-E8B04B">
+  <img alt="Windows" src="https://img.shields.io/badge/server-Windows-0078D4?logo=windows&logoColor=white">
+  <img alt="Android" src="https://img.shields.io/badge/app-Android-3DDC84?logo=android&logoColor=white">
+  <img alt="Claude Code" src="https://img.shields.io/badge/add--on-Claude%20Code-D97757?logo=anthropic&logoColor=white">
+  <img alt="CUDA" src="https://img.shields.io/badge/add--on-CUDA-76B900?logo=nvidia&logoColor=white">
 </p>
+
+<p align="center">
+  <img src="docs/captures/web-accueil.jpg" alt="Web interface home page" width="900">
+</p>
+
+> The screenshots show the French interface; NineReader is available in English and French.
 
 ---
 
-## En bref
+## Philosophy
 
-Tu déposes des fichiers en vrac (CBZ, CBR, PDF, ZIP, RAR, 7Z, dossiers d'images) dans une **inbox**. NineReader les identifie avec Claude, récupère les métadonnées, les convertit en CBZ propres et les range dans ta bibliothèque. Tu les lis ensuite depuis le navigateur ou la tablette.
+1. **A server at home, for your local network only.** Nothing leaves the house: no online account, no telemetry. The server is not designed to be exposed to the Internet.
+2. **Tablets sync when they are home.** When the app opens on your Wi-Fi, the tablet fetches what's new, sends your reading progress and downloads the books you picked. Elsewhere, you read what's downloaded; progress is sent when you're back.
+3. **The app manages the files.** Every book gets a stable identifier written inside the archive; NineReader files, renames, trashes and keeps originals. You never touch the folders by hand again.
+4. **Two ways to bring a book in:** manual import (you fill in series, volume, title) or automatic identification with **Claude Code**, an optional add-on that uses your own Claude subscription.
+5. **Private copy.** NineReader provides, searches for and downloads no works. It is meant for reading your own digitized copies, within the private-copy exception.
+
+## At a glance
 
 | | |
 |---|---|
-| 🗂️ **Tri automatique** | Identification par Claude, conversion en CBZ avec `ComicInfo.xml`, rangement `Série\Série - T01 - Titre.cbz` |
-| 📚 **Bibliothèque web** | Accueil, séries, fiches album, recherche, édition des métadonnées, lecteur intégré |
-| 📱 **App Android** | Lecture en ligne ou hors ligne, progression synchronisée, zoom net, doubles pages, mode webtoon |
-| ✨ **Amélioration des scans** | Agrandissement par IA sur GPU NVIDIA, avec un avant/après sur quelques planches avant de traiter l'album |
-| 🛡️ **Rien ne se perd** | Corbeille 30 jours, originaux conservés, historique complet, identifiant unique par album |
+| 👥 **Profiles** | Each reader has their own progress; PIN sign-in on the web and on the tablet. Administrators and readers. |
+| 🗂️ **Import** | Drop CBZ, CBR, CB7, PDF, ZIP, RAR or image folders; converted to CBZ with `ComicInfo.xml`, filed as `Series\Series - T01 - Title.cbz`. |
+| 📚 **Web library** | Home, series, book pages, search, metadata editing, built-in reader. |
+| 📱 **Android app** | Online or offline reading, synced progress, sharp zoom, double pages, manga, webtoon. |
+| ✨ **Scan enhancement** | AI upscaling on an NVIDIA GPU, with a before/after preview on a few pages before processing the book. |
+| 🛡️ **Nothing gets lost** | 30-day trash, originals kept, full history, a unique identifier per book. |
 
-## Côté serveur : l'interface web
+## Install
 
-Le serveur (Windows, port 8420) est le seul à toucher aux fichiers. Son interface web sert à la fois à lire et à administrer.
+1. **Download** `NineReader-Setup-1.0.0.exe` from the [latest release](https://github.com/Redcat468/NineReader/releases/latest) and run it. It installs for your account, without admin rights (Windows SmartScreen may warn you: the installer is not signed).
+2. **The first-launch wizard** opens in your browser: language, library folder, your administrator profile and PIN, PC check (and enhancement-module install if your GPU allows it), Claude Code add-on, tablets.
+3. **On the tablet**, install the app (Play Store, or the APK through the QR code shown by the wizard). On the same Wi-Fi it finds the server; enter the pairing code, pick your profile, done.
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/captures/web-bibliotheque.jpg" alt="Bibliothèque"><br><sub><b>Bibliothèque</b> : toutes les séries, filtres par genre, tri par nom, date ou année.</sub></td>
-    <td width="50%"><img src="docs/captures/web-serie.jpg" alt="Fiche série"><br><sub><b>Fiche série</b> : résumé, auteurs, albums dans l'ordre, reprise de lecture.</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/captures/web-album.jpg" alt="Fiche album"><br><sub><b>Fiche album</b> : métadonnées complètes, tâches en cours avec progression et temps restant.</sub></td>
-    <td><img src="docs/captures/web-lecteur.jpg" alt="Lecteur web"><br><sub><b>Lecteur</b> : clavier, clic ou balayage ; pages préchargées, sans flash entre deux pages.</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/captures/web-inbox.jpg" alt="Inbox"><br><sub><b>Inbox</b> : glisser-déposer, tri par Claude suivi en direct, ingest manuel sans IA.</sub></td>
-    <td><img src="docs/captures/web-gestion.jpg" alt="Gestion"><br><sub><b>Gestion</b> : tâches, corbeille, originaux, maintenance, appareils appairés, historique, réglages.</sub></td>
-  </tr>
-</table>
+NineReader then lives in the **system tray**: the icon starts the server with Windows, restarts it if it stops, and lets you open, restart or stop it. Your settings and database live in `%LOCALAPPDATA%\NineReader` and survive updates; your library stays where you put it.
 
-### Le tri par Claude
+## Server side: the web interface
 
-- Chaque fichier déposé dans `_INBOX` est analysé : série, tome, titre, auteurs, éditeur, année, genres, résumé.
-- Il est converti en CBZ avec un `ComicInfo.xml` et rangé dans `<Série>\<Série> - T01 - Titre.cbz`.
-- Les cas douteux vont dans `_A_VERIFIER`, l'original est gardé dans `_ORIGINAUX`.
-- Si Claude est indisponible (déconnecté, quota atteint), le tri s'arrête proprement et laisse les fichiers dans l'inbox.
-
-> **IA via l'abonnement, jamais via clé API** : le tri appelle `claude -p` (Claude Code), donc sur l'abonnement claude.ai. Les variables `ANTHROPIC_*` sont retirées de l'environnement.
-
-### Des fichiers qui ne se perdent jamais
-
-Chaque album porte un **identifiant unique** stocké dans le commentaire du zip : renommer ou déplacer un fichier ne fait perdre ni sa progression ni ses métadonnées. Toute suppression passe par une corbeille de 30 jours, et chaque opération est inscrite dans l'historique.
-
-## Côté client : l'application Android
-
-Pensée pour la tablette (développée sur une Xiaomi Pad 7), en Kotlin et Jetpack Compose. On l'appaire au serveur avec un code, puis on lit où on veut.
+The server (port 8420) is the only one touching the files. Its interface is for reading and, for administrators, managing.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/android-accueil.jpg" alt="Accueil Android"><br><sub><b>Accueil</b> : à découvrir, reprendre la lecture, ajoutés récemment.</sub></td>
-    <td width="50%"><img src="docs/captures/android-biblio.jpg" alt="Bibliothèque Android"><br><sub><b>Bibliothèque</b> : recherche, filtres non lus / en cours / lus / sur la tablette, genres.</sub></td>
+    <td width="50%"><img src="docs/captures/web-bibliotheque.jpg" alt="Library"><br><sub><b>Library</b>: every series, genre filters, sort by name, date or year.</sub></td>
+    <td width="50%"><img src="docs/captures/web-serie.jpg" alt="Series page"><br><sub><b>Series</b>: summary, authors, books in order, continue reading.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/captures/android-serie.jpg" alt="Série Android"><br><sub><b>Série</b> : reprise en un geste, téléchargement des albums manquants pour le hors-ligne.</sub></td>
-    <td><img src="docs/captures/android-album.jpg" alt="Album Android"><br><sub><b>Album</b> : fiche complète, progression, téléchargement.</sub></td>
+    <td><img src="docs/captures/web-album.jpg" alt="Book page"><br><sub><b>Book</b>: full metadata, running tasks with time remaining.</sub></td>
+    <td><img src="docs/captures/web-lecteur.jpg" alt="Web reader"><br><sub><b>Reader</b>: keyboard, click or swipe; preloaded pages; enhanced / original toggle.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/captures/web-inbox.jpg" alt="Inbox"><br><sub><b>Inbox</b>: drag and drop, manual import, or live Claude Code identification.</sub></td>
+    <td><img src="docs/captures/web-gestion.jpg" alt="Manage"><br><sub><b>Manage</b>: tasks, trash, originals, maintenance, users, devices, history, settings.</sub></td>
+  </tr>
+</table>
+
+### The Claude Code add-on (optional)
+
+- Every file dropped in the inbox is identified: series, volume, title, authors, publisher, year, genres, summary; doubtful cases are set aside for review.
+- It uses the **official Claude Code** program, installed and signed in by you with **your own Claude subscription** (Pro or Max). Manage → Settings → Import detects it, installs it (Anthropic's official installer) and opens the sign-in window on the server PC.
+- NineReader **never sees or stores** your credentials and **never uses an API key**: `ANTHROPIC_*` variables are removed from the environment of every call.
+- Without it, manual import does everything else.
+
+### Files that never get lost
+
+Every book carries a **unique identifier** stored in the zip comment: renaming or moving a file loses neither its progress nor its metadata. Every deletion goes through a 30-day trash, and every operation is logged in the history.
+
+## Client side: the Android app
+
+Designed for tablets, in Kotlin and Jetpack Compose. Pair it with the server using a code, pick your profile, then read anywhere.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/captures/android-accueil.jpg" alt="Android home"><br><sub><b>Home</b>: discover, continue reading, recently added.</sub></td>
+    <td width="50%"><img src="docs/captures/android-biblio.jpg" alt="Android library"><br><sub><b>Library</b>: search, unread / in progress / read / on this tablet filters, genres.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/captures/android-serie.jpg" alt="Android series"><br><sub><b>Series</b>: continue in one tap, download books for offline reading.</sub></td>
+    <td><img src="docs/captures/android-album.jpg" alt="Android book"><br><sub><b>Book</b>: full details, progress, download.</sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/android-lecteur.jpg" alt="Lecteur Android"><br><sub><b>Le lecteur</b> : la planche en plein écran, marges rognées automatiquement, interface masquée.</sub></td>
-    <td width="50%"><img src="docs/captures/android-reglages-lecteur.jpg" alt="Réglages du lecteur"><br><sub><b>Ses réglages</b> : pages, manga (droite à gauche), vertical ou webtoon ; ajustement, zones de navigation, zoom du double-toucher, fond, rotation, filtre chaud pour le soir. Mémorisables par série.</sub></td>
+    <td width="50%"><img src="docs/captures/android-lecteur.jpg" alt="Android reader"><br><sub><b>The reader</b>: full-screen page, margins cropped automatically, UI hidden.</sub></td>
+    <td width="50%"><img src="docs/captures/android-reglages-lecteur.jpg" alt="Reader settings"><br><sub><b>Its settings</b>: pages, manga, vertical or webtoon; fit, tap zones, double-tap zoom, background, rotation, warm filter. Can be saved per series.</sub></td>
   </tr>
 </table>
 
-**Un affichage soigné**
+- **Sharp at every zoom level** (up to ×6): the visible area is re-read at full resolution from the original file.
+- **Less moiré** on print screens when the page is scaled down.
+- **Offline**: downloaded books read without network; progress syncs when you're back.
 
-- **Net à tous les zooms** (jusqu'à ×6 en mode paginé) : la zone visible est relue à pleine résolution dans le fichier d'origine.
-- **Moins de moirés** sur les trames d'impression quand la page est réduite (paysage, double page).
-- **Hors ligne** : les albums téléchargés se lisent sans réseau ; la progression se synchronise au retour.
-- **Mises à jour** directement depuis le serveur, sans passer par un store.
+## The scan-enhancement module
 
-## Le module d'amélioration des scans
-
-Facultatif, pour Windows avec une carte NVIDIA. Il redonne du net aux scans basse définition en mélangeant deux modèles : **IllustrationJaNai V3** (fidèle au dessin) et **Real-ESRGAN animevideov3** (trait plus franc), avec un curseur de force.
+Optional, for an NVIDIA GPU (4 GB of video memory or more). It brings sharpness back to low-resolution scans by blending two models, **IllustrationJaNai V3** (faithful to the drawing) and **Real-ESRGAN animevideov3** (bolder lines), with a strength slider.
 
 <p align="center">
-  <img src="docs/captures/avant-apres.jpg" alt="Avant / après amélioration" width="900"><br>
-  <sub>Détail d'une planche : scan d'origine à gauche, version améliorée à droite.</sub>
+  <img src="docs/captures/avant-apres.jpg" alt="Before / after enhancement" width="900"><br>
+  <sub>Page detail: original scan on the left, enhanced version on the right.</sub>
 </p>
 
-<p align="center">
-  <img src="docs/captures/web-amelioration.jpg" alt="Panneau de test de l'amélioration" width="820"><br>
-  <sub>Avant de lancer un album entier, quelques planches de test permettent de choisir la force et de comparer avec l'original.</sub>
-</p>
+- **Install**: offered by the wizard if your PC is compatible, or from Manage → Settings (≈ 4 GB: PyTorch CUDA + SHA-256-verified models).
+- **Use**: a few test pages to choose the strength, then the book is processed in the background (≈ 2–3 s per page on an RTX 4060).
+- **Undo**: the original is kept; the web reader can switch between both versions, and "Remove enhancement" puts the original back.
+- **Licences**: IllustrationJaNai is non-commercial (CC BY-NC-SA 4.0), Real-ESRGAN is BSD-3. Models are downloaded at install time, not distributed with NineReader.
 
-- **Installation** : Gestion → Réglages → « Installer le module » (≈ 4 Go : PyTorch CUDA + modèles vérifiés par SHA-256), ou à la main : `py -3.12 enhance\install.py`.
-- **Fonctionnement** : processus séparé (`enhance/service.py`, port local 8421) lancé à la demande, arrêté seul après 10 min d'inactivité. Le serveur fonctionne normalement sans lui.
-- **Utilisation** : bouton « Améliorer » dans Inbox → Ingérés récemment, ou menu « ⋯ » d'un album. L'album est ensuite traité en tâche de fond (≈ 2 à 3 s par planche sur une RTX 4060), avec un temps restant estimé à partir des mesures réelles.
-- **Retour arrière** : l'original est gardé dans `<bibliothèque>/_AMELIORATIONS/` ; « Retirer l'amélioration » le remet en place. L'album garde son identifiant et la tablette retélécharge la nouvelle version.
-- **Licences** : IllustrationJaNai est sous licence non commerciale (CC BY-NC-SA 4.0), Real-ESRGAN sous BSD-3. Les modèles sont téléchargés à l'installation, pas distribués avec NineReader.
-
-## Comment ça marche
+## How it works
 
 ```mermaid
 flowchart LR
-    subgraph PC["PC Windows"]
-        IN["_INBOX<br>fichiers en vrac"] --> TRI["Tri<br>claude -p"]
-        TRI --> LIB[("Bibliothèque<br>CBZ + ComicInfo.xml")]
-        SRV["Serveur NineReader<br>FastAPI · SQLite · :8420"] <--> LIB
-        SRV -. à la demande .-> ENH["Module d'amélioration<br>PyTorch CUDA · :8421"]
-        SRV --- FTP["FTP lecture seule<br>:2121 (option)"]
+    subgraph PC["Windows PC (local network)"]
+        TRAY["Tray icon"] -. starts, watches .-> SRV
+        IN["_INBOX<br>loose files"] --> ING["Manual import<br>or Claude Code"]
+        ING --> LIB[("Library<br>CBZ + ComicInfo.xml")]
+        SRV["NineReader server<br>FastAPI · SQLite · :8420"] <--> LIB
+        SRV -. on demand .-> ENH["Enhancement module<br>PyTorch CUDA · :8421"]
     end
-    SRV <--> WEB["Navigateur<br>interface SvelteKit"]
-    SRV <--> APP["Tablette Android<br>Kotlin · Compose"]
+    SRV <--> WEB["Browser<br>profile + PIN"]
+    SRV <--> APP["Android tablet<br>profile + PIN, offline"]
 ```
 
-## Installation
+## Development
 
-**Prérequis**
-
-- Windows, Python 3.12
-- Node.js (seulement pour recompiler l'interface web)
-- [Claude Code](https://claude.com/claude-code) connecté (`claude` puis `/login`) pour le tri automatique
-- 7-Zip (`C:\Program Files\7-Zip`) pour les archives RAR/7Z
-- Android Studio / JDK 21 pour compiler l'application (facultatif)
+Requirements: Windows, Python 3.12, Node.js 22, JDK 21 (for the app), 7-Zip (for CBR/RAR).
 
 ```powershell
-git clone https://github.com/Redcat468/NineReader.git C:\DEV\NineReader
-cd C:\DEV\NineReader
+git clone https://github.com/Redcat468/NineReader.git
+cd NineReader
 py -3.12 -m venv .venv
-.venv\Scripts\pip install -r requirements.txt
-copy config.example.json config.json      # mot de passe FTP, ports
-cd web; npm install; npm run build; cd ..
-scripts\NineReader.cmd                     # icône dans la zone de notification
+.venv\Scripts\pip install -r requirements.txt -r requirements-dev.txt
+cd web; npm ci; npm run build; cd ..
+scripts\NineReader.cmd                            # tray icon + server on :8420
+.venv\Scripts\python -m pytest -q tests           # tests
+cd web; npm run dev                               # UI with hot reload
 ```
 
-Ouvre ensuite http://localhost:8420, puis choisis le dossier de ta bibliothèque dans **Gestion → Réglages**.
-
-NineReader s'installe dans la **zone de notification** : l'icône démarre le serveur, le relance s'il s'arrête, et son menu permet de l'ouvrir, de le redémarrer ou de l'arrêter, de stopper le module d'amélioration et de consulter les journaux. Coche **Lancer avec Windows** dans ce menu pour un démarrage automatique.
-
-Pour un accès depuis la tablette, ouvre le pare-feu (PowerShell administrateur) :
-
-```powershell
-New-NetFirewallRule -DisplayName "NineReader" -Direction Inbound -Protocol TCP -LocalPort 8420,2121,60000-60050 -Action Allow -Profile Private
-```
-
-**Application Android** : `scripts\Publier l'app Android.cmd` compile l'APK signé et le publie sur le serveur ; les tablettes appairées voient la mise à jour dans leurs Réglages.
-
-## Développement
-
-```powershell
-.venv\Scripts\python -m server                  # serveur sur :8420
-cd web; npm run dev                              # interface avec rechargement à chaud
-.venv\Scripts\pip install -r requirements-dev.txt
-.venv\Scripts\python -m pytest -q tests          # tests
-```
-
-Les tests ne touchent jamais la vraie bibliothèque : `tests/conftest.py` recrée une bibliothèque synthétique dans `C:\Temp\nrtest` et refuse de démarrer si la configuration pointe ailleurs.
+In development mode, `config.json` and `data/` stay in the project folder. Tests never touch a real library: `tests/conftest.py` recreates a synthetic library in `C:\Temp\nrtest` and refuses to start if the configuration points elsewhere.
 
 ```powershell
 cd android
-.\gradlew.bat :app:installSideloadDebug          # version de test « NineReader dev » sur l'appareil branché
+.\gradlew.bat :app:installSideloadDebug           # "NineReader dev" test build
 ```
+
+Release builds: `packaging/windows/` (Inno Setup installer with embedded Python) and `.github/workflows/release.yml` (a `vX.Y.Z` tag builds the installer, the APK and the AAB, and publishes the release).
 
 <details>
-<summary><b>Arborescence</b></summary>
+<summary><b>Repository layout</b></summary>
 
 ```
-server/     API FastAPI, gestion des fichiers, base SQLite, tri, FTP
-tri/        script de tri + prompt d'identification
-web/        interface SvelteKit (npm run build → web/build, servie par le serveur)
-android/    application Android
-enhance/    module d'amélioration (installé et lancé à part)
-tests/      tests (bibliothèque synthétique dans C:\Temp\nrtest)
-scripts/    raccourcis : démarrer, trier, recompiler l'interface, publier l'APK, logo
-assets/     logo (source + déclinaisons générées par scripts/logo_assets.py)
-docs/       captures d'écran
+server/      FastAPI API, users, file management, SQLite, setup wizard, Claude Code add-on
+tri/         identification script + prompt
+web/         SvelteKit interface (npm run build → web/build, served by the server)
+android/     Android app
+enhance/     enhancement module (installed and run separately)
+tray/        system-tray icon
+packaging/   Windows installer
+site/        GitHub Pages website
+tests/       tests (synthetic library in C:\Temp\nrtest)
+docs/        screenshots, specification
 ```
-
-Non versionnés : `config.json` (réglages locaux), `data/` (base, miniatures, journaux), `android/keystore.properties` et la clé de signature.
 
 </details>
 
-## Stack
+## License
 
-| Partie | Technologies |
-| --- | --- |
-| Serveur | Python 3.12, FastAPI, Uvicorn, SQLite, Pillow, pyftpdlib |
-| Interface | SvelteKit (Svelte 5), Tailwind CSS 4, aucune dépendance en ligne |
-| Tri | Claude Code (`claude -p`), PyMuPDF, 7-Zip |
-| Android | Kotlin, Jetpack Compose, Navigation 3, Coil, Telephoto |
-| Amélioration | PyTorch CUDA, spandrel, IllustrationJaNai V3, Real-ESRGAN |
+NineReader is free software under the **GNU GPL v3.0** (see [LICENSE](LICENSE)); third-party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+NineReader provides no works: it is meant for reading your own digitized copies, within the private-copy exception.
 
-<p align="center"><sub>Les couvertures et planches visibles sur les captures appartiennent à leurs auteurs et éditeurs ; elles ne servent qu'à illustrer le fonctionnement du logiciel.</sub></p>
+<p align="center"><sub>Covers and pages visible in the screenshots belong to their respective authors and publishers; they are shown only to illustrate the software.</sub></p>
