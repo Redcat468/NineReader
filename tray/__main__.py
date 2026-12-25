@@ -389,7 +389,11 @@ class Tray:
         self.action = self.t("act_arret")
         self.rafraichir()
         arreter_serveur()
+        log.info("fermeture de l'icône")
+        self.icon.visible = False    # retire l'icône de la zone de notification tout de suite
         self.icon.stop()
+        # filet : si la boucle Windows ne rend pas la main, le processus se termine quand même
+        threading.Timer(3, lambda: os._exit(0)).start()
 
     def lancer(self):
         def demarrage(icon):
@@ -466,6 +470,9 @@ def main() -> None:
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("NineReader.Tray")
     log.info("démarrage de l'icône")
     Tray().lancer()
+    log.info("icône fermée")
+    logging.shutdown()
+    os._exit(0)                      # ne pas attendre les fils de surveillance (requête HTTP en cours…)
 
 
 if __name__ == "__main__":
